@@ -2,6 +2,10 @@
 
 ## 0.2.0 – 2026-11-30
 
+- **Live demo deployment.** The web app runs on AWS Lightsail (Mumbai, HTTPS) and the voice
+  agent on LiveKit Cloud (`ap-south`, config in `livekit.toml`). The image now starts the voice
+  agent by default and runs as a non-root user, as LiveKit Cloud requires; `docker-compose.yml`
+  runs the web app with `arzi-web`, so `docker compose up` works as before.
 - **One summary confirmation instead of a yes/no after every fact.** Arzi asks only for the
   required facts that are still missing (optional ones are kept when said, never asked), then
   reads everything back in one summary and gets one yes. Every spoken fact, including the

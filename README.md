@@ -18,6 +18,9 @@ button and talk, in Telugu, Hindi, English, Tamil, Kannada, Marathi or Bengali, 
 - changes it when they ask, by voice;
 - saves it as a PDF.
 
+**Live demo:** https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/ (allow the
+microphone, tap the green mic and talk).
+
 Built for the Scaler × Wispr Flow **Build for Bharat** hackathon (theme: *Livelihoods and small
 business*; also fits *Public infrastructure and civic services*).
 
