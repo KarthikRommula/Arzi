@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arzi system architecture",
+    "output": "docs/architecture/diagrams/system-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en"
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "Worker", "sublabel": "speaks on a phone", "pos": [40, 210], "size": [120, 64] },
+    { "id": "storage", "type": "database", "label": "Phone storage", "sublabel": "progress + my letters", "pos": [290, 40], "size": [150, 64] },
+    { "id": "webapp", "type": "frontend", "label": "Arzi web app", "sublabel": "orb · guide · PDF", "pos": [290, 210], "size": [150, 64], "tag": "7 languages" },
+    { "id": "web", "type": "backend", "label": "arzi-web", "sublabel": "FastAPI :8000", "pos": [290, 390], "size": [150, 64] },
+    { "id": "voice", "type": "cloud", "label": "Gemini TTS", "sublabel": "guide voice, cached", "pos": [640, 560], "size": [150, 64] },
+    { "id": "livekit", "type": "cloud", "label": "LiveKit Cloud", "sublabel": "WebRTC room", "pos": [640, 210], "size": [150, 64] },
+    { "id": "agent", "type": "backend", "label": "arzi-agent", "sublabel": "tools → IntakeController", "pos": [970, 210], "size": [170, 64] },
+    { "id": "realtime", "type": "cloud", "label": "GPT Realtime 2.1", "sublabel": "speech-to-speech", "pos": [970, 40], "size": [170, 64], "tag": "LiveKit Inference" },
+    { "id": "domain", "type": "backend", "label": "Intake + letter", "sublabel": "arzi.domain rules", "pos": [970, 390], "size": [170, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Phone browser", "wraps": ["storage", "webapp"] }
+  ],
+  "connections": [
+    { "id": "user-speaks", "from": "user", "to": "webapp", "label": "speaks", "variant": "emphasis" },
+    { "id": "webapp-saves", "from": "webapp", "to": "storage", "label": "saves each step" },
+    { "id": "webapp-room", "from": "webapp", "to": "livekit", "label": "mic audio + state", "variant": "emphasis" },
+    { "id": "room-agent", "from": "livekit", "to": "agent", "label": "audio · arzi.state", "variant": "emphasis" },
+    { "id": "agent-realtime", "from": "agent", "to": "realtime", "label": "hears + speaks" },
+    { "id": "agent-domain", "from": "agent", "to": "domain", "label": "tool calls" },
+    { "id": "webapp-api", "from": "webapp", "to": "web", "label": "HTTPS /api" },
+    { "id": "web-token", "from": "web", "to": "livekit", "label": "token + dispatch", "variant": "security" },
+    { "id": "web-voice", "from": "web", "to": "voice", "label": "guide speech", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "One realtime call", "items": ["A speech-to-speech model hears and speaks directly", "Waits for the speaker to finish (semantic turn detection)", "Asks the preferred language on every call"] },
+    { "dot": "emerald", "title": "Code decides, model phrases", "items": ["Agent tools call IntakeController (arzi.domain)", "Code picks the next question and what to confirm", "Letter built only from user-given facts"] },
+    { "dot": "amber", "title": "All on LiveKit", "items": ["Only the three LiveKit keys are needed", "Gemini TTS for the guide, Gemini Flash Lite to translate", "6-minute call limit and per-visitor rate limits"] },
+    { "dot": "rose", "title": "Deployment", "items": ["docker compose: web + agent, one image", "arzi-data volume caches guide audio", "No server-side user data; letters stay on the phone"] }
+  ]
+}

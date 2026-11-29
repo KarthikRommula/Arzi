@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arzi – Your Voice, Your Rights</title>
+  <meta name="description" content="Speak your problem in your language. Arzi writes the formal complaint for you.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="logo-96.png" type="image/png">
+  <link rel="apple-touch-icon" href="logo-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- reusable pictograms -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3"/><path d="M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 10.6 6M12 18v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-phone-end" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5a10 10 0 0 0-5 0V16l-3 1.5z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20"/></symbol>
+    <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 4h11M7 9h11M7 4h3a5 5 0 0 1 0 10H7l8 7"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-letter" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <button class="icon-btn" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
+    <a class="brand" href="#" id="brand"><img src="logo-96.png" alt="Arzi" width="52" height="52"></a>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section class="screen" id="screen-home">
+      <div class="lang-chips" id="langChips" role="radiogroup" aria-label="Language"></div>
+      <div class="home-center">
+        <button class="big-mic" id="startBtn" aria-describedby="startLabel">
+          <svg><use href="#i-mic"/></svg>
+        </button>
+        <p class="big-label multi" id="startLabel" data-i18n-multi="speakNow">Tap and speak</p>
+      </div>
+
+      <div class="home-actions">
+        <button class="tile" id="guideBtn"><svg><use href="#i-help"/></svg><span class="multi" data-i18n-multi="guide">How to use</span></button>
+        <button class="tile" id="historyBtn"><svg><use href="#i-folder"/></svg><span class="multi" data-i18n-multi="myLetters">My letters</span></button>
+      </div>
+
+      <div class="resume card" id="resumeCard" hidden>
+        <svg class="resume-icon"><use href="#i-letter"/></svg>
+        <div class="resume-text">
+          <strong class="multi" data-i18n-multi="unfinished">You have an unfinished Arzi</strong>
+          <span class="muted" id="resumeSummary"></span>
+        </div>
+        <button class="round go" id="resumeBtn" aria-label="Continue"><svg><use href="#i-next"/></svg></button>
+        <button class="round stop small" id="discardBtn" aria-label="Discard"><svg><use href="#i-x"/></svg></button>
+      </div>
+    </section>
+
+    <!-- Call -->
+    <section class="screen" id="screen-talk" hidden>
+      <div class="orb-wrap">
+        <div class="orb" id="orb" data-state="connecting" role="img" aria-label="Arzi">
+          <svg class="orb-icon orb-mic"><use href="#i-ear"/></svg>
+          <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="spinner" aria-hidden="true"></div>
+        </div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+      </div>
+
+      <ul class="facts" id="facts" aria-label="What Arzi understood"></ul>
+      <ol class="chat" id="chat" hidden></ol>
+
+      <div class="callbar">
+        <p class="status turn-line" id="status" role="status"></p>
+        <div class="callbar-buttons">
+          <button class="round muted-btn" id="micBtn" aria-label="Microphone"><svg id="micIcon"><use href="#i-mic"/></svg></button>
+          <button class="round end" id="endBtn" aria-label="End"><svg><use href="#i-phone-end"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Letter -->
+    <section class="screen" id="screen-letter" hidden>
+      <div class="letter-head">
+        <svg class="letter-icon"><use href="#i-letter"/></svg>
+        <h1 data-i18n="ready">Your Arzi is ready</h1>
+      </div>
+      <p class="status turn-line" id="letterStatus" role="status"></p>
+      <div class="letter-big-actions">
+        <button class="giant listen" id="listenBtn"><svg><use href="#i-speaker"/></svg><span data-i18n="hear">Listen</span></button>
+        <button class="giant download" id="pdfBtn"><svg><use href="#i-download"/></svg><span data-i18n="save">Download</span></button>
+      </div>
+      <div class="card submit-hint" id="submitCard" hidden>
+        <svg><use href="#i-info"/></svg><p id="submitHint"></p>
+      </div>
+      <div class="tabs" id="letterTabs" hidden>
+        <button class="tab active" data-view="letter" data-i18n="original">Letter</button>
+        <button class="tab" data-view="translation" data-i18n="translation">Translation</button>
+      </div>
+      <article class="paper" id="paper" lang="en"></article>
+      <div class="letter-small-actions">
+        <button class="pill" id="editBtn"><svg><use href="#i-mic"/></svg><span data-i18n="editVoice">Change by voice</span></button>
+        <button class="pill end" id="hangUpBtn" hidden><svg><use href="#i-phone-end"/></svg><span data-i18n="endCall">End call</span></button>
+      </div>
+    </section>
+
+    <!-- History -->
+    <section class="screen" id="screen-history" hidden>
+      <h1 class="screen-title" data-i18n="myLetters">My letters</h1>
+      <ul class="history" id="historyList"></ul>
+      <p class="muted" id="historyEmpty" data-i18n="noHistory">No Arzis yet.</p>
+    </section>
+  </main>
+
+  <!-- Picture guide -->
+  <div class="sheet guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="Guide">
+    <div class="sheet-body">
+      <button class="icon-btn guide-close" id="guideClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <div class="guide-scene" id="guideScene"></div>
+      <p class="guide-text" id="guideText"></p>
+      <div class="guide-nav" id="guideNav">
+        <button class="round light" id="guidePrev" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+        <div class="guide-dots" id="guideDots"></div>
+        <button class="round go" id="guideNext" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot" id="foot"></footer>
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.24.0/dist/livekit-client.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

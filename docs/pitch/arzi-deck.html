@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arzi – Pitch deck</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif; color: #111318; }
+  .slide { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1747c9; margin: 0 0 14px; }
+  h1 { font-size: 54px; line-height: 1.1; margin: 0 0 18px; letter-spacing: -.01em; }
+  h2 { font-size: 40px; line-height: 1.15; margin: 0 0 26px; letter-spacing: -.01em; }
+  p, li { font-size: 23px; line-height: 1.5; color: #2b303b; }
+  ul { margin: 0; padding-left: 1.1em; } li { margin: 0 0 10px; }
+  .lead { font-size: 28px; color: #3d4350; max-width: 980px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .box { border: 1px solid #dfe2e8; border-radius: 16px; padding: 22px 24px; background: #f6f7f9; }
+  .box h3 { margin: 0 0 8px; font-size: 22px; }
+  .box p, .box li { font-size: 19px; }
+  .big { font-size: 64px; font-weight: 700; color: #1747c9; line-height: 1; }
+  .foot { position: absolute; left: 80px; bottom: 32px; font-size: 15px; color: #6b7280; }
+  .quote { font-size: 34px; font-weight: 600; color: #111318; border-left: 6px solid #1747c9; padding-left: 24px; margin: 28px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #dfe2e8; vertical-align: top; }
+  th { color: #6b7280; font-weight: 600; }
+  .flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 20px; margin: 10px 0 28px; }
+  .flow span { background: #e8eefc; color: #1747c9; font-weight: 600; padding: 8px 14px; border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <p class="kicker">Build for Bharat · Livelihoods and small business</p>
+  <h1>Arzi – Your Voice, Your Rights</h1>
+  <p class="lead">A voice-first assistant that turns everyday speech, in Telugu, Hindi, English or any mix of them, into a formal complaint or application that is ready to submit.</p>
+  <p class="quote">"I may not know how to write a complaint, but I know how to explain what happened."</p>
+  <p class="foot">Team: Saubhagay Goyal, Karthik Rommula · Scaler × Wispr Flow hackathon, Round 2</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>Millions know exactly what went wrong, but cannot write it down formally</h2>
+  <div class="cols">
+    <ul>
+      <li>A daily-wage worker has not been paid for three months. They know the employer, the amount and the dates, but cannot draft a labour complaint.</li>
+      <li>Pensioners, farmers and domestic workers face the same wall with delayed pensions, wrong electricity bills and blocked scheme benefits.</li>
+    </ul>
+    <ul>
+      <li>Today they depend on local typists, middlemen or relatives. That costs money and time, and the facts are often written wrongly.</li>
+      <li>Many simply give up. The money owed stays unpaid and the problem is never recorded.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Who has it, and how often</p>
+  <h2>A large, under-served population with a recurring need</h2>
+  <div class="cols3">
+    <div class="box"><div class="big">31.9 cr</div><p>unorganised workers registered on e-Shram (Ministry of Labour, Aug 2026). They are our core users: daily-wage, construction, domestic and platform workers.</p></div>
+    <div class="box"><div class="big">~26 lakh</div><p>grievances filed on the central CPGRAMS portal in 2024 alone, by the people who managed to file. Many more never reach a portal.</p></div>
+    <div class="box"><div class="big">Several</div><p>times a year per household: unpaid wages, pension delays, electricity bills, ration and scheme benefits, broken public services.</p></div>
+  </div>
+  <p style="margin-top:28px">Primary users are daily-wage workers, farmers, domestic workers, pensioners and small business owners in rural and semi-urban India. Secondary users are the NGOs, unions and service centres who help them today.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Why voice comes first</p>
+  <h2>Speaking is the one skill every user already has</h2>
+  <ul>
+    <li>The barrier is writing: literacy, spelling, formal language and English. Voice removes all four at once. Without voice, the product cannot exist for these users.</li>
+    <li>Users explain the problem the way they would to a person, in their own language, and switch languages mid-sentence (Telugu-English, Hinglish) without being forced into one.</li>
+    <li>No forms and no menus. A big Tap-to-Speak button, one question at a time, and "I don't know" or "skip" is always a valid answer.</li>
+    <li>The output is still formal and written, in Hindi or English, because that is what offices accept.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <p class="kicker">The solution</p>
+  <h2>From a spoken story to a submitted complaint in about three minutes</h2>
+  <div class="flow"><span>Tap to speak</span>→<span>Understand the issue</span>→<span>Ask only what is missing</span>→<span>Confirm key facts</span>→<span>Formal letter</span>→<span>Listen</span>→<span>Edit by voice</span>→<span>Download PDF</span></div>
+  <div class="cols">
+    <ul>
+      <li>Detects the issue type: unpaid wages, pension delay, electricity, government benefit, public service, or other.</li>
+      <li>Reads names, amounts and phone numbers back aloud and waits for a spoken yes or no. It never guesses silently.</li>
+    </ul>
+    <ul>
+      <li>Voice edits: "change the amount to ₹60,000", "add that I complained twice", "remove this paragraph", "translate it into Telugu".</li>
+      <li>Tells the user where they can submit the letter, such as the district Labour Office or the grievance portal.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">How it works · trust by design</p>
+  <h2>The AI listens and talks. Code decides what goes on paper.</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Real-time voice agent</b> on LiveKit: natural turn-taking, and the user can interrupt.</li>
+        <li><b>One speech-to-speech model</b> (GPT Realtime 2.1 via LiveKit Inference) hears and speaks Telugu, Hindi, English and mixed speech directly, and waits for the speaker to finish their thought.</li>
+        <li><b>Agent tools</b> write every fact into a typed state machine that owns the questions and the confirmations.</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>No invented facts</b>: the letter is assembled only from what the user said. A missing fact removes its sentence; it never becomes a placeholder.</li>
+        <li><b>Nothing is lost</b>: progress is saved on the phone after every step. There is no server-side database of personal complaints.</li>
+        <li><b>For people who cannot read</b>: voice-only confirmations, a turn orb with tones, and a narrated picture guide in seven languages.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">What it depends on</p>
+  <h2 style="font-size:34px;margin-bottom:16px">Third-party dependencies, their cost, and what happens if they fail</h2>
+  <table style="font-size:17px">
+    <tr><th>Dependency</th><th>Used for</th><th>Cost today</th><th>If it gets costly or goes down</th></tr>
+    <tr><td>OpenAI GPT Realtime 2.1 (via LiveKit Inference)</td><td>The whole call: hearing, understanding, speaking, tool calls</td><td>About $0.07/min; the mini model about $0.02/min</td><td>One setting switches to Gemini 3.8 Live or the mini model; a 6-minute call cap bounds the cost</td></tr>
+    <tr><td>LiveKit Cloud</td><td>Real-time audio between the phone and the agent</td><td>Free tier: 1,000 agent min/month, then about $0.01/min</td><td>Open-source LiveKit server can be self-hosted</td></tr>
+    <tr><td>Gemini TTS and Gemini Flash Lite (via LiveKit Inference)</td><td>Guide narration, reading the letter after a call, letter translation</td><td>Fractions of a cent per letter; guide audio is cached</td><td>Any LiveKit Inference voice or text model is one setting</td></tr>
+    <tr><td>Browser (Chrome)</td><td>Microphone, PDF export, saving letters on the phone</td><td>Free</td><td>Standard web APIs; works on low-cost Android phones</td></tr>
+  </table>
+  <p style="margin-top:14px;font-size:19px">Estimated model cost per complaint (about 4 minutes) is roughly ₹20–25 with GPT Realtime 2.1, or about ₹7 with the mini model. Guards: a 6-minute call limit, per-visitor rate limits, and cached guide audio. One vendor account (LiveKit) covers every model.</p>
+</section>
+
+<section class="slide">
+  <p class="kicker">Launch plan</p>
+  <h2>Reach users through the people they already trust</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Pilot (month 1–2):</b> Telugu-speaking construction and domestic workers in Andhra Pradesh and Telangana, through one workers' union and one NGO legal-aid desk.</li>
+      <li><b>Assisted channel:</b> Common Service Centres, union volunteers and labour helpline staff use Arzi on their own phone with the worker, replacing the paid typist.</li>
+      <li><b>Direct channel:</b> a shareable link and a WhatsApp entry point. Each finished Arzi PDF carries a small "made with Arzi" line, so every letter shared spreads the tool.</li>
+    </ul>
+    <ul>
+      <li><b>Grow:</b> add Hindi-belt states next (Hindi is already supported), then Tamil, Kannada, Marathi and Bengali.</li>
+      <li><b>Measure:</b> letters completed per user, time to finish, the share finished without help, and how many users report that their issue was resolved.</li>
+      <li><b>Sustain:</b> free for workers, with CSR and NGO grants and paid assisted-filing licences for service centres covering the speech cost.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide">
+  <p class="kicker">What is built, and what is next</p>
+  <h2>Working today, and the road to the finale</h2>
+  <div class="cols">
+    <div class="box">
+      <h3>Working prototype</h3>
+      <ul>
+        <li>Real-time voice agent on LiveKit, language asked on every call</li>
+        <li>Interface in seven Indian languages; letters in English or Hindi</li>
+        <li>Fact confirmation, voice edits, PDF, share, history on the phone</li>
+        <li>Docker Compose, 106 automated tests</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Next</h3>
+      <ul>
+        <li>Test with real workers and fix where they get stuck</li>
+        <li>More complaint templates and an addressee guide per state</li>
+        <li>WhatsApp voice-note entry and offline-first PWA</li>
+        <li>Optional tracking of complaint outcomes</li>
+      </ul>
+    </div>
+  </div>
+  <p class="quote" style="font-size:28px">Arzi turns everyday speech into a clear, formal, ready-to-use application.</p>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+# docker compose up  ->  open http://localhost:8000
+# Needs the three LiveKit keys in .env (see .env.example) for the voice agent. With no .env the
+# app still starts and shows its home screen with a "not set up" notice.
+services:
+  web:
+    build: .
+    image: arzi:latest
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - arzi-data:/data
+    restart: unless-stopped
+
+  agent:
+    build: .
+    image: arzi:latest
+    depends_on:
+      - web
+    command: ["arzi-agent", "start"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - arzi-data:/data
+    restart: unless-stopped
+
+volumes:
+  arzi-data:

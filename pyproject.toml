@@ -1,0 +1,46 @@
+[project]
+name = "arzi"
+version = "0.1.0"
+description = "Arzi - Your Voice, Your Rights. Speak your problem, get a formal complaint."
+authors = [
+    { name = "KarthikRommula", email = "karthikrommula.work@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.165.0",
+    "livekit-agents~=1.9",
+    "livekit-api>=1.2.3",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+arzi-web = "arzi.web.app:run"
+arzi-agent = "arzi.agent.worker:run"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "ASYNC", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Indic scripts and the rupee sign are intentional
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
