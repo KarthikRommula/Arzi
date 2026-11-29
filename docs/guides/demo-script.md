@@ -4,8 +4,10 @@ Upload to YouTube as **public or unlisted**, no longer than 3:00. Record the pho
 Chrome in a mobile-sized window, **with sound**, so the voice can be heard.
 
 **Before recording**
-- Start Arzi: `docker compose up` (or `uv run arzi-web` and `uv run arzi-agent dev`), then open
-  http://localhost:8000.
+- Open the live demo, https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/, or run it
+  locally with `docker compose up` and open http://localhost:8000.
+- Make one short warm-up call first: on the free LiveKit plan the hosted voice agent can take
+  10 to 20 seconds to start after it has been idle.
 - Tap the **తెలుగు** chip so the screen and the greeting start in Telugu.
 - Clear old letters in **My letters** if needed.
 - Do one silent rehearsal take first.
@@ -13,10 +15,11 @@ Chrome in a mobile-sized window, **with sound**, so the voice can be heard.
 | Time | On screen | Say or do |
 |------|-----------|-----------|
 | 0:00–0:15 | Home screen | "Crores of workers know exactly what went wrong but can't write a formal complaint. Arzi lets them just speak." |
-| 0:15–0:30 | Tap the green mic | Arzi greets in Telugu and asks which language to continue in. Answer *"Telugu"*. |
-| 0:30–1:00 | Orb turns green: your turn | Speak in mixed Telugu-English: *"Naa peru Ramesh. Naaku moodu nelalu jeetham ivvaledu. Ravi Constructions lo mason ga pani chesanu, 45 thousand rupees raavali."* |
-| 1:00–1:35 | Fact cards fill in | Arzi reads back the name and *"forty-five thousand rupees"*; say *"avunu"*. Answer the place (*"Guntur"*). For the phone number say *"teliyadu"*, and show that Arzi moves on and never asks again. |
-| 1:35–2:00 | "Your Arzi is ready" | The formal English letter appears. Tap 🔊 and play 5 seconds: Arzi reads it in Telugu. |
-| 2:00–2:25 | Voice edit | Say *"change the amount to sixty thousand"*. Arzi confirms, and the letter updates. |
-| 2:25–2:45 | Download | Tap ⬇ Download, open the PDF, and point at the "where to submit" note. |
-| 2:45–3:00 | Closing | "Voice first, no reading or typing, no invented facts, saved only on the phone. Arzi: your voice, your rights." |
+| 0:15–0:30 | Tap the green mic | Arzi speaks first: it greets in Telugu and asks which language to continue in. Answer *"Telugu"*. |
+| 0:30–1:00 | Orb turns green: your turn | Tell the story in mixed Telugu-English: *"Naa peru Ramesh. Ravi Constructions lo mason ga pani chesanu. Moodu nelalu jeetham ivvaledu, 45 thousand rupees raavali. Nenu Guntur lo untaanu."* |
+| 1:00–1:40 | Fact cards fill in | Arzi asks only what is missing. Employee ID: say *"ledu"* (it moves on). Phone number: say it digit by digit (it is always needed, so Arzi won't skip it). Who the letter goes to: *"Labour Officer"*. |
+| 1:40–2:00 | One read-back | Arzi reads every detail back **once**, in Telugu. Say *"avunu"*. The letter is written only after this yes. |
+| 2:00–2:20 | "Your Arzi is ready" | The formal letter appears. Tap 🔊 Listen for 5 seconds: Arzi reads a faithful Telugu translation. |
+| 2:20–2:40 | Change by voice | Say *"amount sixty thousand ga maarchandi"*. Arzi confirms, and the letter updates in place. |
+| 2:40–2:50 | Hang up | Say *"thank you, bye"*. Arzi says goodbye, names the Labour Office, and ends the call itself. The letter shows ✓ completed. |
+| 2:50–3:00 | Download and close | Tap ⬇ Download. "Voice first, no reading or typing, nothing written until you say yes. Arzi: your voice, your rights." |

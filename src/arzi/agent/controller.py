@@ -113,8 +113,12 @@ class IntakeController:
         return {
             "letter_ready": True,
             "paragraphs": len(self.letter.paragraphs),
-            "where_to_submit": WHERE_TO_SUBMIT[self.state.issue] if self.state.issue else "",
+            "where_to_submit": self.where_to_submit(),
         }
+
+    def where_to_submit(self) -> str:
+        """Where this kind of complaint is handed in (empty before the issue is known)."""
+        return WHERE_TO_SUBMIT[self.state.issue] if self.state.issue else ""
 
     def spoken_text(self) -> str:
         """The letter as it should be read aloud: the translation into the caller's language
@@ -160,9 +164,7 @@ class IntakeController:
         letter = None
         if self.letter is not None:
             letter = self.letter.model_dump(mode="json")
-            letter["where_to_submit"] = (
-                WHERE_TO_SUBMIT[self.state.issue] if self.state.issue else ""
-            )
+            letter["where_to_submit"] = self.where_to_submit()
         return {
             "state": self.state.model_dump(mode="json"),
             "letter": letter,

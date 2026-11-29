@@ -2,6 +2,11 @@
 
 ## 0.2.0 – 2026-11-30
 
+- **Fixed: after Arzi hangs up, the page leaves the call screen** for the letter (marked
+  completed) or, with no letter yet, the home screen. Arzi's goodbye now matches what exists
+  (it never claims a letter that was not written) and names the real office to submit to.
+- **Diagrams pinned** to the pushed commit: every box links to its source lines on GitHub.
+  The demo script and deck are updated for the current flow and the live link.
 - **Live demo deployment.** The web app runs on AWS Lightsail (Mumbai, HTTPS) and the voice
   agent on LiveKit Cloud (`ap-south`, config in `livekit.toml`). The image now starts the voice
   agent by default and runs as a non-root user, as LiveKit Cloud requires; `docker-compose.yml`

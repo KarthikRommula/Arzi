@@ -116,21 +116,34 @@ class EndCallWhenDone(EndCallTool):
     deleted, which ends the call on the page too), with one rule enforced in code: never
     before the letter exists, unless the caller clearly asked to stop."""
 
-    def __init__(self, letter_ready: Callable[[], bool]) -> None:
-        self._letter_ready = (
-            letter_ready  # set first: the base class builds the tool from _end_call
-        )
+    def __init__(
+        self, letter_ready: Callable[[], bool], where_to_submit: Callable[[], str]
+    ) -> None:
+        # Set first: the base class builds the tool from _end_call.
+        self._letter_ready = letter_ready
+        self._where_to_submit = where_to_submit
         super().__init__(
             extra_description=(
                 "Use it once the letter is ready and the person says they are done (bye, that's "
                 "all, thank you), or earlier only if they clearly ask to stop the call."
             ),
             delete_room=True,
-            end_instructions=(
-                "In the language you are speaking, say a short, warm goodbye: their letter is "
-                "saved, and say where to give it. Nothing else."
-            ),
             ignore_on_enter=True,  # never hang up while greeting
+        )
+
+    def goodbye(self) -> str:
+        """What the model is told to say as it hangs up: true to whether a letter exists, and
+        naming the real office rather than a vague one."""
+        if self._letter_ready():
+            return (
+                "In the language you are speaking, say a short, warm goodbye: their letter is "
+                "saved and ready to download, and they can give it here: "
+                f"{self._where_to_submit()} Nothing else."
+            )
+        return (
+            "In the language you are speaking, say a short, warm goodbye: what they told you so "
+            "far is saved and they can continue any time. Do not say a letter is ready. "
+            "Nothing else."
         )
 
     async def _end_call(self, ctx: RunContext, user_asked_to_stop: bool = False) -> object:
@@ -140,6 +153,7 @@ class EndCallWhenDone(EndCallTool):
                 "The letter is not written yet. Keep helping; end the call only if they clearly "
                 "ask to stop (then set user_asked_to_stop)."
             )
+        self._end_instructions = self.goodbye()  # read by the base class as the tool's output
         return await super()._end_call(ctx)
 
 
@@ -174,7 +188,10 @@ class ArziAgent(Agent):
                 language=language, yes=yes, no=no, acks=ACKS.get(lang, ACKS["en"])
             )
             + resume_note,
-            tools=EndCallWhenDone(letter_ready=lambda: controller.letter is not None).tools,
+            tools=EndCallWhenDone(
+                letter_ready=lambda: controller.letter is not None,
+                where_to_submit=controller.where_to_submit,
+            ).tools,
         )
         self.language = language
         self.language_chosen = controller.state.issue is not None

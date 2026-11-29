@@ -228,6 +228,11 @@ const hooks = {
       setStatus("✓ " + t(app.lang, "ended"), $("letterStatus"));
       $("letterStatus").classList.add("done");
     }
+    // Never leave the person on a dead call screen: go to the letter, or home (where the
+    // "unfinished" card lets them carry on later).
+    if (app.screen === "talk") {
+      if (app.current?.letter) { tone("done"); show("letter"); } else show("home");
+    }
   },
 };
 

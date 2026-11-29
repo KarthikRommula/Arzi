@@ -73,7 +73,7 @@
   <ul>
     <li>The barrier is writing: literacy, spelling, formal language and English. Voice removes all four at once. Without voice, the product cannot exist for these users.</li>
     <li>Users explain the problem the way they would to a person, in their own language, and switch languages mid-sentence (Telugu-English, Hinglish) without being forced into one.</li>
-    <li>No forms and no menus. A big Tap-to-Speak button, one question at a time, and "I don't know" or "skip" is always a valid answer.</li>
+    <li>No forms and no menus. A big Tap-to-Speak button, one question at a time, and "I don't know" or "skip" works for anything except name and phone number.</li>
     <li>The output is still formal and written, in Hindi or English, because that is what offices accept.</li>
   </ul>
 </section>
@@ -81,11 +81,11 @@
 <section class="slide">
   <p class="kicker">The solution</p>
   <h2>From a spoken story to a submitted complaint in about three minutes</h2>
-  <div class="flow"><span>Tap to speak</span>→<span>Understand the issue</span>→<span>Ask only what is missing</span>→<span>Confirm key facts</span>→<span>Formal letter</span>→<span>Listen</span>→<span>Edit by voice</span>→<span>Download PDF</span></div>
+  <div class="flow"><span>Tap to speak</span>→<span>Understand the issue</span>→<span>Ask only what is missing</span>→<span>Read back once, get a yes</span>→<span>Formal letter</span>→<span>Listen</span>→<span>Edit by voice</span>→<span>Download PDF</span></div>
   <div class="cols">
     <ul>
       <li>Detects the issue type: unpaid wages, pension delay, electricity, government benefit, public service, or other.</li>
-      <li>Reads names, amounts and phone numbers back aloud and waits for a spoken yes or no. It never guesses silently.</li>
+      <li>Reads every detail back aloud in one summary and writes nothing until a spoken yes. It never guesses silently.</li>
     </ul>
     <ul>
       <li>Voice edits: "change the amount to ₹60,000", "add that I complained twice", "remove this paragraph", "translate it into Telugu".</li>
@@ -154,8 +154,8 @@
       <ul>
         <li>Real-time voice agent on LiveKit, language asked on every call</li>
         <li>Interface in seven Indian languages; letters in English or Hindi</li>
-        <li>Fact confirmation, voice edits, PDF, share, history on the phone</li>
-        <li>Docker Compose, 106 automated tests</li>
+        <li>One-summary confirmation, voice edits, PDF, letter history on the phone; Arzi hangs up itself</li>
+        <li>Docker Compose, 126 automated tests; live on AWS + LiveKit Cloud</li>
       </ul>
     </div>
     <div class="box">
@@ -169,6 +169,7 @@
     </div>
   </div>
   <p class="quote" style="font-size:28px">Arzi turns everyday speech into a clear, formal, ready-to-use application.</p>
+  <p style="font-size:22px;text-align:center;margin-top:12px">Try it: arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com · github.com/KarthikRommula/Arzi</p>
 </section>
 
 </body>
