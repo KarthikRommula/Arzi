@@ -2,13 +2,16 @@
 
 import pytest
 
-from arzi.agent.arzi_agent import ACKS, INSTRUCTIONS, LANGUAGE_NAMES, YES_NO
+from arzi.agent.arzi_agent import ACKS, HANDOVER, INSTRUCTIONS, LANGUAGE_NAMES, YES_NO
 
 
+@pytest.mark.parametrize("channel", list(HANDOVER))
 @pytest.mark.parametrize("code", list(LANGUAGE_NAMES))
-def test_prompt_renders_for_every_language(code: str) -> None:
+def test_prompt_renders_for_every_language(code: str, channel: str) -> None:
     yes, no = YES_NO[code]
-    text = INSTRUCTIONS.format(language=LANGUAGE_NAMES[code], yes=yes, no=no, acks=ACKS[code])
+    text = INSTRUCTIONS.format(
+        language=LANGUAGE_NAMES[code], yes=yes, no=no, acks=ACKS[code], handover=HANDOVER[channel]
+    )
     assert LANGUAGE_NAMES[code] in text
     assert yes in text
     assert "{" not in text

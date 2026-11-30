@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 – 2026-11-30
+
+- **Call Arzi by phone.** A US number from LiveKit Phone Numbers (+1 484 518 2047) is routed by
+  the dispatch rule `arzi-phone` to the same `arzi` agent, one room per caller. A phone caller
+  has no page, so Arzi never sends it screen updates (they would only wait for a timeout after
+  every step), never promises a download or a saved copy, offers to read the letter aloud,
+  and says where to give it. The time-limit line on a call no longer says anything is saved.
+- **Enhanced noise cancellation for every caller**, web and phone: LiveKit Cloud's ai-coustics
+  Quail L filter (no extra cost) runs on the incoming audio. The realtime model's own
+  near-field noise reduction is switched off, so the audio is not filtered twice.
+
 ## 0.2.0 – 2026-11-30
 
 - **Fixed: after Arzi hangs up, the page leaves the call screen** for the letter (marked

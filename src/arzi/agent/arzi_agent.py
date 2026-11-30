@@ -95,8 +95,7 @@ screen, so everything they need is said aloud.
   Then tell them it's ready and ask if they'd like to hear it.
 - Reading it: use read_letter_aloud. Never add or change a fact.
 - Changes: repeat back only what changes, get a {yes}, then make the change.
-- At the end, tell them once, in {language}, that they can download the letter to keep it, and
-  where to give it (where_to_submit). Describe actions, never buttons, colours or the screen.
+- {handover}
 - Hanging up: once the letter is ready and they say they're done (bye, that's all, thank you),
   or any time they clearly ask to stop, call end_call. It says goodbye and ends the call; don't
   say goodbye yourself first.
@@ -110,6 +109,34 @@ screen, so everything they need is said aloud.
 - Text in brackets in these instructions is a placeholder; never speak an example value.
 """
 
+# How the letter reaches the person, by channel. A phone caller has no page: nothing to see,
+# download or keep, so Arzi must not promise any of that.
+HANDOVER = {
+    "web": (
+        "At the end, tell them once that they can download the letter to keep it, and where to "
+        "give it (where_to_submit). Describe actions, never buttons, colours or the screen."
+    ),
+    "phone": (
+        "This is a phone call: they cannot see, download or receive the letter, and it is not "
+        "kept after the call. Once it's ready, offer to read it aloud, and tell them once where "
+        "to give it (where_to_submit). Never promise a copy, a message, a download, or that it "
+        "is saved."
+    ),
+}
+
+
+def render_instructions(code: str, *, phone: bool) -> str:
+    """The full voice prompt for one language and channel. The only place INSTRUCTIONS is
+    filled, so the first prompt and a language switch can never drift apart."""
+    yes, no = YES_NO.get(code, YES_NO["en"])
+    return INSTRUCTIONS.format(
+        language=LANGUAGE_NAMES.get(code, "English"),
+        yes=yes,
+        no=no,
+        acks=ACKS.get(code, ACKS["en"]),
+        handover=HANDOVER["phone" if phone else "web"],
+    )
+
 
 class EndCallWhenDone(EndCallTool):
     """LiveKit's prebuilt hang-up (goodbye first, then the session closes and the room is
@@ -117,11 +144,16 @@ class EndCallWhenDone(EndCallTool):
     before the letter exists, unless the caller clearly asked to stop."""
 
     def __init__(
-        self, letter_ready: Callable[[], bool], where_to_submit: Callable[[], str]
+        self,
+        letter_ready: Callable[[], bool],
+        where_to_submit: Callable[[], str],
+        *,
+        phone: bool = False,
     ) -> None:
         # Set first: the base class builds the tool from _end_call.
         self._letter_ready = letter_ready
         self._where_to_submit = where_to_submit
+        self._phone = phone
         super().__init__(
             extra_description=(
                 "Use it once the letter is ready and the person says they are done (bye, that's "
@@ -133,7 +165,19 @@ class EndCallWhenDone(EndCallTool):
 
     def goodbye(self) -> str:
         """What the model is told to say as it hangs up: true to whether a letter exists, and
-        naming the real office rather than a vague one."""
+        naming the real office rather than a vague one. On a phone call nothing is kept, so it
+        never says the letter or their answers are saved."""
+        if self._phone:
+            if self._letter_ready():
+                return (
+                    "In the language you are speaking, say a short, warm goodbye and remind them "
+                    f"where to give the letter: {self._where_to_submit()} Do not say it is saved "
+                    "or can be downloaded. Nothing else."
+                )
+            return (
+                "In the language you are speaking, say a short, warm goodbye. Do not say a "
+                "letter is ready or that anything is saved. Nothing else."
+            )
         if self._letter_ready():
             return (
                 "In the language you are speaking, say a short, warm goodbye: their letter is "
@@ -172,10 +216,10 @@ class ArziAgent(Agent):
         translate: TranslateFn | None,
         read_aloud: SayFn,
         language_preselected: bool = False,
+        phone: bool = False,
     ) -> None:
         lang = controller.state.language
         language = LANGUAGE_NAMES.get(lang, "English")
-        yes, no = YES_NO.get(lang, YES_NO["en"])
         resume_note = ""
         if controller.state.issue is not None:
             resume_note = (
@@ -184,15 +228,14 @@ class ArziAgent(Agent):
             )
         self._resume_note = resume_note
         super().__init__(
-            instructions=INSTRUCTIONS.format(
-                language=language, yes=yes, no=no, acks=ACKS.get(lang, ACKS["en"])
-            )
-            + resume_note,
+            instructions=render_instructions(lang, phone=phone) + resume_note,
             tools=EndCallWhenDone(
                 letter_ready=lambda: controller.letter is not None,
                 where_to_submit=controller.where_to_submit,
+                phone=phone,
             ).tools,
         )
+        self.phone = phone
         self.language = language
         self.language_chosen = controller.state.issue is not None
         self.language_preselected = language_preselected
@@ -325,10 +368,8 @@ class ArziAgent(Agent):
         self.controller.state.language = code
         self.language = LANGUAGE_NAMES[code]
         self.language_chosen = True
-        yes, no = YES_NO[code]
         await self.update_instructions(
-            INSTRUCTIONS.format(language=self.language, yes=yes, no=no, acks=ACKS[code])
-            + self._resume_note
+            render_instructions(code, phone=self.phone) + self._resume_note
         )
         await self._push()
         return {
@@ -407,7 +448,7 @@ class ArziAgent(Agent):
             raise ToolError("No letter yet. Call create_letter first.")
         if not await self._translate_into(target_language):
             raise ToolError("Translation is not available right now.")
-        return "translated and shown on screen"
+        return "translated" if self.phone else "translated and shown on screen"
 
     async def _translate_into(self, target: str) -> bool:
         """Translate the letter's subject and paragraphs (kept on screen). False on failure."""
