@@ -8,7 +8,7 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "ffc5cd52a2a083492e711246d370e54010f49eb9"
+      "revision": "6baedce2935e77c67e7c53d3ecdce23d6e04a797"
     }
   },
   "components": [
@@ -16,7 +16,7 @@
       "id": "user",
       "type": "external",
       "label": "Worker",
-      "sublabel": "speaks on a phone",
+      "sublabel": "on a phone browser",
       "pos": [
         40,
         210
@@ -29,6 +29,38 @@
         {
           "path": "src/arzi/web/static/index.html",
           "line": 56
+        }
+      ]
+    },
+    {
+      "id": "caller",
+      "type": "external",
+      "label": "Phone caller",
+      "sublabel": "dials +1 484 518 2047",
+      "pos": [
+        640,
+        40
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "tag": "LiveKit Phone Numbers",
+      "sources": [
+        {
+          "path": "src/arzi/agent/worker.py",
+          "line": 1,
+          "end_line": 11
+        },
+        {
+          "path": "src/arzi/agent/worker.py",
+          "line": 39,
+          "end_line": 47
+        },
+        {
+          "path": "README.md",
+          "line": 24,
+          "end_line": 26
         }
       ]
     },
@@ -53,8 +85,8 @@
         },
         {
           "path": "src/arzi/web/static/app.js",
-          "line": 367,
-          "end_line": 374
+          "line": 372,
+          "end_line": 380
         }
       ]
     },
@@ -169,15 +201,21 @@
       "sources": [
         {
           "path": "src/arzi/agent/worker.py",
-          "line": 63,
-          "end_line": 167
+          "line": 95,
+          "end_line": 209
+        },
+        {
+          "path": "src/arzi/agent/worker.py",
+          "line": 74,
+          "end_line": 87
         },
         {
           "path": "src/arzi/agent/arzi_agent.py",
-          "line": 151,
-          "end_line": 425
+          "line": 209,
+          "end_line": 483
         }
-      ]
+      ],
+      "tag": "noise-cancelled"
     },
     {
       "id": "realtime",
@@ -196,13 +234,13 @@
       "sources": [
         {
           "path": "src/arzi/agent/worker.py",
-          "line": 35,
-          "end_line": 55
+          "line": 50,
+          "end_line": 71
         },
         {
           "path": "src/arzi/agent/worker.py",
-          "line": 58,
-          "end_line": 60
+          "line": 90,
+          "end_line": 92
         }
       ]
     },
@@ -223,7 +261,7 @@
         {
           "path": "src/arzi/agent/controller.py",
           "line": 26,
-          "end_line": 171
+          "end_line": 173
         },
         {
           "path": "src/arzi/domain/intake.py",
@@ -257,6 +295,13 @@
       "variant": "emphasis"
     },
     {
+      "id": "caller-room",
+      "from": "caller",
+      "to": "livekit",
+      "label": "SIP call",
+      "variant": "emphasis"
+    },
+    {
       "id": "webapp-saves",
       "from": "webapp",
       "to": "storage",
@@ -273,7 +318,7 @@
       "id": "room-agent",
       "from": "livekit",
       "to": "agent",
-      "label": "audio · arzi.state",
+      "label": "audio · state to page",
       "variant": "emphasis"
     },
     {
@@ -315,8 +360,17 @@
       "title": "One realtime call",
       "items": [
         "A speech-to-speech model hears and speaks directly",
-        "Waits for the speaker to finish (semantic turn detection)",
+        "Every caller's audio is noise-cancelled first (ai-coustics Quail L)",
         "Asks the preferred language on every call"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Web or phone",
+      "items": [
+        "A dispatch rule sends each call to agent arzi in its own room",
+        "A phone caller gets no screen pushes; everything is spoken",
+        "On the phone the letter is read aloud, not kept"
       ]
     },
     {
@@ -343,7 +397,7 @@
       "items": [
         "docker compose: web + agent, one image",
         "arzi-data volume caches guide audio",
-        "No server-side user data; letters stay on the phone"
+        "No server-side user data; web letters stay on the phone"
       ]
     }
   ]

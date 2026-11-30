@@ -8,7 +8,7 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "ffc5cd52a2a083492e711246d370e54010f49eb9"
+      "revision": "6baedce2935e77c67e7c53d3ecdce23d6e04a797"
     }
   },
   "components": [
@@ -101,7 +101,7 @@
         {
           "path": "pyproject.toml",
           "line": 10,
-          "end_line": 15
+          "end_line": 16
         },
         {
           "path": "src/arzi/web/app.py",
@@ -194,8 +194,8 @@
         },
         {
           "path": "src/arzi/agent/worker.py",
-          "line": 63,
-          "end_line": 167
+          "line": 95,
+          "end_line": 209
         }
       ]
     },
@@ -216,8 +216,8 @@
       "sources": [
         {
           "path": "src/arzi/agent/worker.py",
-          "line": 35,
-          "end_line": 55
+          "line": 50,
+          "end_line": 71
         }
       ]
     },
@@ -240,6 +240,58 @@
           "path": "src/arzi/services/livekit_llm.py",
           "line": 47,
           "end_line": 66
+        }
+      ]
+    },
+    {
+      "id": "phonenum",
+      "type": "cloud",
+      "label": "LiveKit Phone Numbers",
+      "sublabel": "US number · SIP",
+      "pos": [
+        560,
+        40
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/arzi/agent/worker.py",
+          "line": 1,
+          "end_line": 11
+        },
+        {
+          "path": "README.md",
+          "line": 24,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "aic",
+      "type": "backend",
+      "label": "ai-coustics Quail L",
+      "sublabel": "noise cancellation",
+      "pos": [
+        1080,
+        210
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "LiveKit Cloud",
+      "sources": [
+        {
+          "path": "pyproject.toml",
+          "line": 13
+        },
+        {
+          "path": "src/arzi/agent/worker.py",
+          "line": 74,
+          "end_line": 87
         }
       ]
     }
@@ -303,6 +355,19 @@
       "to": "tts",
       "label": "guide speech",
       "variant": "dashed"
+    },
+    {
+      "id": "phone-cloud",
+      "from": "phonenum",
+      "to": "lkcloud",
+      "label": "SIP call",
+      "variant": "emphasis"
+    },
+    {
+      "id": "agents-aic",
+      "from": "agents",
+      "to": "aic",
+      "label": "inbound audio"
     }
   ],
   "cards": [
@@ -312,7 +377,8 @@
       "items": [
         "Python 3.14, uv-managed",
         "pydantic-settings config from env / .env",
-        "Every model through LiveKit Inference: one set of keys"
+        "Every model through LiveKit Inference: one set of keys",
+        "Callers arrive by web (WebRTC) or phone (SIP)"
       ]
     },
     {
