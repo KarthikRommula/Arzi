@@ -15,7 +15,7 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html) · System view:
 | LiveKit Inference: `google/gemini-3.8-flash-tts` | n/a | Guide narration and reading the letter after a call (`arzi.services.livekit_tts`) |
 | LiveKit Inference: `google/gemini-3.1-flash-lite` | n/a | Letter translation for the screen (`arzi.services.livekit_llm`) |
 | livekit-plugins-ai-coustics | 0.3 | `arzi.agent.worker.room_options`: enhanced noise cancellation (Quail L) on every caller's audio |
-| LiveKit Phone Numbers + SIP dispatch rule | n/a | Phone callers: number `+14845182047`, rule `arzi-phone` dispatches agent `arzi` into an `arzi-call-` room |
+| LiveKit Phone Numbers + SIP dispatch rule | n/a | Phone callers: number `+14844043032`, rule `arzi-phone` dispatches agent `arzi` into an `arzi-call-` room |
 | livekit-api | 1.2 | `arzi.web.livekit_token`: room JWT with agent dispatch |
 | livekit-client | 2.24 | Browser: room connection, microphone, RPC, live transcripts |
 | html2pdf.js | 0.14 | Browser: letter to PDF |

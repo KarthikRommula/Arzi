@@ -2,7 +2,7 @@
 
 ## 0.3.0 – 2026-11-30
 
-- **Call Arzi by phone.** A US number from LiveKit Phone Numbers (+1 484 518 2047) is routed by
+- **Call Arzi by phone.** A US number from LiveKit Phone Numbers (+1 484 404 3032) is routed by
   the dispatch rule `arzi-phone` to the same `arzi` agent, one room per caller. A phone caller
   has no page, so Arzi never sends it screen updates (they would only wait for a timeout after
   every step), never promises a download or a saved copy, offers to read the letter aloud,
