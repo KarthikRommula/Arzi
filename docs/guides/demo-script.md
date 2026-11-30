@@ -8,6 +8,8 @@ Chrome in a mobile-sized window, **with sound**, so the voice can be heard.
   locally with `docker compose up` and open http://localhost:8000.
 - Make one short warm-up call first: on the free LiveKit plan the hosted voice agent can take
   10 to 20 seconds to start after it has been idle.
+- Call **+1 484 518 2047** once to check the phone line (an international call from India): the
+  same Arzi answers and asks which language to use. Hang up after the greeting.
 - Tap the **తెలుగు** chip so the screen and the greeting start in Telugu.
 - Clear old letters in **My letters** if needed.
 - Do one silent rehearsal take first.
@@ -22,4 +24,4 @@ Chrome in a mobile-sized window, **with sound**, so the voice can be heard.
 | 2:00–2:20 | "Your Arzi is ready" | The formal letter appears. Tap 🔊 Listen for 5 seconds: Arzi reads a faithful Telugu translation. |
 | 2:20–2:40 | Change by voice | Say *"amount sixty thousand ga maarchandi"*. Arzi confirms, and the letter updates in place. |
 | 2:40–2:50 | Hang up | Say *"thank you, bye"*. Arzi says goodbye, names the Labour Office, and ends the call itself. The letter shows ✓ completed. |
-| 2:50–3:00 | Download and close | Tap ⬇ Download. "Voice first, no reading or typing, nothing written until you say yes. Arzi: your voice, your rights." |
+| 2:50–3:00 | Download, then show the number | Tap ⬇ Download. Show **+1 484 518 2047** on screen: "No smartphone? Just call this number and talk to the same Arzi. Your voice, your rights." |

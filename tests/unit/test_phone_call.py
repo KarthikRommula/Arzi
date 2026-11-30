@@ -9,6 +9,7 @@ from arzi.agent.arzi_agent import (
     ACKS,
     HANDOVER,
     INSTRUCTIONS,
+    LANGUAGE_FIRST,
     YES_NO,
     ArziAgent,
     EndCallWhenDone,
@@ -16,6 +17,7 @@ from arzi.agent.arzi_agent import (
 from arzi.agent.controller import IntakeController
 from arzi.agent.worker import is_phone_call, screen_identities
 from arzi.domain.intake import IntakeState
+from arzi.domain.issues import IssueType
 from arzi.domain.prompts import prompt
 
 
@@ -98,6 +100,44 @@ async def test_switching_language_keeps_the_channel_handover(
     assert result["language"] == "Hindi"
     assert "Speak Hindi" in seen[0]
     assert HANDOVER["phone" if phone else "web"] in seen[0]
+
+
+def make_agent(*, resumed: bool = False) -> ArziAgent:
+    async def noop() -> None:
+        return None
+
+    async def say(_: str) -> None:
+        return None
+
+    state = IntakeState(language="en")
+    if resumed:
+        state.issue = IssueType.UNPAID_WAGES
+    return ArziAgent(IntakeController(state), push=noop, translate=None, read_aloud=say, phone=True)
+
+
+def test_language_question_survives_an_interrupted_greeting() -> None:
+    # Regression: a caller's "hello" cut the greeting short, and with it the only place the
+    # language question lived; Arzi carried on in English. The standing instructions now keep
+    # the question until a language is chosen.
+    assert LANGUAGE_FIRST in make_agent().instructions
+
+
+async def test_language_rule_is_dropped_once_a_language_is_chosen(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    agent = make_agent()
+    seen: list[str] = []
+
+    async def capture(text: str) -> None:
+        seen.append(text)
+
+    monkeypatch.setattr(agent, "update_instructions", capture)
+    await agent.set_language(None, "te")  # type: ignore[arg-type]  # ctx unused
+    assert LANGUAGE_FIRST not in seen[0]
+
+
+def test_a_resumed_conversation_does_not_ask_the_language_again() -> None:
+    assert LANGUAGE_FIRST not in make_agent(resumed=True).instructions
 
 
 @pytest.mark.parametrize("lang", ["en", "hi", "te"])

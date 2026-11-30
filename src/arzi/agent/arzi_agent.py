@@ -125,11 +125,25 @@ HANDOVER = {
 }
 
 
-def render_instructions(code: str, *, phone: bool) -> str:
+# Kept in the standing instructions until set_language is called. The greeting asks the language
+# once, but a caller's "hello" (usual on a phone) cuts the greeting short, and the question used
+# to go with it: Arzi then carried on in English.
+LANGUAGE_FIRST = """
+# First: the language
+The person has not chosen their language yet. Until set_language is called, your next turn asks
+which language they would like to talk in, very briefly in Telugu, Hindi and English, even if
+your greeting was cut off. A hello is not a choice. As soon as they name a language, or clearly
+speak one in more than a word or two, call set_language with it. Ask nothing else before that.
+"""
+
+
+def render_instructions(code: str, *, phone: bool, language_pending: bool = False) -> str:
     """The full voice prompt for one language and channel. The only place INSTRUCTIONS is
-    filled, so the first prompt and a language switch can never drift apart."""
+    filled, so the first prompt and a language switch can never drift apart. While the language
+    is still pending, the prompt keeps the rule to ask it first."""
     yes, no = YES_NO.get(code, YES_NO["en"])
-    return INSTRUCTIONS.format(
+    pending = LANGUAGE_FIRST if language_pending else ""
+    return pending + INSTRUCTIONS.format(
         language=LANGUAGE_NAMES.get(code, "English"),
         yes=yes,
         no=no,
@@ -228,7 +242,10 @@ class ArziAgent(Agent):
             )
         self._resume_note = resume_note
         super().__init__(
-            instructions=render_instructions(lang, phone=phone) + resume_note,
+            instructions=render_instructions(
+                lang, phone=phone, language_pending=controller.state.issue is None
+            )
+            + resume_note,
             tools=EndCallWhenDone(
                 letter_ready=lambda: controller.letter is not None,
                 where_to_submit=controller.where_to_submit,
