@@ -21,7 +21,7 @@ button and talk, in Telugu, Hindi, English, Tamil, Kannada, Marathi or Bengali, 
 **Live demo:** https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/ (allow the
 microphone, tap the green mic and talk).
 
-**Or call Arzi:** +1 484 518 2047 (a US number from LiveKit Phone Numbers). On the phone
+**Or call Arzi:** +1 484 404 3032 (a US number from LiveKit Phone Numbers). On the phone
 Arzi speaks everything, reads the letter aloud and tells you where to give it; the letter is
 not kept after the call.
 
