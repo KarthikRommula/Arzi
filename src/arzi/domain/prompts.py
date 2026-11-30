@@ -81,9 +81,20 @@ QUESTIONS: dict[str, dict[str, str]] = {
 }
 
 PROMPTS: dict[str, dict[str, str]] = {
-    "en": {"session_limit": "We have reached the time limit. Everything you told me is saved."},
-    "hi": {"session_limit": "समय सीमा पूरी हो गई। आपकी बताई सारी जानकारी सुरक्षित है।"},
-    "te": {"session_limit": "సమయం పూర్తయింది. మీరు చెప్పిన వివరాలన్నీ భద్రంగా ఉన్నాయి."},
+    # A phone call keeps nothing after it ends, so its line never says anything is saved.
+    "en": {
+        "session_limit": "We have reached the time limit. Everything you told me is saved.",
+        "session_limit_phone": "We have reached the time limit for this call. Thank you for "
+        "calling.",
+    },
+    "hi": {
+        "session_limit": "समय सीमा पूरी हो गई। आपकी बताई सारी जानकारी सुरक्षित है।",
+        "session_limit_phone": "इस कॉल का समय पूरा हो गया। कॉल करने के लिए धन्यवाद।",
+    },
+    "te": {
+        "session_limit": "సమయం పూర్తయింది. మీరు చెప్పిన వివరాలన్నీ భద్రంగా ఉన్నాయి.",
+        "session_limit_phone": "ఈ కాల్ సమయం పూర్తయింది. కాల్ చేసినందుకు ధన్యవాదాలు.",
+    },
 }
 
 WHERE_TO_SUBMIT: dict[IssueType, str] = {

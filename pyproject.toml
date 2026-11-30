@@ -10,6 +10,7 @@ dependencies = [
     "fastapi>=0.165.0",
     "livekit-agents~=1.9",
     "livekit-api>=1.2.3",
+    "livekit-plugins-ai-coustics>=0.3.6",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "uvicorn[standard]>=0.55.0",

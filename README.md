@@ -21,6 +21,10 @@ button and talk, in Telugu, Hindi, English, Tamil, Kannada, Marathi or Bengali, 
 **Live demo:** https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/ (allow the
 microphone, tap the green mic and talk).
 
+**Or call Arzi:** +1 484 518 2047 (a US number from LiveKit Phone Numbers). On the phone
+Arzi speaks everything, reads the letter aloud and tells you where to give it; the letter is
+not kept after the call.
+
 Built for the Scaler × Wispr Flow **Build for Bharat** hackathon (theme: *Livelihoods and small
 business*; also fits *Public infrastructure and civic services*).
 
@@ -74,7 +78,7 @@ shows its home screen, with a "voice assistant not set up" notice.
 | Part | What it does |
 |---|---|
 | `src/arzi/domain/` | Pure logic: complaint types and their facts, the intake state machine, value parsing, the letter builder and edits, prompts. |
-| `src/arzi/agent/` | The **LiveKit voice agent**. The model talks; its tools call `IntakeController`, so code decides what is stored, confirmed and asked next. It pushes state to the page over LiveKit RPC. |
+| `src/arzi/agent/` | The **LiveKit voice agent**. The model talks; its tools call `IntakeController`, so code decides what is stored, confirmed and asked next. It pushes state to the page over LiveKit RPC (never to a phone caller). Every caller's audio goes through LiveKit's enhanced noise cancellation (ai-coustics Quail L). |
 | `src/arzi/services/` | LiveKit Inference helpers: the guide's voice (TTS) and letter translation (LLM). |
 | `src/arzi/web/` | **FastAPI**: serves the mobile web app, issues room tokens that dispatch the agent, and the cached guide voice. |
 | `src/arzi/web/static/` | The mobile-first web app (plain HTML/CSS/JS). |
@@ -104,7 +108,7 @@ uv run arzi-agent dev         # the voice agent
 
 ## Cost controls
 
-- **Time limit.** Each call ends after `SESSION_MAX_MINUTES` (default 6). Everything collected is
-  kept, and the call can be resumed.
+- **Time limit.** Each call ends after `SESSION_MAX_MINUTES` (default 6). On the web everything
+  collected is kept, and the call can be resumed; a phone call keeps nothing.
 - **Rate limits.** Each visitor gets at most 30 calls and 80 guide phrases per hour.
 - **Guide audio is cached.** Each guide phrase is synthesised once, then replayed for free.

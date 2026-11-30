@@ -2,7 +2,7 @@
 
 import pytest
 
-from arzi.agent.worker import realtime_options
+from arzi.agent.worker import realtime_options, room_options
 from arzi.core.config import Settings
 
 
@@ -19,8 +19,22 @@ def test_openai_realtime_waits_for_meaning_not_silence(settings: Settings) -> No
     assert opts["voice"] == "marin"
     assert opts["turn_detection"].type == "semantic_vad"  # type: ignore[attr-defined]
     assert opts["turn_detection"].eagerness == "low"  # type: ignore[attr-defined]
-    assert opts["input_audio_noise_reduction"].type == "near_field"  # type: ignore[attr-defined]
     assert opts["reasoning"].effort == "low"  # type: ignore[attr-defined]
+
+
+def test_model_side_noise_reduction_is_off_because_livekit_cleans_the_audio(
+    settings: Settings,
+) -> None:
+    # Two noise filters in a row degrade speech; LiveKit's enhanced filter runs instead.
+    opts = realtime_options(settings, "te")
+    assert "input_audio_noise_reduction" in opts
+    assert opts["input_audio_noise_reduction"] is None
+
+
+def test_every_caller_web_or_phone_gets_enhanced_noise_cancellation() -> None:
+    audio = room_options().audio_input
+    assert not isinstance(audio, bool)
+    assert audio.noise_cancellation is not None
 
 
 def test_no_separate_transcription_model(settings: Settings) -> None:
