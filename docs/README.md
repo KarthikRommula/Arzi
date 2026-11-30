@@ -10,6 +10,6 @@
 - [Demo script](guides/demo-script.md): the 3-minute walkthrough for the video
 
 ## Pitch
-- [Pitch deck (PDF)](pitch/arzi-deck.pdf), printed from [arzi-deck.html](pitch/arzi-deck.html)
+- [Pitch deck (PDF)](pitch/arzi-deck.pdf), exported from the PowerPoint source [arzi-deck.pptx](pitch/arzi-deck.pptx)
 
 See also the [changelog](CHANGELOG.md).

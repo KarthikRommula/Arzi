@@ -10,6 +10,14 @@
 - **Enhanced noise cancellation for every caller**, web and phone: LiveKit Cloud's ai-coustics
   Quail L filter (no extra cost) runs on the incoming audio. The realtime model's own
   near-field noise reduction is switched off, so the audio is not filtered twice.
+- **Fixed: Arzi skipped the language question when the greeting was interrupted** (a caller's
+  "hello" on the phone cut it short, and Arzi carried on in English). Until a language is
+  chosen, its standing instructions now say to ask it first.
+- **The deck is now a PowerPoint file** (`docs/pitch/arzi-deck.pptx`, the team's revised
+  version), replacing the HTML deck; the PDF is exported from it.
+- **Demo script and deck carry the phone number.** The script checks the line before recording
+  and closes on the number; the deck adds phone calls to how it works, the dependencies, the
+  launch plan and what is built (149 tests).
 
 ## 0.2.0 – 2026-11-30
 
