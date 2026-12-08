@@ -1,4 +1,4 @@
-"""The voice agent's tool logic, tested without LiveKit or a model."""
+"""The voice agent's tool logic, tested without a voice platform or a model."""
 
 from datetime import date
 
@@ -120,7 +120,7 @@ def test_a_resumed_finished_call_rebuilds_the_same_letter_for_editing() -> None:
     first.create_letter("en")
     first.edit(Edit(kind="add_sentence", text="My family depends on this income."))
     saved = first.state.model_dump(mode="json")  # what the phone sends back on resume
-    again = IntakeController(IntakeState.model_validate(saved))
+    again = IntakeController(IntakeState.model_validate(saved), today=lambda: date(2026, 11, 30))
     again.create_letter(again.state.letter_language)
     assert again.letter is not None
     assert again.letter.text() == first.letter.text()
@@ -147,16 +147,6 @@ def test_edit_reports_when_value_could_not_be_applied() -> None:
     result = c.edit(Edit(kind="set_field", field="amount", value="a lot"))
     assert result["applied"] is False
     assert "45,000" in c.letter.text()
-
-
-def test_letter_is_read_in_the_callers_language_when_translated() -> None:
-    c = ready()
-    c.create_letter("en")
-    assert "Ravi Constructions" in c.spoken_text()  # no translation yet: the letter itself
-    c.translation = {"language": "te", "subject": "విషయం", "paragraphs": ["ఒకటి", "రెండు"]}
-    assert c.spoken_text() == "విషయం\n\nఒకటి\n\nరెండు"
-    c.translation["language"] = "hi"  # a translation into another language is not used
-    assert "Ravi Constructions" in c.spoken_text()
 
 
 def test_set_language_updates_state() -> None:

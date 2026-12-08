@@ -8,396 +8,88 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "6baedce2935e77c67e7c53d3ecdce23d6e04a797"
+      "revision": "aa470de95e4f52002a0ec88afae503a242c8d3aa"
     }
   },
   "components": [
     {
-      "id": "pdf",
-      "type": "frontend",
-      "label": "html2pdf.js 0.14",
-      "sublabel": "letter → PDF",
-      "pos": [
-        40,
-        40
-      ],
-      "size": [
-        140,
-        64
-      ],
+      "id": "phone", "type": "external", "label": "Indian phone line", "sublabel": "Sarvam-rented 080 number",
+      "pos": [40, 40], "size": [140, 64],
+      "sources": [{ "path": "docs/plan/01-sarvam-hosted-design.md", "line": 210, "end_line": 214 }]
+    },
+    {
+      "id": "voice", "type": "cloud", "label": "Sarvam Voice Agents", "sublabel": "STT, LLM, Bulbul v4 voice",
+      "tag": "hosted", "pos": [250, 40], "size": [170, 64],
+      "sources": [{ "path": "sarvam/prompt.txt", "line": 1, "end_line": 32 }]
+    },
+    {
+      "id": "fastapi", "type": "backend", "label": "FastAPI + uvicorn", "sublabel": "Python 3.14, Pydantic v2",
+      "pos": [580, 40], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/index.html",
-          "line": 153
-        },
-        {
-          "path": "src/arzi/web/static/app.js",
-          "line": 353,
-          "end_line": 356
-        }
+        { "path": "pyproject.toml", "line": 8, "end_line": 16 },
+        { "path": "src/arzi/web/app.py", "line": 52, "end_line": 66 },
+        { "path": "Dockerfile", "line": 2, "end_line": 27 }
       ]
     },
     {
-      "id": "browser",
-      "type": "frontend",
-      "label": "Mobile web app",
-      "sublabel": "HTML · CSS · JS",
-      "pos": [
-        40,
-        210
-      ],
-      "size": [
-        140,
-        64
-      ],
-      "tag": "Noto fonts",
+      "id": "boto", "type": "database", "label": "DynamoDB via boto3", "sublabel": "on-demand table arzi-calls",
+      "pos": [880, 40], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/index.html",
-          "line": 51,
-          "end_line": 133
-        }
+        { "path": "src/arzi/calls/store.py", "line": 101, "end_line": 131 },
+        { "path": "infra/arzi-calls.yaml", "line": 10, "end_line": 33 }
       ]
     },
     {
-      "id": "lkclient",
-      "type": "frontend",
-      "label": "livekit-client",
-      "sublabel": "2.24 · WebRTC + RPC",
-      "pos": [
-        300,
-        210
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "browser", "type": "frontend", "label": "Website: HTML, CSS, JS", "sublabel": "Sarvam Web SDK, html2pdf",
+      "pos": [250, 230], "size": [170, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/index.html",
-          "line": 152
-        },
-        {
-          "path": "src/arzi/web/static/live.js",
-          "line": 29,
-          "end_line": 34
-        }
+        { "path": "src/arzi/web/static/sarvam.js", "line": 4, "end_line": 55 },
+        { "path": "src/arzi/web/static/index.html", "line": 165 }
       ]
     },
     {
-      "id": "fastapi",
-      "type": "backend",
-      "label": "FastAPI + uvicorn",
-      "sublabel": "Python 3.14 · Pydantic v2",
-      "pos": [
-        300,
-        380
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "aiohttp", "type": "backend", "label": "aiohttp client", "sublabel": "outbound HTTPS",
+      "pos": [580, 230], "size": [160, 64],
       "sources": [
-        {
-          "path": "pyproject.toml",
-          "line": 10,
-          "end_line": 16
-        },
-        {
-          "path": "src/arzi/web/app.py",
-          "line": 90,
-          "end_line": 158
-        }
+        { "path": "src/arzi/calls/sarvam.py", "line": 88, "end_line": 117 },
+        { "path": "src/arzi/services/sarvam_voice.py", "line": 43, "end_line": 55 }
       ]
     },
     {
-      "id": "lkapi",
-      "type": "security",
-      "label": "livekit-api",
-      "sublabel": "room JWT + dispatch",
-      "pos": [
-        300,
-        550
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "rest", "type": "cloud", "label": "Sarvam REST APIs", "sublabel": "TTS, analytics, sessions",
+      "tag": "hosted", "pos": [880, 230], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/livekit_token.py",
-          "line": 12,
-          "end_line": 36
-        }
-      ]
-    },
-    {
-      "id": "tts",
-      "type": "cloud",
-      "label": "Gemini 3.8 Flash TTS",
-      "sublabel": "guide voice",
-      "pos": [
-        560,
-        550
-      ],
-      "size": [
-        160,
-        64
-      ],
-      "tag": "LiveKit Inference",
-      "sources": [
-        {
-          "path": "src/arzi/services/livekit_tts.py",
-          "line": 16,
-          "end_line": 37
-        }
-      ]
-    },
-    {
-      "id": "lkcloud",
-      "type": "cloud",
-      "label": "LiveKit Cloud",
-      "sublabel": "WebRTC SFU",
-      "pos": [
-        560,
-        210
-      ],
-      "size": [
-        140,
-        64
-      ],
-      "sources": [
-        {
-          "path": "src/arzi/web/livekit_token.py",
-          "line": 12,
-          "end_line": 36
-        }
-      ]
-    },
-    {
-      "id": "agents",
-      "type": "backend",
-      "label": "LiveKit Agents 1.9",
-      "sublabel": "Python · function tools",
-      "pos": [
-        820,
-        210
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "sources": [
-        {
-          "path": "pyproject.toml",
-          "line": 11
-        },
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 95,
-          "end_line": 209
-        }
-      ]
-    },
-    {
-      "id": "realtime",
-      "type": "cloud",
-      "label": "GPT Realtime 2.1",
-      "sublabel": "speech-to-speech",
-      "pos": [
-        820,
-        40
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "tag": "LiveKit Inference",
-      "sources": [
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 50,
-          "end_line": 71
-        }
-      ]
-    },
-    {
-      "id": "llm",
-      "type": "cloud",
-      "label": "Gemini 3.1 Flash Lite",
-      "sublabel": "letter translation",
-      "pos": [
-        820,
-        380
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "tag": "LiveKit Inference",
-      "sources": [
-        {
-          "path": "src/arzi/services/livekit_llm.py",
-          "line": 47,
-          "end_line": 66
-        }
-      ]
-    },
-    {
-      "id": "phonenum",
-      "type": "cloud",
-      "label": "LiveKit Phone Numbers",
-      "sublabel": "US number · SIP",
-      "pos": [
-        560,
-        40
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "sources": [
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 1,
-          "end_line": 11
-        },
-        {
-          "path": "README.md",
-          "line": 24,
-          "end_line": 26
-        }
-      ]
-    },
-    {
-      "id": "aic",
-      "type": "backend",
-      "label": "ai-coustics Quail L",
-      "sublabel": "noise cancellation",
-      "pos": [
-        1080,
-        210
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "tag": "LiveKit Cloud",
-      "sources": [
-        {
-          "path": "pyproject.toml",
-          "line": 13
-        },
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 74,
-          "end_line": 87
-        }
+        { "path": "src/arzi/services/sarvam_voice.py", "line": 14 },
+        { "path": "src/arzi/web/routes_agent.py", "line": 33 }
       ]
     }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "AWS Lightsail container arzi (Docker, ap-south-1)", "wraps": ["fastapi", "aiohttp"], "pad": 20 }
   ],
   "connections": [
-    {
-      "id": "browser-client",
-      "from": "browser",
-      "to": "lkclient",
-      "label": "live call",
-      "variant": "emphasis"
-    },
-    {
-      "id": "client-cloud",
-      "from": "lkclient",
-      "to": "lkcloud",
-      "label": "WebRTC",
-      "variant": "emphasis"
-    },
-    {
-      "id": "cloud-agents",
-      "from": "lkcloud",
-      "to": "agents",
-      "label": "audio + RPC",
-      "variant": "emphasis"
-    },
-    {
-      "id": "agents-realtime",
-      "from": "agents",
-      "to": "realtime",
-      "label": "voice"
-    },
-    {
-      "id": "agents-llm",
-      "from": "agents",
-      "to": "llm",
-      "label": "translate"
-    },
-    {
-      "id": "browser-pdf",
-      "from": "browser",
-      "to": "pdf",
-      "label": "export"
-    },
-    {
-      "id": "browser-fastapi",
-      "from": "browser",
-      "to": "fastapi",
-      "label": "fetch /api"
-    },
-    {
-      "id": "fastapi-lkapi",
-      "from": "fastapi",
-      "to": "lkapi",
-      "label": "sign token",
-      "variant": "security"
-    },
-    {
-      "id": "fastapi-tts",
-      "from": "fastapi",
-      "to": "tts",
-      "label": "guide speech",
-      "variant": "dashed"
-    },
-    {
-      "id": "phone-cloud",
-      "from": "phonenum",
-      "to": "lkcloud",
-      "label": "SIP call",
-      "variant": "emphasis"
-    },
-    {
-      "id": "agents-aic",
-      "from": "agents",
-      "to": "aic",
-      "label": "inbound audio"
-    }
+    { "from": "phone", "to": "voice", "label": "phone audio", "variant": "emphasis" },
+    { "from": "voice", "to": "fastapi", "label": "API tools, HTTPS JSON", "variant": "emphasis" },
+    { "from": "fastapi", "to": "boto", "label": "boto3 in a thread" },
+    { "from": "browser", "to": "voice", "label": "WebSocket audio" },
+    { "from": "browser", "to": "fastapi", "label": "fetch, SSE" },
+    { "from": "fastapi", "to": "aiohttp", "label": "async calls" },
+    { "from": "aiohttp", "to": "rest", "label": "HTTPS, API key" }
   ],
   "cards": [
-    {
-      "dot": "cyan",
-      "title": "Runtime",
-      "items": [
-        "Python 3.14, uv-managed",
-        "pydantic-settings config from env / .env",
-        "Every model through LiveKit Inference: one set of keys",
-        "Callers arrive by web (WebRTC) or phone (SIP)"
-      ]
-    },
-    {
-      "dot": "emerald",
-      "title": "Quality gate",
-      "items": [
-        "pytest + pytest-asyncio",
-        "Ruff lint and format",
-        "Domain logic tested without LiveKit or a model"
-      ]
-    },
-    {
-      "dot": "amber",
-      "title": "Build and deploy",
-      "items": [
-        "Docker image: python:3.14-slim + uv",
-        "docker compose: web + agent services",
-        "arzi-data volume caches guide audio"
-      ]
-    }
+    { "dot": "cyan", "title": "Build and quality", "items": [
+      "uv for the environment and the lockfile",
+      "Ruff format and lint; pytest with moto and httpx2",
+      "Docker image from python:3.14-slim"
+    ] },
+    { "dot": "violet", "title": "Deploy", "items": [
+      "GitHub Actions on push to main: checks, image, rollout",
+      "AWS OIDC role arzi-github-deploy, ECR repository arzi-web",
+      "CloudFormation in infra/ for the table and the deploy role"
+    ] },
+    { "dot": "emerald", "title": "Local", "items": [
+      "docker compose with DynamoDB Local; no keys needed",
+      "Without a database, calls are kept in memory"
+    ] }
   ]
 }

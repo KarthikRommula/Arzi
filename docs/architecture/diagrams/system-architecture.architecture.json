@@ -8,397 +8,126 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "6baedce2935e77c67e7c53d3ecdce23d6e04a797"
+      "revision": "aa470de95e4f52002a0ec88afae503a242c8d3aa"
     }
   },
   "components": [
     {
-      "id": "user",
-      "type": "external",
-      "label": "Worker",
-      "sublabel": "on a phone browser",
-      "pos": [
-        40,
-        210
-      ],
-      "size": [
-        120,
-        64
-      ],
+      "id": "caller", "type": "external", "label": "Phone caller", "sublabel": "dials the 080 number",
+      "pos": [40, 40], "size": [130, 64],
+      "sources": [{ "path": "sarvam/prompt.txt", "line": 4, "end_line": 5 }]
+    },
+    {
+      "id": "agent", "type": "cloud", "label": "Sarvam agent Arzi", "sublabel": "hears, thinks, speaks",
+      "tag": "Sarvam", "pos": [230, 40], "size": [160, 64],
+      "sources": [{ "path": "sarvam/prompt.txt", "line": 16, "end_line": 22 }]
+    },
+    {
+      "id": "tools", "type": "security", "label": "Agent tools API", "sublabel": "/api/agent/* from Sarvam only",
+      "tag": "Lightsail", "pos": [560, 40], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/index.html",
-          "line": 56
-        }
+        { "path": "src/arzi/web/routes_agent.py", "line": 46, "end_line": 68 },
+        { "path": "src/arzi/agent/tools.py", "line": 106, "end_line": 113 }
       ]
     },
     {
-      "id": "caller",
-      "type": "external",
-      "label": "Phone caller",
-      "sublabel": "dials +1 484 404 3032",
-      "pos": [
-        640,
-        40
-      ],
-      "size": [
-        150,
-        64
-      ],
-      "tag": "LiveKit Phone Numbers",
+      "id": "calls", "type": "backend", "label": "Call service", "sublabel": "one open call per number",
+      "tag": "Lightsail", "pos": [860, 40], "size": [150, 64],
       "sources": [
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 1,
-          "end_line": 11
-        },
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 39,
-          "end_line": 47
-        },
-        {
-          "path": "README.md",
-          "line": 24,
-          "end_line": 26
-        }
+        { "path": "src/arzi/calls/service.py", "line": 123, "end_line": 140 },
+        { "path": "src/arzi/calls/service.py", "line": 180, "end_line": 187 },
+        { "path": "src/arzi/calls/models.py", "line": 26, "end_line": 31 }
       ]
     },
     {
-      "id": "storage",
-      "type": "database",
-      "label": "Phone storage",
-      "sublabel": "progress + my letters",
-      "pos": [
-        290,
-        40
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "intake", "type": "backend", "label": "Intake + letter", "sublabel": "facts, read-back, letter",
+      "tag": "Lightsail", "pos": [1110, 40], "size": [140, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/app.js",
-          "line": 8,
-          "end_line": 14
-        },
-        {
-          "path": "src/arzi/web/static/app.js",
-          "line": 372,
-          "end_line": 380
-        }
+        { "path": "src/arzi/agent/controller.py", "line": 93, "end_line": 106 },
+        { "path": "src/arzi/domain/intake.py", "line": 61, "end_line": 85 },
+        { "path": "src/arzi/domain/letter.py", "line": 219 }
       ]
     },
     {
-      "id": "webapp",
-      "type": "frontend",
-      "label": "Arzi web app",
-      "sublabel": "orb · guide · PDF",
-      "pos": [
-        290,
-        210
-      ],
-      "size": [
-        150,
-        64
-      ],
-      "tag": "7 languages",
+      "id": "website", "type": "frontend", "label": "Website", "sublabel": "phone number, mic, live letter",
+      "pos": [230, 230], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/static/index.html",
-          "line": 51,
-          "end_line": 133
-        },
-        {
-          "path": "src/arzi/web/static/live.js",
-          "line": 6,
-          "end_line": 16
-        }
+        { "path": "src/arzi/web/static/index.html", "line": 56, "end_line": 61 },
+        { "path": "src/arzi/web/static/sarvam.js", "line": 26, "end_line": 55 },
+        { "path": "src/arzi/web/static/history.js", "line": 53, "end_line": 75 }
       ]
     },
     {
-      "id": "web",
-      "type": "backend",
-      "label": "arzi-web",
-      "sublabel": "FastAPI :8000",
-      "pos": [
-        290,
-        390
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "webapi", "type": "backend", "label": "Website API", "sublabel": "start call, live stream, history",
+      "tag": "Lightsail", "pos": [560, 230], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/app.py",
-          "line": 90,
-          "end_line": 158
-        }
+        { "path": "src/arzi/web/routes_agent.py", "line": 82, "end_line": 146 },
+        { "path": "src/arzi/web/routes_agent.py", "line": 155, "end_line": 177 },
+        { "path": "src/arzi/web/routes_history.py", "line": 33, "end_line": 56 }
       ]
     },
     {
-      "id": "voice",
-      "type": "cloud",
-      "label": "Gemini TTS",
-      "sublabel": "guide voice, cached",
-      "pos": [
-        640,
-        560
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "dynamo", "type": "database", "label": "DynamoDB arzi-calls", "sublabel": "users and calls by phone",
+      "pos": [860, 230], "size": [150, 64],
       "sources": [
-        {
-          "path": "src/arzi/services/livekit_tts.py",
-          "line": 16,
-          "end_line": 37
-        }
+        { "path": "src/arzi/calls/store.py", "line": 101, "end_line": 160 },
+        { "path": "infra/arzi-calls.yaml", "line": 10, "end_line": 33 }
       ]
     },
     {
-      "id": "livekit",
-      "type": "cloud",
-      "label": "LiveKit Cloud",
-      "sublabel": "WebRTC room",
-      "pos": [
-        640,
-        210
-      ],
-      "size": [
-        150,
-        64
-      ],
+      "id": "sync", "type": "backend", "label": "Finished-call reader", "sublabel": "every 60 s or on webhook",
+      "tag": "Lightsail", "pos": [1110, 230], "size": [140, 64],
       "sources": [
-        {
-          "path": "src/arzi/web/livekit_token.py",
-          "line": 12,
-          "end_line": 36
-        },
-        {
-          "path": "src/arzi/web/static/live.js",
-          "line": 29,
-          "end_line": 34
-        }
+        { "path": "src/arzi/calls/sync.py", "line": 18, "end_line": 40 },
+        { "path": "src/arzi/calls/service.py", "line": 224, "end_line": 257 }
       ]
     },
     {
-      "id": "agent",
-      "type": "backend",
-      "label": "arzi-agent",
-      "sublabel": "tools → IntakeController",
-      "pos": [
-        970,
-        210
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "sources": [
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 95,
-          "end_line": 209
-        },
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 74,
-          "end_line": 87
-        },
-        {
-          "path": "src/arzi/agent/arzi_agent.py",
-          "line": 209,
-          "end_line": 483
-        }
-      ],
-      "tag": "noise-cancelled"
+      "id": "analytics", "type": "cloud", "label": "Sarvam analytics API", "sublabel": "length, transcript, outcome",
+      "tag": "Sarvam", "pos": [1110, 420], "size": [140, 64],
+      "sources": [{ "path": "src/arzi/calls/sarvam.py", "line": 88, "end_line": 117 }]
     },
     {
-      "id": "realtime",
-      "type": "cloud",
-      "label": "GPT Realtime 2.1",
-      "sublabel": "speech-to-speech",
-      "pos": [
-        970,
-        40
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "tag": "LiveKit Inference",
+      "id": "models", "type": "cloud", "label": "Sarvam Bulbul TTS", "sublabel": "the guide's voice",
+      "tag": "Sarvam", "pos": [560, 420], "size": [160, 64],
       "sources": [
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 50,
-          "end_line": 71
-        },
-        {
-          "path": "src/arzi/agent/worker.py",
-          "line": 90,
-          "end_line": 92
-        }
-      ]
-    },
-    {
-      "id": "domain",
-      "type": "backend",
-      "label": "Intake + letter",
-      "sublabel": "arzi.domain rules",
-      "pos": [
-        970,
-        390
-      ],
-      "size": [
-        170,
-        64
-      ],
-      "sources": [
-        {
-          "path": "src/arzi/agent/controller.py",
-          "line": 26,
-          "end_line": 173
-        },
-        {
-          "path": "src/arzi/domain/intake.py",
-          "line": 61,
-          "end_line": 82
-        },
-        {
-          "path": "src/arzi/domain/letter.py",
-          "line": 219,
-          "end_line": 270
-        }
+        { "path": "src/arzi/services/sarvam_voice.py", "line": 43, "end_line": 72 },
+        { "path": "src/arzi/web/app.py", "line": 84, "end_line": 108 }
       ]
     }
   ],
   "boundaries": [
-    {
-      "kind": "region",
-      "label": "Phone browser",
-      "wraps": [
-        "storage",
-        "webapp"
-      ]
-    }
+    { "kind": "region", "label": "AWS ap-south-1 (Mumbai): Lightsail container arzi + DynamoDB", "wraps": ["tools", "calls", "intake", "webapi", "dynamo", "sync"], "pad": 20 }
   ],
   "connections": [
-    {
-      "id": "user-speaks",
-      "from": "user",
-      "to": "webapp",
-      "label": "speaks",
-      "variant": "emphasis"
-    },
-    {
-      "id": "caller-room",
-      "from": "caller",
-      "to": "livekit",
-      "label": "SIP call",
-      "variant": "emphasis"
-    },
-    {
-      "id": "webapp-saves",
-      "from": "webapp",
-      "to": "storage",
-      "label": "saves each step"
-    },
-    {
-      "id": "webapp-room",
-      "from": "webapp",
-      "to": "livekit",
-      "label": "mic audio + state",
-      "variant": "emphasis"
-    },
-    {
-      "id": "room-agent",
-      "from": "livekit",
-      "to": "agent",
-      "label": "audio · state to page",
-      "variant": "emphasis"
-    },
-    {
-      "id": "agent-realtime",
-      "from": "agent",
-      "to": "realtime",
-      "label": "hears + speaks"
-    },
-    {
-      "id": "agent-domain",
-      "from": "agent",
-      "to": "domain",
-      "label": "tool calls"
-    },
-    {
-      "id": "webapp-api",
-      "from": "webapp",
-      "to": "web",
-      "label": "HTTPS /api"
-    },
-    {
-      "id": "web-token",
-      "from": "web",
-      "to": "livekit",
-      "label": "token + dispatch",
-      "variant": "security"
-    },
-    {
-      "id": "web-voice",
-      "from": "web",
-      "to": "voice",
-      "label": "guide speech",
-      "variant": "dashed"
-    }
+    { "from": "caller", "to": "agent", "label": "phone call", "variant": "emphasis" },
+    { "from": "agent", "to": "tools", "label": "tool calls, HTTPS", "variant": "emphasis" },
+    { "from": "tools", "to": "calls", "label": "run tool", "variant": "emphasis" },
+    { "from": "calls", "to": "intake", "label": "facts, letter", "variant": "emphasis" },
+    { "from": "calls", "to": "dynamo", "label": "write-through" },
+    { "from": "website", "to": "agent", "label": "voice, Web SDK", "variant": "emphasis" },
+    { "from": "website", "to": "webapi", "label": "start, live, history" },
+    { "from": "webapi", "to": "calls", "label": "web call" },
+    { "from": "webapi", "to": "dynamo", "label": "read history" },
+    { "from": "sync", "to": "dynamo", "label": "close calls" },
+    { "from": "sync", "to": "analytics", "label": "read finished calls", "variant": "dashed" },
+    { "from": "webapi", "to": "models", "label": "guide voice", "variant": "dashed" }
   ],
   "cards": [
-    {
-      "dot": "cyan",
-      "title": "One realtime call",
-      "items": [
-        "A speech-to-speech model hears and speaks directly",
-        "Every caller's audio is noise-cancelled first (ai-coustics Quail L)",
-        "Asks the preferred language on every call"
-      ]
-    },
-    {
-      "dot": "violet",
-      "title": "Web or phone",
-      "items": [
-        "A dispatch rule sends each call to agent arzi in its own room",
-        "A phone caller gets no screen pushes; everything is spoken",
-        "On the phone the letter is read aloud, not kept"
-      ]
-    },
-    {
-      "dot": "emerald",
-      "title": "Code decides, model phrases",
-      "items": [
-        "Agent tools call IntakeController (arzi.domain)",
-        "Code picks the next question and what to confirm",
-        "Letter built only from user-given facts"
-      ]
-    },
-    {
-      "dot": "amber",
-      "title": "All on LiveKit",
-      "items": [
-        "Only the three LiveKit keys are needed",
-        "Gemini TTS for the guide, Gemini Flash Lite to translate",
-        "6-minute call limit and per-visitor rate limits"
-      ]
-    },
-    {
-      "dot": "rose",
-      "title": "Deployment",
-      "items": [
-        "docker compose: web + agent, one image",
-        "arzi-data volume caches guide audio",
-        "No server-side user data; web letters stay on the phone"
-      ]
-    }
+    { "dot": "rose", "title": "Who can reach what", "items": [
+      "Agent tools accept only Sarvam's published addresses (no key)",
+      "The website's Sarvam session is signed on the server; the key never reaches the browser",
+      "Call history has no login, by the team's decision"
+    ] },
+    { "dot": "emerald", "title": "One call record per call", "items": [
+      "Every call is filed under the caller's +91 number",
+      "Facts and the letter are saved on every tool call; length and transcript come from Sarvam's analytics",
+      "Cost: Rs 3.50 per started minute, plus Rs 0.20 per started 30 s on the phone"
+    ] },
+    { "dot": "cyan", "title": "Deploys", "items": [
+      "GitHub Actions builds the image, pushes it to ECR and rolls out Lightsail",
+      "The table and the deploy role come from infra/ (set up once)",
+      "The agent's prompt lives in sarvam/prompt.txt; the agent itself is edited on Sarvam"
+    ] }
   ]
 }

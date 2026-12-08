@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Arzi - the role GitHub Actions assumes (OIDC, main branch only) to push the image and deploy Lightsail
+
+Parameters:
+  Repository:
+    Type: String
+    Default: KarthikRommula/Arzi
+  OidcProviderArn:
+    Type: String
+    Description: The account's existing GitHub OIDC provider (token.actions.githubusercontent.com)
+  EcrRepository:
+    Type: String
+    Default: arzi-web
+  LightsailService:
+    Type: String
+    Default: arzi
+
+Resources:
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: arzi-github-deploy
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref OidcProviderArn }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub "repo:${Repository}:ref:refs/heads/main"
+      Policies:
+        - PolicyName: push-image-and-deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:CompleteLayerUpload
+                  - ecr:DescribeImages
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:PutImage
+                  - ecr:UploadLayerPart
+                Resource: !Sub "arn:aws:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepository}"
+              - Effect: Allow
+                Action:
+                  - lightsail:CreateContainerServiceDeployment
+                  - lightsail:GetContainerServices
+                  - lightsail:GetContainerServiceDeployments
+                Resource: "*"
+      Tags:
+        - { Key: app, Value: arzi }
+
+Outputs:
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn

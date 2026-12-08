@@ -10,4 +10,4 @@ class KeyNotSetError(ArziError):
 
 
 class ProviderError(ArziError):
-    """An external provider (LiveKit) failed or rejected the request."""
+    """An external provider (Sarvam) failed or rejected the request."""

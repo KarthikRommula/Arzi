@@ -1,25 +1,25 @@
 # Tech stack
 
-Diagram: [tech-stack.html](diagrams/tech-stack.html) · System view:
-[system-architecture.html](diagrams/system-architecture.html)
+Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work together at runtime:
+[system-architecture.html](diagrams/system-architecture.html).
 
-| Technology | Version | Where it is used |
-|------------|---------|------------------|
-| Python | 3.14 | Web service and voice agent (`src/arzi`) |
-| uv | 0.12 | Environment, dependencies, running, Docker build |
-| FastAPI + uvicorn | 0.165 / 0.55 | `arzi.web.app`: the page, room tokens, guide voice |
-| Pydantic v2 + pydantic-settings | 2.14 / 2.16 | API models and intake state; config from env / `.env` |
-| LiveKit Agents | 1.9 | `arzi.agent.worker`: the realtime call, function tools, RPC to the page |
-| LiveKit Cloud | Build (free) plan | WebRTC rooms between the phone and the agent |
-| LiveKit Inference: `openai/gpt-realtime-2.1` | n/a | The call: one speech-to-speech model (voice `marin`) |
-| LiveKit Inference: `google/gemini-3.8-flash-tts` | n/a | Guide narration and reading the letter after a call (`arzi.services.livekit_tts`) |
-| LiveKit Inference: `google/gemini-3.1-flash-lite` | n/a | Letter translation for the screen (`arzi.services.livekit_llm`) |
-| livekit-plugins-ai-coustics | 0.3 | `arzi.agent.worker.room_options`: enhanced noise cancellation (Quail L) on every caller's audio |
-| LiveKit Phone Numbers + SIP dispatch rule | n/a | Phone callers: number `+14844043032`, rule `arzi-phone` dispatches agent `arzi` into an `arzi-call-` room |
-| livekit-api | 1.2 | `arzi.web.livekit_token`: room JWT with agent dispatch |
-| livekit-client | 2.24 | Browser: room connection, microphone, RPC, live transcripts |
-| html2pdf.js | 0.14 | Browser: letter to PDF |
-| Noto fonts | Google Fonts | Telugu, Devanagari, Tamil, Kannada and Bengali, on screen and in the PDF |
-| pytest + pytest-asyncio | 9.2 / 1.5 | Tests: domain, agent tool logic, prompt, HTTP API |
-| Ruff | 0.17 | Lint and format gate |
-| Docker + Compose | python:3.14-slim | One image, two services (`web`, `agent`), `arzi-data` volume for the voice cache |
+| Technology | What it does in Arzi | Where |
+|---|---|---|
+| **Sarvam Voice Agents** | Runs the conversation: hears (speech-to-text), thinks (Sarvam's model) and speaks (Bulbul v4, voice Kavitha) in Telugu, Hindi and English | Agent `Arzi` on Sarvam; prompt in `sarvam/prompt.txt` |
+| **Sarvam-rented 080 number** | The Indian phone line callers dial | Sarvam dashboard (inbound deployment, 24/7) |
+| **Sarvam Web SDK** (`sarvam-conv-ai-sdk` 0.0.42) | The website's voice call, loaded from esm.sh | `src/arzi/web/static/sarvam.js` |
+| **Sarvam REST APIs** | Bulbul text-to-speech for the guide, the analytics list of finished calls, signed website sessions | `src/arzi/services/sarvam_voice.py`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |
+| **Python 3.14** | The server's language | `pyproject.toml`, `.python-version` |
+| **FastAPI + uvicorn** | The web server: agent tools, website API, history, static pages | `src/arzi/web/` |
+| **Pydantic v2, pydantic-settings** | Tool requests, call records, settings from the environment | `src/arzi/agent/tools.py`, `src/arzi/calls/models.py`, `src/arzi/core/config.py` |
+| **aiohttp** | Outbound HTTPS to Sarvam | `src/arzi/services/`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |
+| **DynamoDB** (via **boto3**) | Users and calls, keyed by phone number | `src/arzi/calls/store.py`, table from `infra/arzi-calls.yaml` |
+| **HTML, CSS, JavaScript** | The website and the history pages, no framework | `src/arzi/web/static/` |
+| **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/index.html`, `history.html` |
+| **AWS Lightsail container service** | Runs the server (nano, Mumbai) | Service `arzi`; rolled out by the deploy workflow |
+| **Docker** | The server's image (`python:3.14-slim`) | `Dockerfile` |
+| **Amazon ECR** | Stores the images (`arzi-web:<commit>`) | Pushed by the deploy workflow |
+| **GitHub Actions** | Every deployment: checks, image, Lightsail rollout | `.github/workflows/deploy.yml` |
+| **AWS CloudFormation + IAM (OIDC)** | The table, the table-only user, and GitHub's deploy role | `infra/` |
+| **uv, Ruff, pytest** (with moto, httpx2) | Environment, lint and format, tests | `pyproject.toml`, `tests/` |
+| **docker compose + DynamoDB Local** | Runs everything locally with no keys | `docker-compose.yml` |

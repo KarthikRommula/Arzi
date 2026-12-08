@@ -2,16 +2,9 @@
 
 import pytest
 
-from arzi.core.config import Settings
+from arzi.core.config import DEFAULT_VOICES, Settings
 
-ENV_KEYS = [
-    "LIVEKIT_URL",
-    "LIVEKIT_API_KEY",
-    "LIVEKIT_API_SECRET",
-    "ARZI_VOICE_PROVIDER",
-    "ARZI_REALTIME_MODEL",
-    "ARZI_REALTIME_VOICE",
-]
+ENV_KEYS = ["SARVAM_API_KEY", "ARZI_VOICE_TE", "ARZI_TRANSLATE_MODEL"]
 
 
 @pytest.fixture
@@ -23,33 +16,34 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
 
 def test_defaults_without_any_keys(clean_env: pytest.MonkeyPatch) -> None:
     s = Settings(_env_file=None)
-    assert s.livekit_ready is False
-    assert s.session_max_minutes == 6
+    assert s.sarvam_ready is False
 
 
-def test_voice_provider_defaults_to_realtime(clean_env: pytest.MonkeyPatch) -> None:
+def test_every_model_is_sarvam(clean_env: pytest.MonkeyPatch) -> None:
     s = Settings(_env_file=None)
-    assert s.voice_provider == "realtime"
-    assert s.realtime_model == "openai/gpt-realtime-2.1"
-    assert s.realtime_voice == "marin"
+    assert s.tts_model == "bulbul:v4-flash"
+    assert s.translate_model == "sarvam-translate:v1"
 
 
-def test_only_livekit_models_are_configured(clean_env: pytest.MonkeyPatch) -> None:
+def test_each_language_has_its_own_voice(clean_env: pytest.MonkeyPatch) -> None:
     s = Settings(_env_file=None)
-    for model in (s.realtime_model, s.llm_model, s.guide_tts_model, s.inference_tts_model):
-        assert model.split("/")[0] in {"openai", "google", "meta"}
-    assert not any("sarvam" in name for name in Settings.model_fields)
+    for code, voice in DEFAULT_VOICES.items():
+        assert s.voice_for(code) == voice
+        assert f"_{code}_" in voice  # a Telugu voice for Telugu, and so on
+    assert s.voice_for("xx") == DEFAULT_VOICES["en"]
 
 
-def test_unknown_voice_provider_is_rejected(clean_env: pytest.MonkeyPatch) -> None:
-    clean_env.setenv("ARZI_VOICE_PROVIDER", "sarvam")
+def test_one_voice_can_be_overridden(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("ARZI_VOICE_TE", "pooja_te_conversation")
+    assert Settings(_env_file=None).voice_for("te") == "pooja_te_conversation"
+
+
+def test_unknown_translate_model_is_rejected(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("ARZI_TRANSLATE_MODEL", "openai/gpt-5")
     with pytest.raises(ValueError):
         Settings(_env_file=None)
 
 
-def test_livekit_ready_needs_all_three(clean_env: pytest.MonkeyPatch) -> None:
-    clean_env.setenv("LIVEKIT_URL", "wss://x.livekit.cloud")
-    clean_env.setenv("LIVEKIT_API_KEY", "k")
-    assert Settings(_env_file=None).livekit_ready is False
-    clean_env.setenv("LIVEKIT_API_SECRET", "s")
-    assert Settings(_env_file=None).livekit_ready is True
+def test_the_sarvam_key_turns_on_speech(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("SARVAM_API_KEY", "sk")
+    assert Settings(_env_file=None).sarvam_ready is True

@@ -1,6 +1,4 @@
-# One image for both services. The default command runs the voice agent (so LiveKit Cloud can
-# host it as is); the web app runs the same image with the command `arzi-web` (see
-# docker-compose.yml).
+# The web app: the website and the server the Sarvam-hosted voice agent calls.
 FROM python:3.14-slim
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.10 /uv /uvx /bin/
@@ -26,4 +24,4 @@ USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["arzi-agent", "start"]
+CMD ["arzi-web"]

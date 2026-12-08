@@ -90,6 +90,25 @@ class IntakeController:
         self._refresh_letter()
         return self.status()
 
+    def confirm_reply(self, correct: bool, wrong_fields: list[str]) -> dict[str, object]:
+        """The caller's answer to the read-back summary.
+
+        Yes confirms every detail read back. No clears only the details the caller named as
+        wrong (they are asked again); a bare no changes nothing and asks which detail is wrong.
+        """
+        pending = pending_confirmations(self.state)
+        if correct:
+            return self.confirm(pending, correct=True)
+        wrong = [f for f in wrong_fields if f in pending]
+        if not wrong:
+            return {**self.status(), "ask_which": True}
+        return self.confirm(wrong, correct=False)
+
+    def prefill_phone(self, digits10: str) -> None:
+        """Use the caller's own number as the contact number; it is read back like any fact."""
+        if "phone" not in self.state.fields:
+            self.state = apply_facts(self.state, {"phone": digits10}, from_speech=True)
+
     def unknown(self, field: str) -> dict[str, object]:
         """The user does not know or wants to skip this fact (refused for name and phone)."""
         if not can_skip(self.state, field):
@@ -119,17 +138,6 @@ class IntakeController:
     def where_to_submit(self) -> str:
         """Where this kind of complaint is handed in (empty before the issue is known)."""
         return WHERE_TO_SUBMIT[self.state.issue] if self.state.issue else ""
-
-    def spoken_text(self) -> str:
-        """The letter as it should be read aloud: the translation into the caller's language
-        when there is one, otherwise the letter itself."""
-        if self.letter is None:
-            return ""
-        tr = self.translation
-        if tr and tr.get("language") == self.state.language:
-            subject, paragraphs = tr["subject"], tr["paragraphs"]
-            return "\n\n".join([str(subject), *map(str, paragraphs)])  # type: ignore[call-overload]
-        return self.letter.text()
 
     def edit(self, edit: Edit) -> dict[str, object]:
         """Apply one change to the letter."""

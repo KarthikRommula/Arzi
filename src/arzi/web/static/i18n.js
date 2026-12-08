@@ -3,6 +3,12 @@
 
 export const UI = {
   en: {
+    phoneLabel: "Your phone number",
+    phoneInvalid: "Enter a 10-digit mobile number",
+    onCallNow: "This number is on a call right now. Please try again in two minutes.",
+    askArziToRead: "Ask Arzi: please read my letter.",
+    askArziToChange: "Tell Arzi what to change.",
+    allCalls: "All calls",
     endCall: "End call",
     connecting: "Connecting…",
     couldNotConnect: "Arzi could not connect just now. Please check the internet and press the green button again.",
@@ -15,7 +21,7 @@ export const UI = {
     mute: "Microphone off",
     myLetters: "My letters",
     noHistory: "No Arzis yet.",
-    notSetUpNote: "The voice assistant is not set up on this server yet. Add the LiveKit keys to start talking to Arzi.",
+    notSetUpNote: "The voice assistant is not set up on this server yet.",
     original: "Letter",
     ready: "Your Arzi is ready",
     save: "Download",
@@ -29,6 +35,12 @@ export const UI = {
     yourTurn: "Your turn. Speak now."
   },
   te: {
+    phoneLabel: "మీ ఫోన్ నంబర్",
+    phoneInvalid: "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి",
+    onCallNow: "ఈ నంబర్ ఇప్పుడు కాల్‌లో ఉంది. రెండు నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    askArziToRead: "అర్జీని అడగండి: నా లేఖ చదివి వినిపించండి.",
+    askArziToChange: "ఏమి మార్చాలో అర్జీకి చెప్పండి.",
+    allCalls: "అన్ని కాల్స్",
     endCall: "కాల్ ముగించండి",
     connecting: "కనెక్ట్ అవుతోంది…",
     couldNotConnect: "అర్జీ ఇప్పుడు కనెక్ట్ కాలేదు. ఇంటర్నెట్ చూసి ఆకుపచ్చ బటన్ మళ్ళీ నొక్కండి.",
@@ -55,6 +67,12 @@ export const UI = {
     yourTurn: "ఇప్పుడు మీరు మాట్లాడండి."
   },
   hi: {
+    phoneLabel: "आपका फ़ोन नंबर",
+    phoneInvalid: "10 अंकों का मोबाइल नंबर डालिए",
+    onCallNow: "यह नंबर अभी कॉल पर है। दो मिनट बाद फिर कोशिश कीजिए।",
+    askArziToRead: "अर्ज़ी से कहिए: मेरा पत्र पढ़कर सुनाओ।",
+    askArziToChange: "अर्ज़ी को बताइए क्या बदलना है।",
+    allCalls: "सभी कॉल",
     endCall: "कॉल खत्म करें",
     connecting: "जुड़ रहा है…",
     couldNotConnect: "अर्ज़ी अभी जुड़ नहीं पाई। इंटरनेट देखकर हरा बटन फिर से दबाइए।",

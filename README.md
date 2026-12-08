@@ -7,26 +7,53 @@
 > *"I may not know how to write a complaint, but I know how to explain what happened."*
 
 Arzi is a voice-first assistant for people in India who can explain a problem but cannot write a
-formal complaint: daily-wage workers, farmers, domestic workers, pensioners. They tap one big
-button and talk, in Telugu, Hindi, English, Tamil, Kannada, Marathi or Bengali, or a mix. Arzi:
+formal complaint: daily-wage workers, farmers, domestic workers, pensioners. They **phone Arzi**
+(or tap the mic on the website) and talk in Telugu, Hindi or English, or a mix. Arzi:
 
-- asks which language they prefer;
-- understands the story and asks only for what is missing;
-- reads every detail back once, out loud, and writes nothing until the person says yes;
-- writes a formal complaint in English or Hindi;
-- reads the letter back in their language;
-- changes it when they ask, by voice;
-- saves it as a PDF.
+- understands the story and asks only for what is missing, one question at a time;
+- reads every detail back once and writes nothing until the person says yes;
+- writes a formal complaint in English or Hindi and says where to hand it in;
+- reads the letter aloud and changes it when asked, by voice;
+- files every call and letter under the caller's phone number, so the letter can be opened,
+  printed or saved as a PDF on the website later.
 
-**Live demo:** https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/ (allow the
-microphone, tap the green mic and talk).
+Built for the Scaler × Wispr Flow **Build for Bharat** hackathon.
 
-**Or call Arzi:** +1 484 404 3032 (a US number from LiveKit Phone Numbers). On the phone
-Arzi speaks everything, reads the letter aloud and tells you where to give it; the letter is
-not kept after the call.
+## How it works
 
-Built for the Scaler × Wispr Flow **Build for Bharat** hackathon (theme: *Livelihoods and small
-business*; also fits *Public infrastructure and civic services*).
+```
+Caller ── Indian 080 number ──┐
+                              ├─► Arzi agent on Sarvam ── 6 API tools ─► Arzi server (Lightsail)
+Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)                 │ intake + letter code
+   ▲                                                                       │ call history
+   └──────────── live letter, history pages ◄─────────────────────────────┘──► DynamoDB
+```
+
+- **The voice agent runs on Sarvam AI's hosted Voice Agents platform**: Saaras speech-to-text,
+  Sarvam's model and Bulbul v4 voices, with an Indian phone number rented from Sarvam. Its prompt
+  is in [`sarvam/prompt.txt`](sarvam/prompt.txt).
+- **Our server answers the agent's tools** (`/api/agent/*`): it records facts, takes the yes or no
+  to the read-back, writes and edits the letter. The model only proposes; the intake code decides
+  what is stored, confirmed and asked next, so a letter never contains anything the caller did
+  not say and confirm.
+- **Every call is filed under the caller's phone number** in DynamoDB. Finished calls (length,
+  transcript in the caller's language and English) are read from Sarvam's analytics API, and the
+  cost of each call is worked out from Sarvam's published prices.
+- **The website** starts a call with the typed phone number, shows the letter as it is written,
+  lists a number's letters under **My letters**, and shows every user, call, transcript, letter
+  and cost under **All calls** (`/history.html`; no login).
+
+Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).
+
+| Part | What it does |
+|---|---|
+| `src/arzi/domain/` | Complaint types and their facts, the intake state machine, value parsing, the letter builder and edits. |
+| `src/arzi/agent/` | The tool contract: request models, the controller, and the sentence Arzi says after each tool. |
+| `src/arzi/calls/` | Calls: phone numbers, cost, the store (DynamoDB or memory), live updates, reading finished calls from Sarvam. |
+| `src/arzi/web/` | FastAPI: the tools, the website call, the history API, and the guide's voice. |
+| `src/arzi/web/static/` | The mobile-first website and the history pages (plain HTML/CSS/JS). |
+| `infra/` | CloudFormation for the calls table and the GitHub deploy role (set up once; deploys run in GitHub Actions). |
+| `sarvam/` | The Sarvam agent's prompt, kept here so changes can be reviewed. |
 
 ## Quick start
 
@@ -36,79 +63,30 @@ cd Arzi
 docker compose up --build  # no keys needed to see the app
 ```
 
-Open **http://localhost:8000**. Without keys you see the full home screen with a "not set up"
-notice. To talk to Arzi, copy `.env.example` to `.env`, add your LiveKit Cloud keys (the free
-plan is enough), run `docker compose up --build` again and tap the green mic. For step-by-step setup (keys, Docker or
-uv, phone testing, troubleshooting), see [docs/guides/setup.md](docs/guides/setup.md).
-
-The keys go in `.env`:
-
-| Variable | Where to find it |
-|---|---|
-| `LIVEKIT_URL` | LiveKit Cloud → your project → Settings |
-| `LIVEKIT_API_KEY` | LiveKit Cloud → Settings → Keys |
-| `LIVEKIT_API_SECRET` | LiveKit Cloud → Settings → Keys |
-
-Those three LiveKit keys are the only ones Arzi needs. Without them the app still starts and
-shows its home screen, with a "voice assistant not set up" notice.
-
-## Using it
-
-- **One big button.** Language chips sit on top, English by default. Tap one to change the screen
-  language; the call still asks which language you prefer.
-- **A real conversation.** One real-time speech-to-speech model hears and answers you directly. It
-  waits until you have finished your thought, so a pause to remember an amount doesn't get you
-  cut off.
-- **Voice-only confirmation.** Arzi reads names, amounts and numbers back and you answer yes or no
-  out loud. Spoken amounts such as "45 thousand", "₹45k", "1.5 lakh" or "pachis hazaar" are
-  parsed exactly. If one cannot be parsed, Arzi asks again instead of guessing.
-- **No invented facts.** The letter is built only from what you said. A missing fact drops its
-  clause; it never becomes a placeholder or a made-up date, amount, law or department.
-- **Listen, change, download.** 🔊 reads the whole letter to you in your language. "Change the
-  amount to 60,000", "add that I complained twice" or "translate it into Telugu" all work by
-  voice. ⬇ saves a PDF, and the screen shows where to submit it.
-- **For people who cannot read.**
-  - **Icons and sounds:** a big orb shows whose turn it is (green = you, blue = Arzi), and
-    tones mark your turn.
-  - **A narrated picture guide** explains the app in the chosen language.
-  - **My letters** keeps your letters on this phone only, with two-tap delete.
-
-## How it works
-
-| Part | What it does |
-|---|---|
-| `src/arzi/domain/` | Pure logic: complaint types and their facts, the intake state machine, value parsing, the letter builder and edits, prompts. |
-| `src/arzi/agent/` | The **LiveKit voice agent**. The model talks; its tools call `IntakeController`, so code decides what is stored, confirmed and asked next. It pushes state to the page over LiveKit RPC (never to a phone caller). Every caller's audio goes through LiveKit's enhanced noise cancellation (ai-coustics Quail L). |
-| `src/arzi/services/` | LiveKit Inference helpers: the guide's voice (TTS) and letter translation (LLM). |
-| `src/arzi/web/` | **FastAPI**: serves the mobile web app, issues room tokens that dispatch the agent, and the cached guide voice. |
-| `src/arzi/web/static/` | The mobile-first web app (plain HTML/CSS/JS). |
-
-**Models (all through LiveKit Inference, on the same LiveKit keys)**
-
-| Job | Model |
-|---|---|
-| The call (hearing and speaking) | `openai/gpt-realtime-2.1`, voice `marin`, semantic turn detection with "low" eagerness |
-| Guide voice and reading the letter after a call | `google/gemini-3.8-flash-tts`, voice `Kore` |
-| Translating a letter for the screen | `google/gemini-3.1-flash-lite` |
-
-`ARZI_REALTIME_MODEL=google/gemini-3.8-live` (with `ARZI_REALTIME_VOICE=Kore`) switches the call
-to Gemini Live. See `.env.example` for every setting.
-
-More detail is in [`docs/`](docs/README.md).
+Open **http://localhost:8000** (and **/history.html**). Without keys you see the full home screen
+with a "voice assistant not set up" notice; docker compose also starts DynamoDB Local for the
+call history. To talk to Arzi, copy `.env.example` to `.env` and add the Sarvam settings. Step by
+step: [docs/guides/setup.md](docs/guides/setup.md).
 
 ## Development
 
 ```bash
 uv sync
-uv run pytest                 # tests
+uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run arzi-web               # http://localhost:8000
-uv run arzi-agent dev         # the voice agent
 ```
+
+## Deployment
+
+Every deployment goes through GitHub Actions (`.github/workflows/deploy.yml`): a push to `main`
+runs the checks, builds the image, and rolls out a new Lightsail deployment. See
+[docs/guides/deployment.md](docs/guides/deployment.md).
 
 ## Cost controls
 
-- **Time limit.** Each call ends after `SESSION_MAX_MINUTES` (default 6). On the web everything
-  collected is kept, and the call can be resumed; a phone call keeps nothing.
-- **Rate limits.** Each visitor gets at most 30 calls and 80 guide phrases per hour.
+- **Calls end after 15 minutes** (the agent's maximum call length) and after three unanswered
+  silence prompts.
+- **Rate limits.** Each visitor gets at most 30 website calls and 80 guide phrases per hour.
 - **Guide audio is cached.** Each guide phrase is synthesised once, then replayed for free.
+- **Every call's cost is recorded** (₹3.50 per agent minute, plus ₹0.20 per 30 s on the phone).

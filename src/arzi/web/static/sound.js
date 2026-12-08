@@ -1,6 +1,6 @@
 // Voice and sound cues shared by every screen.
 // speak(): the browser's own voice when it has one for the language; otherwise the server's
-// voice (Gemini TTS via LiveKit at /api/tts, cached per phrase); otherwise silence (the screen still
+// voice (Sarvam Bulbul at /api/tts, cached per phrase); otherwise silence (the screen still
 // shows icons).
 import { SPEECH_LANG } from "./i18n.js";
 

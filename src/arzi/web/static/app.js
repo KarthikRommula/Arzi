@@ -1,7 +1,8 @@
-// Arzi web app: screens, saving on the phone, the picture guide, the letter, and the PDF.
-// The conversation itself runs in live.js: a real-time voice call with the Arzi agent.
+// Arzi web app: screens, the picture guide, the letter, the PDF, and "My letters".
+// The conversation itself is a voice call with the Arzi agent hosted on Sarvam (sarvam.js),
+// filed under the phone number typed on the home screen.
 import { t, label, GUIDE } from "./i18n.js";
-import { LiveEngine } from "./live.js";
+import { SarvamEngine, CallInProgress, BadNumber } from "./sarvam.js";
 import { speak, stopSpeaking, tone, enableServerTts } from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,7 @@ const app = {
   langChosen: false, // true once a chip or a call has chosen the language
   config: null,
   current: store.get("arzi.current", null), // { state, letter, translation, ui, turns[] }
-  history: store.get("arzi.history", []),
+  phone: store.get("arzi.phone", ""),
   engine: null,
   screen: "home",
   selected: null,
@@ -43,6 +44,20 @@ function freshCurrent() {
   return { state: { language: app.lang }, letter: null, translation: null, ui: {}, turns: [] };
 }
 function setStatus(text, el = $("status")) { el.textContent = text || ""; }
+
+/** A 10-digit Indian mobile number from what was typed (+91, a leading 0 and spaces allowed). */
+function cleanPhone(text) {
+  let d = String(text || "").replace(/\D/g, "");
+  if (d.length === 12 && d.startsWith("91")) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith("0")) d = d.slice(1);
+  return /^[6-9]\d{9}$/.test(d) ? d : null;
+}
+function rememberPhone(digits) {
+  app.phone = digits;
+  store.set("arzi.phone", digits);
+  $("phoneInput").value = digits;
+  $("lookupInput").value = digits;
+}
 
 // ---------- language ----------
 // Language chips on the home screen set the screen's language (and the guide's). The call
@@ -212,6 +227,8 @@ const hooks = {
   lang: () => app.lang,
   langChosen: () => app.langChosen,
   current: () => app.current,
+  phone: () => app.phone,
+  say: (key) => t(app.lang, key),
   onUpdate, addTurn, setStatus,
   setMic: setOrb,
   // The call is over (hung up, time limit, or the line dropped): say so on both screens, so
@@ -224,7 +241,7 @@ const hooks = {
     $("hangUpBtn").hidden = true;
     if (app.current?.letter) {
       app.current.done = true;
-      archive();
+      save();
       setStatus("✓ " + t(app.lang, "ended"), $("letterStatus"));
       $("letterStatus").classList.add("done");
     }
@@ -250,6 +267,19 @@ function explainUnavailable(key) {
 async function startConversation({ resume = false, stay = false } = {}) {
   stopSpeaking();
   if (!app.config?.live) { explainUnavailable("notSetUpNote"); return; }
+  const digits = cleanPhone($("phoneInput").value || app.phone);
+  if (!digits) {
+    show("home");
+    $("phoneForm").classList.add("invalid");
+    $("phoneError").hidden = false;
+    $("phoneInput").focus();
+    tone("no");
+    speak(t(app.lang, "phoneInvalid"), app.lang);
+    return;
+  }
+  $("phoneForm").classList.remove("invalid");
+  $("phoneError").hidden = true;
+  rememberPhone(digits);
   if (!resume || !app.current) app.current = freshCurrent();
   app.current.state.language = app.lang;
   app.current.done = false; // back in a call: not finished until it ends
@@ -258,15 +288,19 @@ async function startConversation({ resume = false, stay = false } = {}) {
   if (!stay) show("talk");
   setOrb("connecting");
   await app.engine?.stop?.();
-  app.engine = new LiveEngine(hooks);
+  app.engine = new SarvamEngine(hooks);
   try {
     await app.engine.start({ resume });
     if (app.screen === "letter") renderLetter(); // shows the End call button
   } catch (err) {
     console.warn("voice call failed to start", err);
-    await app.engine.stop();
+    const engine = app.engine;
     app.engine = null;
-    explainUnavailable("couldNotConnect");
+    engine.ended = true; // do not report a call that never started as ended
+    await engine.stop().catch(() => {});
+    if (err instanceof CallInProgress) explainUnavailable("onCallNow");
+    else if (err instanceof BadNumber) explainUnavailable("phoneInvalid");
+    else explainUnavailable("couldNotConnect");
   }
 }
 
@@ -364,77 +398,57 @@ async function downloadPdf() {
     jsPDF: { unit: "px", format: [794, 1123], orientation: "portrait" },
     pagebreak: { mode: ["css", "legacy"] },
   }).from(buildPrintable()).save();
-  archive();
   tone("done");
   setStatus(t(app.lang, "saved"), $("letterStatus"));
   $("submitCard").hidden = !app.current.letter.where_to_submit;
 }
-function archive() {
-  const c = app.current;
-  if (!c?.letter) return;
-  const entry = { id: c.id || Date.now(), date: new Date().toISOString(), subject: c.letter.subject,
-    name: c.state.fields?.name?.value || "", current: structuredClone(c) };
-  c.id = entry.id;
-  app.history = [entry, ...app.history.filter((h) => h.id !== entry.id)].slice(0, 30);
-  store.set("arzi.history", app.history);
-  save();
-}
-function renderHistory() {
+/** "My letters": the calls filed under a phone number, from the server. */
+async function renderHistory() {
   const list = $("historyList");
   list.innerHTML = "";
-  $("historyEmpty").hidden = app.history.length > 0;
-  for (const h of app.history) {
+  const digits = cleanPhone($("lookupInput").value || app.phone);
+  $("historyEmpty").hidden = true;
+  if (!digits) return;
+  rememberPhone(digits);
+  let calls = [];
+  try {
+    const res = await fetch(`/api/users/${encodeURIComponent("+91" + digits)}/calls`);
+    if (res.ok) calls = await res.json();
+  } catch { /* offline: show nothing */ }
+  const withLetters = calls.filter((c) => c.subject);
+  $("historyEmpty").hidden = withLetters.length > 0;
+  for (const c of withLetters) {
     const li = document.createElement("li");
     const btn = document.createElement("button");
+    btn.className = "h-open";
     btn.innerHTML = icon("i-letter");
     const text = document.createElement("span");
     text.className = "h-text";
     const strong = document.createElement("strong");
-    strong.textContent = h.subject.replace(/^(Subject|विषय):\s*/, "");
+    strong.textContent = c.subject.replace(/^(Subject|विषय):\s*/, "");
     const small = document.createElement("span");
     small.className = "muted";
-    small.textContent = [new Date(h.date).toLocaleDateString("en-IN"), h.name].filter(Boolean).join(" · ");
+    small.textContent = [new Date(c.started_at).toLocaleDateString("en-IN"), c.channel === "phone" ? "Phone call" : "Website"].join(" · ");
     text.append(strong, small);
     btn.appendChild(text);
-    btn.className = "h-open";
-    btn.addEventListener("click", () => {
-      app.current = structuredClone(h.current);
-      app.view = "letter"; app.selected = null;
-      setStatus("", $("letterStatus")); // an old letter: no call, so no turn line
-      save(); show("letter");
-    });
-    li.append(btn, deleteButton(h.id));
+    btn.addEventListener("click", () => openStoredLetter(c.call_id));
+    li.append(btn);
     list.appendChild(li);
   }
 }
-
-/** Two taps to delete: the first arms it (turns red, warning tone), the second within 3 s
- *  deletes. No text to read, and one stray tap never loses a letter. */
-function deleteButton(id) {
-  const del = document.createElement("button");
-  del.className = "h-delete";
-  del.setAttribute("aria-label", t(app.lang, "deleteLetter"));
-  del.innerHTML = icon("i-trash");
-  let timer = null;
-  del.addEventListener("click", () => {
-    if (!del.classList.contains("armed")) {
-      tone("no");
-      del.classList.add("armed");
-      del.setAttribute("aria-label", t(app.lang, "deleteConfirm"));
-      timer = setTimeout(() => {
-        del.classList.remove("armed");
-        del.setAttribute("aria-label", t(app.lang, "deleteLetter"));
-      }, 3000);
-      return;
-    }
-    clearTimeout(timer);
-    tone("tap");
-    app.history = app.history.filter((h) => h.id !== id);
-    store.set("arzi.history", app.history);
-    if (app.current?.id === id) { app.current = null; store.del("arzi.current"); }
-    renderHistory();
-  });
-  return del;
+async function openStoredLetter(callId) {
+  tone("tap");
+  const res = await fetch(`/api/calls/${encodeURIComponent(callId)}`);
+  if (!res.ok) return;
+  const call = await res.json();
+  if (!call.letter) return;
+  app.current = {
+    state: { language: app.lang }, letter: { ...call.letter, where_to_submit: call.where_to_submit },
+    translation: null, ui: {}, turns: [], done: true,
+  };
+  app.view = "letter"; app.selected = null;
+  setStatus("", $("letterStatus")); // an old letter: no call, so no turn line
+  show("letter");
 }
 
 // ---------- picture guide ----------
@@ -499,6 +513,9 @@ function wire() {
   $("resumeBtn").addEventListener("click", () => { if (app.current?.letter) show("letter"); else startConversation({ resume: true }); });
   $("discardBtn").addEventListener("click", () => { app.current = null; store.del("arzi.current"); renderHome(); });
   $("historyBtn").addEventListener("click", () => show("history"));
+  $("lookupForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); renderHistory(); });
+  $("phoneForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); startConversation(); });
+  $("phoneInput").addEventListener("input", () => { $("phoneForm").classList.remove("invalid"); $("phoneError").hidden = true; });
   $("guideBtn").addEventListener("click", openGuide);
   $("guideClose").addEventListener("click", closeGuide);
   $("guideNext").addEventListener("click", () => {
@@ -533,6 +550,8 @@ async function init() {
     app.config = { live: false, tts: false, reason: "offline", languages: [{ code: "en", label: "English" }] };
   }
   enableServerTts(app.config.tts);
+  $("phoneInput").value = app.phone;
+  $("lookupInput").value = app.phone;
   app.lang = initialLanguage(app.config.languages);
   app.langChosen = true; // a chip is always selected (English until someone picks another)
   applyLanguage();

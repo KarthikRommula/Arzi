@@ -1,0 +1,59 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Arzi call history - one DynamoDB table and a user the website may use for it only
+
+Parameters:
+  TableName:
+    Type: String
+    Default: arzi-calls
+
+Resources:
+  CallsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: phone, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+        - { AttributeName: call_id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: phone, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        - IndexName: call_id-index
+          KeySchema:
+            - { AttributeName: call_id, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+      SSESpecification: { SSEEnabled: true }
+      Tags:
+        - { Key: app, Value: arzi }
+
+  # Lightsail containers cannot take an IAM role, so the website uses this user's access key
+  # (created once in the console and stored only in the Lightsail service environment).
+  WebUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: arzi-web
+      Policies:
+        - PolicyName: arzi-calls-table-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                Resource:
+                  - !GetAtt CallsTable.Arn
+                  - !Sub "${CallsTable.Arn}/index/*"
+
+Outputs:
+  TableName:
+    Value: !Ref CallsTable
+  WebUser:
+    Value: !Ref WebUser

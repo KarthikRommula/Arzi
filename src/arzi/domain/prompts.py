@@ -1,21 +1,10 @@
-"""What Arzi says, in English, Hindi and Telugu.
+"""The questions Arzi asks for each fact, and where each kind of complaint is handed in.
 
-Kept short on purpose: users listen rather than read, so every line is one sentence where
-possible. Other languages fall back to English (the live agent's model speaks them freely).
+Kept short on purpose: users listen rather than read. Other languages fall back to English;
+the voice agent words those itself.
 """
 
 from arzi.domain.issues import IssueType
-
-# The languages Arzi talks in, by code.
-LANGUAGE_NAMES: dict[str, str] = {
-    "en": "English",
-    "te": "Telugu",
-    "hi": "Hindi",
-    "ta": "Tamil",
-    "kn": "Kannada",
-    "mr": "Marathi",
-    "bn": "Bengali",
-}
 
 QUESTIONS: dict[str, dict[str, str]] = {
     "en": {
@@ -80,23 +69,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     },
 }
 
-PROMPTS: dict[str, dict[str, str]] = {
-    # A phone call keeps nothing after it ends, so its line never says anything is saved.
-    "en": {
-        "session_limit": "We have reached the time limit. Everything you told me is saved.",
-        "session_limit_phone": "We have reached the time limit for this call. Thank you for "
-        "calling.",
-    },
-    "hi": {
-        "session_limit": "समय सीमा पूरी हो गई। आपकी बताई सारी जानकारी सुरक्षित है।",
-        "session_limit_phone": "इस कॉल का समय पूरा हो गया। कॉल करने के लिए धन्यवाद।",
-    },
-    "te": {
-        "session_limit": "సమయం పూర్తయింది. మీరు చెప్పిన వివరాలన్నీ భద్రంగా ఉన్నాయి.",
-        "session_limit_phone": "ఈ కాల్ సమయం పూర్తయింది. కాల్ చేసినందుకు ధన్యవాదాలు.",
-    },
-}
-
 WHERE_TO_SUBMIT: dict[IssueType, str] = {
     IssueType.UNPAID_WAGES: "You can submit this at your district Labour Office, or online "
     "on the government grievance portal.",
@@ -120,8 +92,3 @@ def _lang(lang: str) -> str:
 def question_for(key: str, lang: str) -> str:
     """The spoken question for a field, in the user's language (English fallback)."""
     return QUESTIONS[_lang(lang)].get(key) or QUESTIONS["en"][key]
-
-
-def prompt(key: str, lang: str, **values: str) -> str:
-    """A fixed line such as the greeting, filled with ``values``."""
-    return PROMPTS[_lang(lang)][key].format(**values)

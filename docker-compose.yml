@@ -1,6 +1,6 @@
-# docker compose up  ->  open http://localhost:8000
-# Needs the three LiveKit keys in .env (see .env.example) for the voice agent. With no .env the
-# app still starts and shows its home screen with a "not set up" notice.
+# docker compose up  ->  open http://localhost:8000  (call history: /history.html)
+# With no .env the app still starts and shows its home screen with a "not set up" notice.
+# Calls are kept in DynamoDB Local here; in the cloud they go to the arzi-calls table.
 services:
   web:
     build: .
@@ -11,22 +11,25 @@ services:
     env_file:
       - path: .env
         required: false
+    environment:
+      ARZI_DYNAMODB_ENDPOINT: http://dynamodb:8000
+      # DynamoDB Local accepts any credentials; these are not real keys.
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+    depends_on:
+      - dynamodb
     volumes:
       - arzi-data:/data
     restart: unless-stopped
 
-  agent:
-    build: .
-    image: arzi:latest
-    depends_on:
-      - web
-    command: ["arzi-agent", "start"]
-    env_file:
-      - path: .env
-        required: false
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    user: root
     volumes:
-      - arzi-data:/data
+      - arzi-calls:/home/dynamodblocal/data
     restart: unless-stopped
 
 volumes:
   arzi-data:
+  arzi-calls:

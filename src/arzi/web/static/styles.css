@@ -269,3 +269,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (min-width: 600px) { .round { width: 84px; height: 84px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (prefers-contrast: more) { :root { --muted: #2b2f38; --line: #8a90a0; } }
+
+/* the caller's phone number: every call and letter is filed under it */
+.phone-field { display: grid; gap: 8px; margin: 12px 0 4px; }
+.phone-field label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink-2); }
+.phone-field label svg { width: 22px; height: 22px; color: var(--muted); }
+.phone-field input {
+  width: 100%; min-height: 56px; padding: 12px 16px; font: inherit; font-size: 22px;
+  letter-spacing: 0.04em; border: 2px solid var(--line); border-radius: 16px; background: var(--bg);
+  color: var(--ink);
+}
+.phone-field input:focus-visible { outline: none; border-color: var(--talk); }
+.phone-field.invalid input { border-color: var(--stop); }
+.phone-error { color: var(--stop); font-size: 16px; font-weight: 600; }
+.phone-field.compact { margin-top: 16px; }
+.lookup-row { display: flex; gap: 12px; align-items: center; }
+.all-calls { display: inline-block; margin-top: 24px; color: var(--talk); font-weight: 700; min-height: 44px; padding: 10px 0; }

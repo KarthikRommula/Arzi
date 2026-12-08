@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 – 2026-12-08
+
+- **Arzi now runs on Sarvam AI's hosted Voice Agents platform.** Sarvam hears, thinks and speaks
+  in Telugu, Hindi and English; LiveKit, the LiveKit agent worker and the US phone number are
+  gone. The agent's prompt is kept in `sarvam/prompt.txt`.
+- **An Indian phone number** (a Sarvam-rented 080 number) answers 24/7.
+- **Six API tools** on our server (`/api/agent/*`) keep the intake and letter logic: the model
+  proposes facts, the code decides what is stored and asked next, and nothing is written before
+  the caller says yes to the read-back. A "no" now clears only the details named as wrong.
+- **Every call is filed under the caller's phone number** in DynamoDB, with its transcript (in the
+  caller's language and English), letter, outcome and cost (from Sarvam's published prices).
+- **The website** asks for a phone number before a call, shows the letter live, lists a number's
+  letters under My letters, and shows every user, call and cost under All calls
+  (`/history.html`).
+- **Deployments go through GitHub Actions** (checks, image to ECR, Lightsail), signing in to AWS
+  with OIDC.
+- Removed: the LiveKit agent, the planned ECS stack (`infra/`) and the settings admin console
+  (Sarvam's dashboard holds prompts, voices and versions).
+
 ## 0.3.0 – 2026-11-30
 
 - **Call Arzi by phone.** A US number from LiveKit Phone Numbers (+1 484 404 3032) is routed by
