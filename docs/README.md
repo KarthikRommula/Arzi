@@ -3,6 +3,7 @@
 ## Architecture
 - [System architecture diagram](architecture/diagrams/system-architecture.html): how a call flows from the phone or website through Sarvam to the Arzi server and DynamoDB
 - [Tech stack](architecture/tech-stack.md) and its [diagram](architecture/diagrams/tech-stack.html)
+- [Design system](architecture/design-system.md): brand, colour, type, spacing, motion, components, art, accessibility and voice for the landing page and the app
 
 ## Guides
 - [How to start Arzi](guides/setup.md): settings, starting with Docker or uv, the Sarvam agent and phone number, troubleshooting
@@ -15,6 +16,7 @@
 
 ## Reference
 - [Sarvam AI: Voice Agents and model APIs](reference/sarvam-voice-agents.md): what Sarvam offers, limits, prices, phone numbers, MCP
+- [Landing page design audit](reference/landing-design-audit.md): contrast failures, markup defects and landing/app drift, each with a measured fix
 
 ## Pitch
 - [Pitch deck (PDF)](pitch/arzi-deck.pdf), exported from the PowerPoint source [arzi-deck.pptx](pitch/arzi-deck.pptx)

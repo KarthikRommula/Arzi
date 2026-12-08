@@ -1,0 +1,62 @@
+[
+ {
+  "file": "01-arzi-en.mp3",
+  "speaker": "arzi",
+  "lang": "en",
+  "text": "Hello, I'm Arzi. Tell me what happened, in any language."
+ },
+ {
+  "file": "02-ramesh-te.mp3",
+  "speaker": "ramesh",
+  "lang": "te",
+  "text": "మార్చి నెలంతా ఉపాధి హామీ పనికి వెళ్లాను. కూలి డబ్బులు ఇంకా రాలేదు."
+ },
+ {
+  "file": "03-arzi-te.mp3",
+  "speaker": "arzi",
+  "lang": "te",
+  "text": "అర్థమైంది. మీ పేరు, మీ ఊరి పేరు చెబుతారా?"
+ },
+ {
+  "file": "04-ramesh-hi.mp3",
+  "speaker": "ramesh",
+  "lang": "hi",
+  "text": "मेरा नाम रमेश है, गाँव पेद्दापुरम।"
+ },
+ {
+  "file": "05-arzi-hi.mp3",
+  "speaker": "arzi",
+  "lang": "hi",
+  "text": "शुक्रिया, रमेश जी। कितने दिन की मज़दूरी बाकी है?"
+ },
+ {
+  "file": "06-ramesh-ta.mp3",
+  "speaker": "ramesh",
+  "lang": "ta",
+  "text": "இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய்."
+ },
+ {
+  "file": "07-arzi-ta.mp3",
+  "speaker": "arzi",
+  "lang": "ta",
+  "text": "சரி. உங்கள் பெயர் ரமேஷ், ஊர் பெத்தாபுரம், இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய். இது சரியா?"
+ },
+ {
+  "file": "08-ramesh-kn.mp3",
+  "speaker": "ramesh",
+  "lang": "kn",
+  "text": "ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ."
+ },
+ {
+  "file": "09-arzi-kn.mp3",
+  "speaker": "arzi",
+  "lang": "kn",
+  "text": "ಧನ್ಯವಾದ. ನಿಮ್ಮ ಅರ್ಜಿ ಸಿದ್ಧವಾಗಿದೆ. ಇದನ್ನು ಮಂಡಲ ಪರಿಷತ್ ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿಗೆ ಕೊಡಿ."
+ },
+ {
+  "file": "10-ramesh-en.mp3",
+  "speaker": "ramesh",
+  "lang": "en",
+  "text": "Thank you, Arzi."
+ }
+]

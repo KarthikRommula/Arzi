@@ -13,7 +13,8 @@ Arzi has two parts:
 docker compose up --build
 ```
 
-Open http://localhost:8000 and http://localhost:8000/history.html. The home screen shows a
+Open http://localhost:8000 (the landing page), http://localhost:8000/app.html (the app) and
+http://localhost:8000/history.html. The app's home screen shows a
 "voice assistant not set up" notice; DynamoDB Local (started by compose) keeps the call history.
 
 Without Docker: `uv sync` then `uv run arzi-web` (calls are then kept in memory until restart).
@@ -24,7 +25,7 @@ Copy `.env.example` to `.env` and fill in:
 
 | Setting | Where it comes from |
 |---|---|
-| `SARVAM_API_KEY` | Sarvam dashboard → API Keys. Used for the guide's voice, letter translation, signing website calls, and reading finished calls |
+| `SARVAM_API_KEY` | Sarvam dashboard → API Keys. Used for the guide's voice, signing website calls, and reading finished calls |
 | `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID` | The Sarvam workspace (visible in the dashboard's Voice Agents addresses) |
 | `SARVAM_APP_ID` | The Arzi agent's id |
 | `SARVAM_AGENTS_API_KEY` | Voice Agents dashboard → Settings → API Key. Signs website calls and reads finished calls (a different key from `SARVAM_API_KEY`) |

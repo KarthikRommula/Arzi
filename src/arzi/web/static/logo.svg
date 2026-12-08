@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="262 286.5 440 440">
+  <title>Arzi</title>
+  <!--
+    Arzi mark, rebuilt as clean vectors from "Arzi Voice Rights Logo.png" (mark only, no text).
+    Geometry was measured from the original pixels:
+      - the outer sides of the "A" are two straight lines, joined by one round arc at the top;
+      - the orange band's right side runs on exactly the same line as the violet peak, so no notch;
+      - the violet peak tucks under the band, so no gaps where they meet.
+    Pieces: #back-a (violet peak), #ribbon (band, orange), #ribbon-left-leg (violet part of the band),
+    #voice-bars. Colours are the gradients in <defs>. Transparent background.
+  -->
+  <defs>
+    <!-- Violet peak: bright at the top, deepening towards the edges and the fold -->
+    <radialGradient id="grad-back-a" gradientUnits="userSpaceOnUse" cx="482" cy="350" r="235">
+      <stop offset="0" stop-color="#9C4AFF"/>
+      <stop offset="0.40" stop-color="#6527D9"/>
+      <stop offset="0.72" stop-color="#4C11AD"/>
+      <stop offset="1" stop-color="#3F06B7"/>
+    </radialGradient>
+    <!-- Orange band: deep at the top-left, brightest down the right leg, deep again at the foot -->
+    <linearGradient id="grad-orange" gradientUnits="userSpaceOnUse" x1="490" y1="470" x2="640" y2="660">
+      <stop offset="0" stop-color="#FF5A02"/>
+      <stop offset="0.13" stop-color="#FE6B02"/>
+      <stop offset="0.35" stop-color="#FE900C"/>
+      <stop offset="0.60" stop-color="#FF9B0F"/>
+      <stop offset="0.81" stop-color="#FE840A"/>
+      <stop offset="1" stop-color="#FE6A04"/>
+    </linearGradient>
+    <!-- Violet left leg of the band: light at the foot, darker where it slips under the orange -->
+    <linearGradient id="grad-leg" gradientUnits="userSpaceOnUse" x1="330" y1="630" x2="465" y2="505">
+      <stop offset="0" stop-color="#7C30FC"/>
+      <stop offset="0.55" stop-color="#782CFE"/>
+      <stop offset="0.80" stop-color="#621CED"/>
+      <stop offset="1" stop-color="#4E0ED4"/>
+    </linearGradient>
+    <!-- Voice bars: light at the top, deep at the bottom (per bar) -->
+    <linearGradient id="grad-bars" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7D37FC"/>
+      <stop offset="1" stop-color="#490FC3"/>
+    </linearGradient>
+
+    <!-- The band's outline, shared by the orange fill and the violet leg -->
+    <path id="ribbon-shape" d="
+      M318.5 572.5
+      L500 468
+      C529.5 451 586.5 453 613 503
+      L670.8 612
+      C682.5 634 672 661 641 661
+      C626 661 600.9 646 590.5 628
+      L546.5 552
+      C531.4 526 503 499 487 499
+      C471 499 446.5 525.7 432.4 552
+      L391.2 627
+      C376 650 352 663 330 663
+      C294 663 282 641 298.8 610
+      Z"/>
+    <clipPath id="clip-ribbon"><use href="#ribbon-shape"/></clipPath>
+    <!-- Slight feather on the seam where the violet leg slips under the orange -->
+    <filter id="soft-seam" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="0.7"/>
+    </filter>
+  </defs>
+
+  <g id="mark">
+    <!-- Violet peak: two straight outer lines + a rounded top; its lower edge hides under the band -->
+    <path id="back-a" fill="url(#grad-back-a)" d="
+      M318.5 572.5
+      L414 390.5
+      C425.6 368.4 459 349.5 487 349.5
+      C517 349.5 541.2 368.4 553.4 390.5
+      L619.4 515
+      L590 520
+      L560 480
+      L480 490
+      Z"/>
+    <use id="ribbon" href="#ribbon-shape" fill="url(#grad-orange)"/>
+    <g clip-path="url(#clip-ribbon)">
+      <!-- Clipped to the band: only the curved seam edge shows, softened by the filter -->
+      <path id="ribbon-left-leg" fill="url(#grad-leg)" filter="url(#soft-seam)"
+        d="M250 556 L427 510 C444 504 461 499.5 479 499.5 L479 530 L470 560 L400 700 L250 700 Z"/>
+    </g>
+    <g id="voice-bars" fill="url(#grad-bars)">
+      <rect x="433.5" y="588.5" width="16" height="41" rx="8"/>
+      <rect x="463" y="572.5" width="16" height="64" rx="8"/>
+      <rect x="494" y="551" width="16.5" height="105.5" rx="8"/>
+      <rect x="524" y="578.5" width="16" height="55" rx="8"/>
+    </g>
+  </g>
+</svg>

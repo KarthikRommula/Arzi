@@ -42,11 +42,6 @@ class Settings(BaseSettings):
     voice_ta: str = Field(default=DEFAULT_VOICES["ta"], validation_alias="ARZI_VOICE_TA")
     voice_kn: str = Field(default=DEFAULT_VOICES["kn"], validation_alias="ARZI_VOICE_KN")
 
-    # Letter translation (formal register, numbers kept as digits).
-    translate_model: Literal["sarvam-translate:v1", "mayura:v1"] = Field(
-        default="sarvam-translate:v1", validation_alias="ARZI_TRANSLATE_MODEL"
-    )
-
     data_dir: Path = Field(default=Path("data"), validation_alias="ARZI_DATA_DIR")
 
     # The Sarvam-hosted agent. The Voice Agents API key (dashboard: Voice Agents, Settings, API

@@ -14,8 +14,10 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 | **Pydantic v2, pydantic-settings** | Tool requests, call records, settings from the environment | `src/arzi/agent/tools.py`, `src/arzi/calls/models.py`, `src/arzi/core/config.py` |
 | **aiohttp** | Outbound HTTPS to Sarvam | `src/arzi/services/`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |
 | **DynamoDB** (via **boto3**) | Users and calls, keyed by phone number | `src/arzi/calls/store.py`, table from `infra/arzi-calls.yaml` |
-| **HTML, CSS, JavaScript** | The website and the history pages, no framework | `src/arzi/web/static/` |
-| **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/index.html`, `history.html` |
+| **HTML, CSS, JavaScript** | The landing page, the app and the history pages, no framework | `src/arzi/web/static/` |
+| **Geist and Noto Sans (Google Fonts)** | Geist for all Latin text; Noto Sans for Telugu, Hindi, Tamil and Kannada | `landing.css`, `styles.css` |
+| **Bulbul demo recordings** | The landing page's demo call (10 MP3 lines, Arzi in Kavitha's voice) | `src/arzi/web/static/voice/demo/` |
+| **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/app.html`, `history.html` |
 | **AWS Lightsail container service** | Runs the server (nano, Mumbai) | Service `arzi`; rolled out by the deploy workflow |
 | **Docker** | The server's image (`python:3.14-slim`) | `Dockerfile` |
 | **Amazon ECR** | Stores the images (`arzi-web:<commit>`) | Pushed by the deploy workflow |

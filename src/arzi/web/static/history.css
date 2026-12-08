@@ -1,13 +1,14 @@
 /* All calls: the app's own layout (styles.css: header, column, page heading, rows, stats); only
-   the breadcrumb, the transcript and the letter tools are specific to this page. */
+   the transcript and the letter tools are specific to this page. Tokens: tokens.css. */
 
-.transcript { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
-.transcript li { max-width: 88%; padding: 10px 14px; border-radius: var(--r); font-size: var(--t-sub); line-height: 1.45; }
-.transcript li.agent { background: var(--talk-soft); justify-self: start; }
-.transcript li.user { background: var(--go-soft); justify-self: end; }
-.transcript li .en { display: block; margin-top: 4px; font-size: var(--t-caption); color: var(--muted); }
-.hist .paper { margin: 12px 0; }
-.letter-tools { display: flex; gap: var(--s1); flex-wrap: wrap; }
+/* the call, line by line: Arzi on the left in cobalt's soft tint, the caller on the right in green's */
+.transcript { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.transcript li { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); font-size: var(--text-body); line-height: 1.45; }
+.transcript li.agent { background: var(--color-talk-soft); justify-self: start; }
+.transcript li.user { background: var(--color-go-soft); justify-self: end; }
+.transcript li .en { display: block; margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-muted); }
+.hist .paper { margin: var(--space-3) 0; }
+.letter-tools { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 
 @media print {
   body.hist > *:not(#printArea) { display: none !important; }

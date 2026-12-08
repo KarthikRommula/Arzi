@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/arzi/web/static/logo-512.png" alt="Arzi logo" width="128" height="128">
+  <img src="src/arzi/web/static/logo.svg" alt="Arzi logo" width="128" height="128">
 </p>
 
 # Arzi – Your Voice, Your Rights
@@ -55,7 +55,7 @@ Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.h
 | `src/arzi/agent/` | The tool contract: request models, the controller, and the sentence Arzi says after each tool. |
 | `src/arzi/calls/` | Calls: phone numbers, cost, the store (DynamoDB or memory), live updates, reading finished calls from Sarvam. |
 | `src/arzi/web/` | FastAPI: the tools, the website call, the history API, and the guide's voice. |
-| `src/arzi/web/static/` | The mobile-first website and the history pages (plain HTML/CSS/JS). |
+| `src/arzi/web/static/` | The landing page (`index.html`, with a recorded demo call in `voice/demo/`), the mobile-first app (`app.html`) and the history pages (plain HTML/CSS/JS). |
 | `infra/` | CloudFormation for the calls table and the GitHub deploy role (set up once; deploys run in GitHub Actions). |
 | `sarvam/` | The Sarvam agent's prompt, kept here so changes can be reviewed. |
 
@@ -67,7 +67,8 @@ cd Arzi
 docker compose up --build  # no keys needed to see the app
 ```
 
-Open **http://localhost:8000** (and **/history.html**). Without keys you see the full home screen
+Open **http://localhost:8000** for the landing page, **/app.html** for the app and **/history.html**
+for the call history. Without keys you see the full app home screen
 with a "voice assistant not set up" notice; docker compose also starts DynamoDB Local for the
 call history. To talk to Arzi, copy `.env.example` to `.env` and add the Sarvam settings. Step by
 step: [docs/guides/setup.md](docs/guides/setup.md).

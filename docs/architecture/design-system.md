@@ -1,0 +1,261 @@
+# Arzi design system
+
+One system for every Arzi screen: the landing page (`index.html`), the app (`app.html`) and the
+call history (`history.html`). The landing page is the reference; where the app differs today,
+the [migration](#moving-the-app-onto-the-system) section says how it moves over.
+
+The rules exist for one reason: **Arzi is used by people who may read little, speak several
+languages and use cheap phones.** Clarity beats decoration every time. The
+[landing page audit](../reference/landing-design-audit.md) lists where the code breaks these
+rules today.
+
+## 1. Principles
+
+1. **Say it once.** One idea per section, one primary action per screen, one accent per surface.
+2. **Meaning before decoration.** Colour, icons and motion each carry meaning: green = go / yes /
+   your turn, red = stop / no, cobalt = Arzi is talking, amber = Arzi is thinking. Never use
+   them only for decoration, and never use colour alone (always add an icon or a word).
+3. **Every language is first-class.** Telugu, Hindi, Tamil, Kannada and English share one rhythm:
+   same sizes, same line heights, each script in its own Noto face, each run marked with `lang`.
+4. **Calm surfaces, real content.** Warm off-white surfaces, one dark ink, soft shadows. Show
+   real Arzi content (the call, the read-back, the letter, the office), never placeholders.
+5. **Accessible by default.** WCAG 2.2 AA is the floor, not a goal (section 9).
+
+## 2. Brand
+
+- **The logo is the wordmark "Arzi"** in Montserrat 800, letter-spacing −0.035em. No symbol or
+  mark anywhere: not in the header, not as an icon.
+- **Header:** 22px, midnight, the quietest item in the hierarchy (logo < navigation < page
+  headline < description).
+- **Closing card:** the only place the wordmark is loud (64–120px, white), followed by the
+  tagline **"Made for india"**: "Made for" in Geist 500, "india" as the traced vector wordmark
+  filled saffron → white → green like the flag.
+- **No favicon.** Pages declare `<link rel="icon" href="data:,">`. Home-screen icons
+  (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`) are the wordmark in white on midnight.
+- Montserrat is loaded only for the wordmark; never use it for anything else.
+
+## 3. Colour
+
+Every token below is defined in [`src/arzi/web/static/tokens.css`](../../src/arzi/web/static/tokens.css),
+which the app and history pages load first. The landing page keeps the same values under its
+older names in `landing.css` (last column).
+
+### Surfaces and ink
+
+| Token | Value | Use | Today (landing / app) |
+|---|---|---|---|
+| `--color-bg` | `#fcfbf8` magnolia | Page background, header | `--color-magnolia` / `--bg` |
+| `--color-bg-soft` | `#f5f3ee` linen | Tracks, hovers, quiet fills | `--color-linen` / `--bg-soft` |
+| `--color-surface` | `#ffffff` | Cards, rows, the letter | `--color-white` / `--white` |
+| `--color-ink` | `#071a31` midnight | Text, primary button | `--color-midnight` / `--ink` |
+| `--color-ink-2` | `#3d464e` | Secondary labels, body on cards | `--color-ramp-neutral-700` / `--ink-2` |
+| `--color-muted` | `#5f6d77` steel | Supporting text (5.15:1 on bg) | `--color-steel` / `--muted` |
+| `--color-line` | `#d8dce0` silver | Hairline borders | `--color-silver` / `--line` |
+| `--color-line-soft` | `#e4e6e9` ash | Dividers inside cards | `--color-ash` |
+| `--color-line-strong` | `#878f99` | Form field edges (3.27:1 on white, 3.16:1 on magnolia: a field's edge needs 3:1) | none |
+| `--color-navy` | `#0e396a` | Primary button hover | `--color-navy` / `--navy` |
+| `--color-scrim` | midnight at 40% | Behind sheets | none |
+
+### Meaning (the app's language of colour)
+
+| Token | Value | Soft | Means |
+|---|---|---|---|
+| `--color-go` | `#078c50` | `#e3f3ea` | Go, yes, your turn, done. Use it for icons and for fills without words. **Green text, and green fills that carry text, use `--color-go-strong: #067a46`** (5.41:1 with white, 5.23:1 on magnolia, 4.71:1 on go-soft); hover on green fills `--color-go-deep: #056a3d`. |
+| `--color-stop` | `#c62828` | `#fdecea` | Stop, no, end call, error |
+| `--color-talk` | `#1e5ea7` cobalt | `#edf5ff` rain | Arzi is talking; links |
+| `--color-think` | `#a15c00` | `#fff4e0` | Arzi is thinking |
+
+### Brand gradients and art
+
+| Token | Value | Use |
+|---|---|---|
+| `--grad-hero` | cobalt `#1e5ea7` → `#3f78cf` 30% → `#7f8fe6` 58% → lavender `#b9a8f0` 78% → `#eac3e6`, with a peach `#fcc9a8` glow bottom-right and a pink `#f3b6d6` glow bottom-left | The hero band only |
+| `--grad-closing` | cobalt → `#4561c9` → lavender (160°), peach glow bottom-right | The closing card only |
+| Flag (art only) | saffron `#ff8f1f` → white → green `#22b04a` | The "india" wordmark; never for UI states |
+| Tiles | blue `#d5e8fe`/`#1e5ea7`, green `#dcf1e2`/`#078c50`, lilac `#ebe3fd`/`#6a4bc4`, orange `#ffe5cf`/`#c25a12`, teal `#d4f1ee`/`#0f766e` | Icon tiles (section 7) |
+
+Text on a gradient must reach 4.5:1 (3:1 at 24px+ or 19px+ bold) **against the lightest part of
+the gradient behind it**. If it doesn't, deepen the gradient there; don't fade the text.
+
+## 4. Typography
+
+**Fonts.** Geist for everything; Noto Sans Telugu / Devanagari / Tamil / Kannada in the same
+stack so each script falls back to a matching face; Montserrat 800 for the wordmark only.
+
+```css
+--font-sans: "Geist", "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil",
+  "Noto Sans Kannada", system-ui, -apple-system, "Segoe UI", sans-serif;
+--font-wordmark: Montserrat, var(--font-sans);
+```
+
+**Scale.** Write sizes in `rem` so the reader's font-size setting is respected.
+
+| Token | Size | Line height | Tracking | Use |
+|---|---|---|---|---|
+| `--text-display` | 4.5rem (72px) | 1.1 | −2px | Hero headline (52px under 960px, 40px under 560px) |
+| `--text-h2` | 3rem (48px) | 1.1 | −1px | Section headings (34px on phones) |
+| `--text-title` | 1.75rem (28px) | 1.2 | −0.5px | Step titles, app screen titles |
+| `--text-headline` | 1.25rem (20px) | 1.4 | 0 | App captions, big labels, section titles in the app |
+| `--text-body-lg` | 1.125rem (18px) | 1.5 | 0 | Lead paragraphs; **the app's body size** |
+| `--text-body` | 1rem (16px) | 1.4–1.55 | 0 | Landing body, buttons |
+| `--text-sm` | 0.875rem (14px) | 1.4 | 0 | Secondary lines, chips, rows' sub-lines |
+| `--text-caption` | 0.75rem (12px) | 1.3 | 0 | Labels above lines ("Arzi · Telugu"), tags |
+
+**The app reads one size up.** Arzi's app is for people who may read little, so it uses the
+same scale one step larger: body `--text-body-lg` (18px), secondary lines and buttons
+`--text-body` (16px), small labels and tags `--text-sm` (14px). `--text-caption` (12px) appears
+only under icons (the tab bar, the language names under each script's letter). The script letters
+in the language picker and the header wordmark are 1.375rem (22px).
+
+**Weights.** 400 for reading text, 500 for headings, labels, buttons and anything you act on.
+600 only for the app's large "what to do now" labels (the mic label, the turn line, the two big
+letter actions) and the letter's subject line. 800 only in the wordmark. Never 700 in the UI;
+the printable PDF letter follows letter conventions and is exempt.
+
+**Rules.** Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`. Measure 36–60
+characters for body text. Numbers that change (timers, counts) use `tabular-nums`.
+
+## 5. Space, size and layout
+
+**Spacing scale** (4px base, 8px rhythm):
+
+| Token | px | | Token | px |
+|---|---|---|---|---|
+| `--space-1` | 4 | | `--space-6` | 32 |
+| `--space-2` | 8 | | `--space-7` | 48 |
+| `--space-3` | 12 | | `--space-8` | 64 |
+| `--space-4` | 16 | | `--space-9` | 96 |
+| `--space-5` | 24 | | `--space-section` | 112 (gap between landing sections) |
+
+**Layout.** Landing content column 1088px (`--container`), header 1280px, page gutter 24px
+(16px under 560px). App column 560px (`--page`), gutter 16px (12px under 360px). Header height
+68px on desktop, 56px in the app on phones.
+
+**Touch targets.** 44 × 44px minimum for anything tappable in the app; 40px is the floor on the
+landing page (arrows, compact header buttons). The app's main actions are larger on purpose: the
+mic 120–160px, call buttons 72px, letter actions 104px tall.
+
+**Breakpoints.** 960px (two columns become one), 560px (phone), 360px (small phone). The app
+also switches at 900px (bottom tab bar on phones, header links on desktop).
+
+## 6. Shape, elevation and motion
+
+**Radii.**
+
+| Token | px | Use |
+|---|---|---|
+| `--radius-xs` | 4 | Focus outline corners, tiny chips |
+| `--radius-sm` | 8 | Nav links, small badges |
+| `--radius-control` | 10 | Buttons, fields, segmented controls |
+| `--radius-md` | 16 | Inner cards, stats, call lines, language track |
+| `--radius-lg` | 20 | Cards, rows, light buttons, the app's facts |
+| `--radius-xl` | 32 | Art panels, the guide sheet's top corners |
+| `--radius-card` | 48 | Landing bands and big cards (hero, steps, closing) |
+| `--radius-full` | 999px | Pills, round buttons, language circles |
+
+**Elevation.** Shadows only on things that float or lift.
+
+| Token | Value | Use |
+|---|---|---|
+| `--shadow-header` | `0 4px 5px rgba(95,109,119,.04), 0 6px 10px rgba(95,109,119,.05)` | Sticky header once scrolled |
+| `--shadow-raised` | `--shadow-header` + `0 1px 2px rgba(7,26,49,.08)` | The chosen segment in a segmented control |
+| `--shadow-card` | `0 20px 48px -12px rgba(11,53,88,.16)` | Cards, samples, the letter |
+| `--shadow-lift` | `0 4px 5px #5f6d770a, 0 8px 15px #5f6d7708, 0 30px 50px #5f6d7714` | Added on hover to cards and rows |
+| `--shadow-float` | `0 10px 24px -8px rgba(11,53,88,.25)` | Toasts and seals floating on art; the app's round call buttons |
+
+**Motion.** One easing, four durations.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease` | `cubic-bezier(.4, 0, .2, 1)` | Everything |
+| `--dur-fast` | 150ms | Colour, background, border |
+| `--dur-base` | 200ms | Shadow, transform, arrow nudge |
+| `--dur-enter` | 300ms | Panels and screens fading in |
+| `--dur-slow` | 500ms | Sticky step cards widening |
+
+Hover: buttons change fill, cards and rows lift (add `--shadow-lift`), arrows and chevrons slide
+4px. Press: buttons move down 1px; round buttons scale to .95. Ambient motion (drift, equaliser,
+breathing mic, pulse) loops at 1s or slower. **Everything stops under
+`prefers-reduced-motion: reduce`**; sticky stacking turns into a plain list.
+
+## 7. Components
+
+| Component | Spec |
+|---|---|
+| **Primary button** | Midnight fill, magnolia text, 16px/500, padding 12×20, radius 10; hover navy. One per screen. |
+| **Outline button** | Midnight 1px border, fills midnight on hover. In the header it becomes a quiet text link (no border, `--color-ink-2`, linen hover). |
+| **Light button** | Magnolia fill on coloured bands, radius 20, hover sky `#c1defe`. |
+| **Link with arrow** | Text + arrow icon, 1px underline; hover steel, arrow slides 4px. |
+| **Round button (app)** | 72px circle (48px small); go = green, stop/end = red, light = linen. Icon 32px, stroke 2.4. |
+| **Field (app)** | 56px tall, white, 1px `--color-line-strong` border (3:1), radius 10, steel placeholder (5.3:1); hover steel border; focus: midnight border with a soft cornflower halo; invalid = red border + red message under it with an icon. |
+| **Card** | White, radius 20 (app) or 48 (landing band), `--shadow-card`; content padding 16–24 (app) or 48×40 (landing). |
+| **Row (app lists)** | 64px min, white, 1px border, radius 20, tile left, chevron right; hover: border goes, `--shadow-lift` comes, chevron slides 4px. |
+| **Icon tile** | Two-tone icon on a soft square: 32px (radius 10), `sm` 24px (radius 7), `lg` 48px (radius 14); in list rows 40px (radius 12). The icon outline uses the deep tile colour; its body fills with `--duo`. Pick the tile colour by meaning (green = done/safe, blue = Arzi/talk, lilac = letter, orange = office/call, teal = language/history). |
+| **Icons** | 24px grid, 1.8 stroke (2.4 on big app buttons), round caps and joins, `currentColor`. Duotone set (`d-*` symbols) for tiles; line set (`i-*`) elsewhere. |
+| **Language picker** | Landing: circles showing each script's first letter; the chosen one becomes a white capsule with the language's own name. App: a five-segment track, glyph above name, chosen segment raised on white. Both: `role="tablist"`/`radiogroup`, roving tabindex, arrow keys, `lang` on every name. |
+| **Chip / tag** | Pill, 12–14px/500, soft background in the meaning colour. |
+| **Seal / toast** | White pill floating on art with `--shadow-float`; text in the deep meaning colour (green seal text `#067a46`). |
+| **Sheet (app)** | Rises from the bottom, radius 32 on top, backdrop midnight at 40%. |
+
+## 8. Illustration and art
+
+- **Style:** flat white silhouettes in two or three layers of mist (opacity about .12, .3 and
+  .5), on Arzi's gradients. No outlines except thin detail strokes in the same white; round caps
+  and joins; no faces in detail; no text inside art.
+- **Subjects:** the people Arzi serves (villagers, labourers, farmers, workers, migrant
+  families), the wrongs they bring (a boss shouting, harassment at a desk, unpaid factory work),
+  people standing together, and the places their petitions go (offices, post boxes), plus Indian
+  landmarks in the closing card. Draw every figure for Arzi; reference images guide the subject
+  and mood only, never the drawing itself.
+- **Build:** inline SVG or SVG files (crisp at any size, a few KB, recolour with CSS). Raster
+  images only as WebP, never upscaled past their pixels.
+- **Accessibility:** decorative art sits in a container with `aria-hidden="true"` (or
+  `alt=""` on `<img>`), and never carries information that isn't also in text.
+- **Panel art:** each landing step has a soft gradient and a faint motif (kolam dots, sound
+  bars, ruled lines, a diamond lattice) at 10–22% opacity behind real content.
+
+## 9. Accessibility rules (WCAG 2.2 AA)
+
+- **Contrast:** 4.5:1 for text under 24px (19px bold), 3:1 for large text, icons and control
+  boundaries. Measure against the real background, including dimming by `opacity`.
+- **Focus:** every interactive element shows `:focus-visible`. On light surfaces: 2px
+  `--color-ink` outline, offset 2px, with a soft cornflower halo
+  (`box-shadow: 0 0 0 5px rgba(107,177,255,.45)`). On coloured bands: 2px magnolia outline.
+  Never cornflower alone (2.17:1).
+- **Never colour alone:** states carry an icon or a word (✓ confirmed, ⚠ error text).
+- **Names and languages:** every button has an accessible name; decorative SVGs are hidden;
+  `lang` is set on the page and on every non-English run.
+- **Motion and transparency:** honour `prefers-reduced-motion`, `prefers-reduced-transparency`
+  (glass becomes solid) and `prefers-contrast: more` (muted and line colours darken).
+- **Resize:** sizes in `rem`; layouts reflow at 200% zoom and 320px width without sideways
+  scrolling.
+- **Live updates:** call captions and status changes go through an `aria-live` region.
+
+## 10. Voice and content
+
+- Short, plain sentences a person can follow when the screen is read aloud. Say what happens,
+  not what the technology is ("Arzi writes the petition", not how the software works).
+- One idea per sentence; verbs first on buttons ("Try Arzi", "Print or save as PDF").
+- Use the caller's world: wages, village, office, petition. Never jargon or acronyms without the
+  full name ("Mandal Parishad Development Officer").
+- Show real examples (Ramesh, Peddapuram, 24 days of wages), never lorem ipsum.
+- Headlines in sentence case; no exclamation marks.
+
+## Moving the app onto the system
+
+**Done for the app and history (2026-12-09).** `tokens.css` holds every token; `app.html` and
+`history.html` load it before `styles.css`. `styles.css` was rewritten so each rule appears
+once (the old second "landing system" layer is folded in), on the canonical token names, with
+sizes in `rem` and radii, spacing, weights and durations on the scales. `history.css` uses the
+same tokens. The language picker is now one Tab stop with arrow-key selection, like the landing
+page's language tabs.
+
+Still open:
+
+1. **The landing page's names.** `landing.css` keeps its own token names (same values). When the
+   landing page is next changed, switch it to `tokens.css` and the canonical names
+   (`--color-midnight` → `--color-ink`, `--text-ui-h2` → `--text-h2`, and so on).
+2. **One `components.css`** for what both stylesheets repeat (icon tiles, buttons, focus), once
+   the landing page loads `tokens.css`.
+3. **The landing page's audit findings** (its focus ring, call-line dimming, tab tint, closing
+   contrast, seal green) remain open until the landing page is changed.

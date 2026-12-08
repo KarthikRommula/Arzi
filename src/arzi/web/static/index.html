@@ -3,178 +3,331 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Arzi – Your Voice, Your Rights</title>
-  <meta name="description" content="Speak your problem in your language. Arzi writes the formal complaint for you.">
-  <meta name="theme-color" content="#ffffff">
+  <title>Arzi: your complaint, written as a formal petition</title>
+  <meta name="description" content="Speak in Telugu, Hindi, Tamil, Kannada or English. Arzi writes the formal petition and tells you where to take it.">
+  <meta name="theme-color" content="#fcfbf8">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="logo-96.png" type="image/png">
-  <link rel="apple-touch-icon" href="logo-192.png">
+  <link rel="icon" href="data:,">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap">
+  <link rel="stylesheet" href="landing.css">
+  <script src="landing.js" defer></script>
 </head>
 <body>
-  <!-- reusable pictograms -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></symbol>
-    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3"/><path d="M19 11a7 7 0 0 1-1.2 3.9M5 11a7 7 0 0 0 10.6 6M12 18v3"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-phone-end" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-1.5v-2.5a10 10 0 0 0-5 0V16l-3 1.5z"/></symbol>
-    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5h.01"/></symbol>
-    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
-    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
-    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
-    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20"/></symbol>
-    <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 4h11M7 9h11M7 4h3a5 5 0 0 1 0 10H7l8 7"/></symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
-    <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 14h4"/></symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
     <symbol id="i-letter" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
-    <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <!-- Arzi duotone icons: --duo fills the soft shape, currentColor draws the line -->
+    <symbol id="d-speak" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" style="fill:var(--duo,none)"/><path d="M12 2.5a3.5 3.5 0 0 1 3.5 3.5v5a3.5 3.5 0 0 1-7 0V6A3.5 3.5 0 0 1 12 2.5zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
+    <symbol id="d-stamp" viewBox="0 0 24 24"><rect x="3.5" y="13.5" width="17" height="5" rx="1.5" style="fill:var(--duo,none)"/><path d="M9.5 13.5V10a2.5 2.5 0 1 1 5 0v3.5M3.5 13.5h17v5h-17zM6 21.5h12"/><path d="M9.8 16l1.4 1.3 3-2.8"/></symbol>
+    <symbol id="d-letter" viewBox="0 0 24 24"><path d="M5.5 2.5h9l4 4v15h-13z" style="fill:var(--duo,none)"/><path d="M5.5 2.5h9l4 4v15h-13zM14.5 2.5v4h4M8.5 10.5h7M8.5 13.5h4"/><circle cx="14.5" cy="17" r="2.3"/></symbol>
+    <symbol id="d-office" viewBox="0 0 24 24"><path d="M3.5 8.5L12 3.5l8.5 5z" style="fill:var(--duo,none)"/><path d="M3.5 8.5L12 3.5l8.5 5zM5.5 8.5v9M9.5 8.5v9M14.5 8.5v9M18.5 8.5v9M3 20.5h18M4 17.5h16"/></symbol>
+    <symbol id="d-call" viewBox="0 0 24 24"><path d="M5 3.5h3.5l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 2v3.5a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z" style="fill:var(--duo,none)"/><path d="M5 3.5h3.5l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 2v3.5a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="d-langs" viewBox="0 0 24 24"><path d="M3.5 4.5h12v9h-7l-5 4z" style="fill:var(--duo,none)"/><path d="M3.5 4.5h12v9h-7l-5 4zM15.5 9.5h5v8l-3-2.5h-5.5v-2"/><path d="M6.5 8h6M9.5 7v1.2c0 1.8-1.3 3.2-3 3.6M8.5 9.8c.9 1 2.2 1.7 3.6 1.9"/></symbol>
+    <symbol id="d-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" style="fill:var(--duo,none)"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/></symbol>
+    <symbol id="d-shield" viewBox="0 0 24 24"><path d="M12 2.5l7.5 3v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6z" style="fill:var(--duo,none)"/><path d="M12 2.5l7.5 3v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6zM8.8 12l2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="d-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" style="fill:var(--duo,none)"/><path d="M7.5 12.3l3 3 6-6.3"/></symbol>
+    <symbol id="d-speaker" viewBox="0 0 24 24"><path d="M10.5 5L6 9H3v6h3l4.5 4z" style="fill:var(--duo,none)"/><path d="M10.5 5L6 9H3v6h3l4.5 4zM15 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="d-download" viewBox="0 0 24 24"><path d="M5.5 2.5h9l4 4v15h-13z" style="fill:var(--duo,none)"/><path d="M5.5 2.5h9l4 4v15h-13zM12 9.5v7M9 13.5l3 3 3-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+
+    <!-- The hero's story, drawn as white silhouettes. Every line uses one stroke style: round caps,
+         round joins; arms and tools 5.5, details 2.5. Bodies are smooth curves. -->
+    <symbol id="s-village" viewBox="0 -4 240 164">
+      <path opacity=".55" d="M166 158c2-18 2-34-1-50h10c-3 16-3 32-1 50Z M130 100c-6-16 10-30 24-24c4-16 28-20 36-6c14-4 26 10 18 24c6 12-6 24-18 18c-10 8-28 8-36 0c-14 6-28 0-24-12Z"/>
+      <path d="M50 116Q112 56 174 116Q112 106 50 116Z"/>
+      <path fill-rule="evenodd" d="M64 158V112h96v46Z M101 158v-22c0-6 4-10 11-10s11 4 11 10v22Z M138 124h12v10h-12Z"/>
+      <g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 158L26 26L38 158M17.5 118h17M20.5 82h11M23 52h6M17.5 118L31.5 82M34.5 118L20.5 82M20.5 82L29 52M31.5 82L23 52M26 26V14"/>
+        <path d="M33 14a8 8 0 0 0 0-10M38 18a14 14 0 0 0 0-18M19 14a8 8 0 0 1 0-10M14 18a14 14 0 0 1 0-18"/>
+      </g>
+    </symbol>
+    <symbol id="s-woman" viewBox="0 -14 84 114">
+      <circle cx="30" cy="12" r="8.5"/><circle cx="22.5" cy="8.5" r="4.5"/>
+      <path d="M19 26c4-4.5 18-4.5 22 0c3 10 4 22 6 34c3 14 7 26 10 38H7c3-12 6-24 8-38c1-12 1.5-24 4-34Z"/>
+      <path opacity=".55" d="M21 25c9 5 17 15 23 27c2 6 2 12 0 16c-6-12-14-26-23-43Z"/>
+      <rect x="44" y="6" width="7" height="13" rx="2"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="5.5" d="M40 29c7 2 10-3 8-12"/>
+        <path stroke-width="2.5" d="M57 6a9 9 0 0 1 0 14M63 1a16 16 0 0 1 0 24M69-4a23 23 0 0 1 0 34"/>
+      </g>
+    </symbol>
+    <defs>
+      <!-- one standing figure, feet at y=100, for the crowd standing together -->
+      <g id="t-fig"><circle cx="0" cy="8" r="8"/><path d="M-12 22c4-4.5 20-4.5 24 0c2 28 1 54-1 78H2L1 66h-2l-1 34h-9c-2-24-3-50-1-78Z"/></g>
+    </defs>
+    <symbol id="s-migrants" viewBox="0 0 132 130">
+      <!-- a family walking to the city: a bundle and a pot carried on the head, a child by the hand -->
+      <path d="M24 18c0-4 3-6 6-6h22c4 0 6 2 6 6v8c0 4-2 6-6 6H30c-3 0-6-2-6-6Z M56 14c4-6 10-4 8 2Z"/>
+      <circle cx="40" cy="40" r="7"/>
+      <path d="M30 50c4-4 16-4 20 0l-3 34H33Z"/>
+      <circle cx="68" cy="70" r="5.5"/>
+      <path d="M62 80c2-3 10-3 12 0l-1 20H63Z"/>
+      <path d="M94 22c0-9 20-9 20 0c1 7-4 11-10 11s-11-4-10-11Z"/><rect x="99" y="9" width="10" height="4" rx="2"/>
+      <circle cx="104" cy="40" r="7"/>
+      <path d="M95 50c4-4 14-4 18 0c3 16 5 42 9 76H88c2-28 4-56 7-76Z"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="5.5" d="M36 84L30 126M44 84L52 126M31 52c-5-8-5-16-1-20M49 54c6 8 10 16 14 24M112 51c6-8 6-16 1-21"/>
+        <path stroke-width="4.5" d="M66 100L63 126M70 100L74 126"/>
+      </g>
+    </symbol>
+    <symbol id="s-together" viewBox="0 -6 172 136">
+      <!-- people standing shoulder to shoulder, arms over each other's shoulders, one fist raised -->
+      <g opacity=".6"><use href="#t-fig" transform="translate(52 24) scale(1.04)"/><use href="#t-fig" transform="translate(116 26) scale(1.02)"/></g>
+      <use href="#t-fig" transform="translate(24 32) scale(.96)"/>
+      <use href="#t-fig" transform="translate(84 18) scale(1.1)"/>
+      <use href="#t-fig" transform="translate(148 34) scale(.94)"/>
+      <g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 58q8-8 16-6M58 52q10-8 18-4M110 52q-10-6-18-2M122 52q10-2 18 6"/>
+        <path d="M95 47c6-11 9-23 8-37"/>
+      </g>
+      <circle cx="103" cy="5" r="6.5"/>
+    </symbol>
+    <symbol id="s-desk" viewBox="0 0 150 120">
+      <!-- two men standing over a woman at her desk: one stern, one pointing; she draws back -->
+      <g opacity=".6">
+        <circle cx="14" cy="24" r="8"/>
+        <path d="M2 38c4-4.5 20-4.5 24 0c2 16 1 32-1 44H3C1 70 0 54 2 38Z"/>
+        <rect x="4" y="80" width="8" height="38" rx="3.5"/><rect x="15" y="80" width="8" height="38" rx="3.5"/>
+        <path fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" d="M2 42c-4 8-2 14 4 16M26 42c4 8 2 14-4 16"/>
+      </g>
+      <circle cx="46" cy="26" r="8"/>
+      <path d="M32 40c5-6 20-6 24 0c0 16-4 30-8 42H30c0-14 0-28 2-42Z"/>
+      <rect x="31" y="80" width="8" height="38" rx="3.5"/><rect x="42" y="80" width="8" height="38" rx="3.5"/>
+      <circle cx="78" cy="47.5" r="3.5"/>
+      <path d="M50 84h54v5H50Z M54 89h4v29h-4Z M96 89h4v29h-4Z M80 84l-4-18c0-1 .8-2 2-2h16c1.2 0 2 1 2 2l2 18Z"/>
+      <path d="M128 64c0-4 4-6 6-4l4 32h-6Z M106 92h30v5h-30Z"/>
+      <circle cx="118" cy="54" r="7.5"/>
+      <path d="M110 66c3-4 13-4 16 0l2 26H108Z"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="5.5" d="M54 44c8 4 14 6 22 4M112 93H96v23M112 70c-6-2-4-8 0-10"/>
+        <path stroke-width="3.5" d="M125 50c6 2 7 8 4 13M112 97l-2 21M132 97l2 21"/>
+        <path stroke-width="2.5" opacity=".8" d="M101 52l-6-3M104 45l-3-6M110 42v-7"/>
+      </g>
+    </symbol>
+    <symbol id="s-shout" viewBox="0 0 150 110">
+      <!-- a boss shouting at a worker who shrinks back; papers fly -->
+      <path d="M30 20c0-12 14-18 24-14c8 3 12 10 12 18l-4 4l8 6l-10 2c-4 8-14 12-22 10c-6-2-8-12-8-26Z"/>
+      <path fill-rule="evenodd" d="M26 44c4-4 18 0 22 6l4 58H6c-2-24 4-48 20-64Z M38 52h4l2 4l-3 22l-3 4l-2-4l-1-22Z"/>
+      <circle cx="74" cy="55" r="3.5"/>
+      <circle cx="118" cy="46" r="9"/>
+      <path d="M106 60c4-4 18-4 22 0c4 14 6 32 8 48H104c0-16 0-34 2-48Z"/>
+      <path opacity=".6" d="M128 14l12-4l4 14l-12 4Z M140 32l10 2l-2 12l-10-2Z M96 8l10-2l2 10l-10 2Z"/>
+      <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="5.5" d="M46 60c10 2 18 0 26-4M108 66c-6-6-8-14-6-20M112 64c-4-6-4-12-2-16"/>
+        <path stroke-width="2.5" opacity=".8" d="M76 26l20-8M78 33h24M76 40l22 8"/>
+      </g>
+    </symbol>
+    <symbol id="s-postbox" viewBox="0 0 44 72">
+      <circle cx="22" cy="4" r="2.5"/>
+      <path fill-rule="evenodd" d="M7 70V24C7 12 14 4 22 4s15 8 15 20v46Z M13 32h18v3.5H13Z"/>
+      <path d="M3 22c0-2.5 38-2.5 38 0v4c0 1.5-38 1.5-38 0Z"/>
+      <rect x="5" y="66" width="34" height="6" rx="2"/>
+    </symbol>
+    <symbol id="s-letter" viewBox="0 0 56 82">
+      <path fill-rule="evenodd" d="M6 4h30l14 14v48c0 2-1.5 4-3.5 4h-37C7.5 70 6 68.5 6 66.5Z M13 26h26v3H13Z M13 34h26v3H13Z M13 42h26v3H13Z M13 50h16v3H13Z"/>
+      <path fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".7" d="M36 4v10c0 2 2 4 4 4h10"/>
+      <circle cx="40" cy="64" r="8.5"/>
+      <path d="M35.5 70c-1.5 4-2.5 7-3.5 10l5-3l2-5Z M44.5 70c1.5 4 2.5 7 3.5 10l-5-3l-2-5Z"/>
+    </symbol>
+    <symbol id="s-office" viewBox="0 0 260 270">
+      <path opacity=".45" d="M44 218V128h172v90Z"/>
+      <path d="M0 266v-8c0-1 1-2 2-2h256c1 0 2 1 2 2v8Z M12 256v-10h236v10Z M24 246v-10h212v10Z M32 236v-10h196v10Z"/>
+      <path d="M46 226V132h14v94Z M78 226V132h14v94Z M110 226V132h14v94Z M156 226V132h14v94Z M188 226V132h14v94Z M220 226V132h14v94Z"/>
+      <path d="M32 132v-16h208v16Z M134.5 64V8h3v56Z"/>
+      <!-- the pediment, with the emblem (a ring and hub) cut through it so the sky shows -->
+      <path fill-rule="evenodd" d="M26 116L136 64l110 52Z M148 98a12 12 0 1 0-24 0a12 12 0 1 0 24 0Z M144.5 98a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0Z M138.5 98a2.5 2.5 0 1 0-5 0a2.5 2.5 0 1 0 5 0Z"/>
+      <path d="M137.5 8c10-5 20 5 32 0v20c-12 5-22-5-32 0Z"/>
+      <path opacity=".5" d="M126 226v-44c0-8 6-14 14-14s14 6 14 14v44Z"/>
+    </symbol>
+    <symbol id="s-factory" viewBox="0 -26 172 142">
+      <!-- a factory: sawtooth hall, cooling tower, banded chimney, office block, smoke -->
+      <path opacity=".5" d="M127 4c-7-8-1-16 7-14c2-8 14-8 16 0c8-2 12 6 6 12c-6 4-18 4-29 2Z M86 54c-6-8 2-16 10-12c4-8 16-6 14 4c-2 6-14 8-24 8Z"/>
+      <path fill-rule="evenodd" d="M0 116V70l24-14v14l24-14v14l24-14v60Z M8 84h12v8H8Z M30 84h12v8H30Z M52 84h12v8H52Z"/>
+      <path d="M12 70V40h8v30Z M78 116c6-20 6-40-2-60h36c-8 20-8 40-2 60Z"/>
+      <path fill-rule="evenodd" d="M120 116V10c0-2 2-3 4-3h6c2 0 4 1 4 3v106Z M120 24h14v3h-14Z M120 40h14v3h-14Z"/>
+      <path fill-rule="evenodd" d="M138 116V80h32v36Z M144 88h6v6h-6Z M156 88h6v6h-6Z M144 100h6v6h-6Z M156 100h6v6h-6Z"/>
+    </symbol>
   </svg>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="back-btn" id="backBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backLabel">Back</span></button>
-      <a class="brand" href="#" id="brand"><img src="logo-96.png" alt="Arzi, home" width="44" height="44"></a>
-      <button class="help-btn" id="guideBtn" type="button"><svg><use href="#i-help"/></svg><span data-i18n="guide">How to use</span></button>
+  <header class="site-header" id="siteHeader">
+    <div class="container">
+      <a class="brand" href="/"><span>Arzi</span></a>
+      <div class="nav-end">
+        <a class="btn btn-outline" href="#how">How it works</a>
+        <a class="btn btn-primary" href="/app.html">Try Arzi</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- Home -->
-    <section class="screen" id="screen-home">
-      <div class="lang-chips" id="langChips" role="radiogroup" aria-label="Language"></div>
-      <form class="phone-field" id="phoneForm" autocomplete="on">
-        <label for="phoneInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
-        <div class="phone-input"><span class="cc" aria-hidden="true">+91</span><input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></div>
-        <p class="phone-error" id="phoneError" role="alert" hidden data-i18n="phoneInvalid">Enter a 10-digit mobile number</p>
-      </form>
-      <div class="home-center">
-        <button class="big-mic" id="startBtn" aria-describedby="startLabel">
-          <svg><use href="#i-mic"/></svg>
-        </button>
-        <p class="big-label" id="startLabel" data-i18n="speakNow">Tap to start speaking</p>
-      </div>
-
-
-      <div class="resume card" id="resumeCard" hidden>
-        <svg class="resume-icon"><use href="#i-letter"/></svg>
-        <div class="resume-text">
-          <strong data-i18n="unfinished">You have a letter in progress</strong>
-          <span class="muted" id="resumeSummary"></span>
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-band">
+        <!-- the story, scattered round the headline and the card: the village speaks (top left),
+             workers wait at the sides, the petition travels to the office (top right) -->
+        <div class="hero-scatter" aria-hidden="true">
+          <svg class="bit b-trail" viewBox="0 0 1000 380" preserveAspectRatio="none"><path d="M214 268C178 190 190 70 300 40S650 10 766 70"/><path d="M806 96Q862 100 902 186"/></svg>
+          <svg class="bit b-hills" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M0 90V52C80 30 170 30 260 46S440 64 540 44S740 22 840 40S960 58 1000 44V90Z"/></svg>
+          <svg class="bit d2 b-village"><use href="#s-village"/></svg>
+          <svg class="bit d2 b-woman"><use href="#s-woman"/></svg>
+          <svg class="bit d3 b-letter"><use href="#s-letter"/></svg>
+          <svg class="bit d2 b-office"><use href="#s-office"/></svg>
+          <svg class="bit d2 b-migrants"><use href="#s-migrants"/></svg>
+          <svg class="bit d2 b-shout"><use href="#s-shout"/></svg>
+          <svg class="bit d2 b-desk"><use href="#s-desk"/></svg>
+          <svg class="bit d1 b-postbox"><use href="#s-postbox"/></svg>
+          <svg class="bit d2 b-together"><use href="#s-together"/></svg>
+          <svg class="bit d1 b-factory"><use href="#s-factory"/></svg>
+          <svg class="bit d1 b-echo"><use href="#s-migrants"/></svg>
+          <svg class="bit d1 b-scrap s1"><use href="#s-letter"/></svg>
+          <svg class="bit d1 b-scrap s2"><use href="#s-letter"/></svg>
+          <svg class="bit d1 b-scrap s3"><use href="#s-letter"/></svg>
+          <svg class="bit d1 b-scrap s4"><use href="#s-letter"/></svg>
         </div>
-        <button class="round go" id="resumeBtn" aria-label="Continue"><svg><use href="#i-next"/></svg></button>
-        <button class="round stop small" id="discardBtn" aria-label="Discard"><svg><use href="#i-x"/></svg></button>
+        <h1 id="heroTitle">Your complaint, written as a formal petition.</h1>
+
+        <div class="tabs-row">
+        <button class="tab-step" type="button" id="tabPrev" aria-label="Previous"><svg class="icon"><use href="#i-chev-left"/></svg></button>
+        <div class="tabs" role="tablist" aria-label="Languages in the call">
+          <button class="tab" role="tab" id="tab-en" data-lang="en" aria-controls="panel-call" aria-selected="true"><span class="glyph" aria-hidden="true">A</span><span class="tab-label" aria-hidden="true">English</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">English</span></button>
+          <button class="tab" role="tab" id="tab-te" data-lang="te" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="te" aria-hidden="true">అ</span><span class="tab-label" lang="te" aria-hidden="true">తెలుగు</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Telugu</span></button>
+          <button class="tab" role="tab" id="tab-hi" data-lang="hi" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="hi" aria-hidden="true">अ</span><span class="tab-label" lang="hi" aria-hidden="true">हिन्दी</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Hindi</span></button>
+          <button class="tab" role="tab" id="tab-ta" data-lang="ta" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="ta" aria-hidden="true">அ</span><span class="tab-label" lang="ta" aria-hidden="true">தமிழ்</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Tamil</span></button>
+          <button class="tab" role="tab" id="tab-kn" data-lang="kn" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="kn" aria-hidden="true">ಅ</span><span class="tab-label" lang="kn" aria-hidden="true">ಕನ್ನಡ</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Kannada</span></button>
+        </div>
+        <button class="tab-step" type="button" id="tabNext" aria-label="Next"><svg class="icon"><use href="#i-chev-right"/></svg></button>
+        </div>
+
+        <div class="feature-card">
+          <div class="panel" role="tabpanel" id="panel-call" aria-labelledby="tab-en">
+            <div class="panel-copy">
+              <span class="chip"></span>See How Arzi Works</span>
+              <h2>Tell it in your own language</h2>
+              <p>Ramesh asks for his unpaid wages and changes language every time he speaks. Arzi follows him, line by line. Pick a language above to see its part of the call.</p>
+              <a class="link-arrow" href="/app.html">Try it now<svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="panel-visual art art-speak">
+              <span class="art-motif" aria-hidden="true"></span>
+              <div class="sample">
+                <div class="sample-head">
+                  <button class="play" id="playBtn" type="button" aria-pressed="false" hidden><svg class="icon play-icon"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+                </div>
+                <ol class="call-lines" id="callLines">
+                  <li data-lang="en" class="arzi" data-audio="01-arzi-en.mp3"><b>Arzi · English</b>Hello, I’m Arzi. Tell me what happened, in any language.</li>
+                  <li data-lang="te" data-audio="02-ramesh-te.mp3"><b>Ramesh · Telugu</b><span lang="te">మార్చి నెలంతా ఉపాధి హామీ పనికి వెళ్లాను. కూలి డబ్బులు ఇంకా రాలేదు.</span></li>
+                  <li data-lang="te" class="arzi" data-audio="03-arzi-te.mp3"><b>Arzi · Telugu</b><span lang="te">అర్థమైంది. మీ పేరు, మీ ఊరి పేరు చెబుతారా?</span></li>
+                  <li data-lang="hi" data-audio="04-ramesh-hi.mp3"><b>Ramesh · Hindi</b><span lang="hi">मेरा नाम रमेश है, गाँव पेद्दापुरम।</span></li>
+                  <li data-lang="hi" class="arzi" data-audio="05-arzi-hi.mp3"><b>Arzi · Hindi</b><span lang="hi">शुक्रिया, रमेश जी। कितने दिन की मज़दूरी बाकी है?</span></li>
+                  <li data-lang="ta" data-audio="06-ramesh-ta.mp3"><b>Ramesh · Tamil</b><span lang="ta">இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய்.</span></li>
+                  <li data-lang="ta" class="arzi" data-audio="07-arzi-ta.mp3"><b>Arzi · Tamil</b><span lang="ta">சரி. உங்கள் பெயர் ரமேஷ், ஊர் பெத்தாபுரம், இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய். இது சரியா?</span></li>
+                  <li data-lang="kn" data-audio="08-ramesh-kn.mp3"><b>Ramesh · Kannada</b><span lang="kn">ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ.</span></li>
+                  <li data-lang="kn" class="arzi" data-audio="09-arzi-kn.mp3"><b>Arzi · Kannada</b><span lang="kn">ಧನ್ಯವಾದ. ನಿಮ್ಮ ಅರ್ಜಿ ಸಿದ್ಧವಾಗಿದೆ. ಇದನ್ನು ಮಂಡಲ ಪರಿಷತ್ ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿಗೆ ಕೊಡಿ.</span></li>
+                  <li data-lang="en" data-audio="10-ramesh-en.mp3"><b>Ramesh · English</b>Thank you, Arzi.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Call -->
-    <section class="screen" id="screen-talk" hidden>
-      <p class="call-timer" id="callTimer" aria-live="off"><span class="rec-dot" aria-hidden="true"></span><span id="callTime">00:00</span></p>
-      <div class="orb-wrap">
-        <div class="orb" id="orb" data-state="connecting" role="img" aria-label="Arzi">
-          <svg class="orb-icon orb-mic"><use href="#i-ear"/></svg>
-          <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="spinner" aria-hidden="true"></div>
+    <section class="section" id="how" aria-labelledby="howTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="howTitle">From your words to a petition</h2>
+          <p>The same four steps on a phone call or on this website.</p>
         </div>
-        <p class="caption" id="caption" aria-live="polite"></p>
-        <p class="you-said" id="youSaid" aria-live="polite"></p>
-      </div>
-
-      <ul class="facts" id="facts" aria-label="What Arzi understood"></ul>
-      <ol class="chat" id="chat" hidden></ol>
-
-      <div class="callbar">
-        <p class="status turn-line" id="status" role="status"></p>
-        <div class="callbar-buttons">
-          <button class="round muted-btn" id="micBtn" aria-label="Microphone"><svg id="micIcon"><use href="#i-mic"/></svg></button>
-          <button class="round end" id="endBtn" aria-label="End"><svg><use href="#i-phone-end"/></svg></button>
+        <div class="steps">
+          <article class="step">
+            <div class="step-copy">
+              <h3>Speak</h3>
+              <p>Call Arzi, or tap the mic on the website, and say what happened.</p>
+              <ul class="checklist">
+                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-call"/></svg></span>Any phone works, even a basic one</li>
+                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-langs"/></svg></span>Five languages, mixed as you like</li>
+                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speak"/></svg></span>One question at a time</li>
+              </ul>
+            </div>
+            <div class="step-visual art art-speak">
+              <span class="art-motif" aria-hidden="true"></span>
+              <div class="sample listen-card"><div class="sample-head"><span class="row-l"><span class="tile t-blue sm"><svg class="icon"><use href="#d-speak"/></svg></span>Arzi</span><small class="live-dot">Listening</small></div><p class="say">Hello, I’m Arzi. Tell me what happened, in any language.</p><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-copy">
+              <h3>Confirm</h3>
+              <p>Arzi reads your name, place and problem back to you before anything is written.</p>
+              <ul class="checklist">
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-check"/></svg></span>Every detail read back</li>
+                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Say what is wrong, it is fixed</li>
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Nothing written before your yes</li>
+              </ul>
+            </div>
+            <div class="step-visual art art-confirm">
+              <span class="art-motif" aria-hidden="true"></span>
+              <span class="float f2 seal" aria-hidden="true"><svg class="icon"><use href="#d-check"/></svg>Confirmed</span>
+              <div class="sample"><div class="sample-head"><span>Is this right?</span><small>Example</small></div>
+                <ul class="facts"><li><span>Name</span><span>Ramesh</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li><li><span>Village</span><span>Peddapuram</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li></ul></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-copy">
+              <h3>Write</h3>
+              <p>Arzi writes a formal petition from only what you said and confirmed.</p>
+              <ul class="checklist">
+                <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-letter"/></svg></span>In English or Hindi</li>
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Only your facts, nothing added</li>
+                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Read aloud to you on a call</li>
+              </ul>
+            </div>
+            <div class="step-visual art art-petition">
+              <span class="art-motif" aria-hidden="true"></span>
+              <span class="float f2 seal lilac" aria-hidden="true"><svg class="icon"><use href="#d-letter"/></svg>Ready</span>
+              <div class="sample letter"><p class="subject">Subject: Wages for 24 days of work in March not paid.</p><p>Respected Sir or Madam, I, Ramesh of Peddapuram village…</p></div>
+            </div>
+          </article>
+          <article class="step">
+            <div class="step-copy">
+              <h3>Hand it in</h3>
+              <p>Arzi tells you which office takes your letter, so it reaches the right desk.</p>
+              <ul class="checklist">
+                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-office"/></svg></span>The right office, named</li>
+                <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-download"/></svg></span>Print or save it as a PDF here</li>
+                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-history"/></svg></span>Find it later by your number</li>
+              </ul>
+            </div>
+            <div class="step-visual art art-history">
+              <span class="art-motif" aria-hidden="true"></span>
+              <div class="sample office-card"><span class="tile t-orange lg"><svg class="icon"><use href="#d-office"/></svg></span><div><small>Take it to</small><p>Mandal Parishad Development Officer, Peddapuram</p></div></div>
+              <span class="float f1 toast" aria-hidden="true"><span class="tile t-lilac sm"><svg class="icon"><use href="#d-download"/></svg></span>Print or save as PDF</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- Letter -->
-    <section class="screen" id="screen-letter" hidden>
-      <div class="page-head">
-        <h1 class="screen-title" data-i18n="ready">Your Arzi is ready</h1>
-        <p class="page-sub" id="letterStatus" role="status"></p>
-      </div>
-      <div class="letter-big-actions">
-        <button class="giant listen" id="listenBtn"><svg><use href="#i-speaker"/></svg><span data-i18n="hear">Listen</span></button>
-        <button class="giant download" id="pdfBtn"><svg><use href="#i-download"/></svg><span data-i18n="save">Download</span></button>
-      </div>
-      <div class="card submit-hint" id="submitCard" hidden>
-        <svg><use href="#i-info"/></svg><p id="submitHint"></p>
-      </div>
-      <div class="tabs" id="letterTabs" hidden>
-        <button class="tab active" data-view="letter" data-i18n="original">Letter</button>
-        <button class="tab" data-view="translation" data-i18n="translation">Translation</button>
-      </div>
-      <article class="paper" id="paper" lang="en"></article>
-      <div class="letter-small-actions">
-        <button class="pill" id="editBtn"><svg><use href="#i-mic"/></svg><span data-i18n="editVoice">Change by voice</span></button>
-        <button class="pill end" id="hangUpBtn" hidden><svg><use href="#i-phone-end"/></svg><span data-i18n="endCall">End call</span></button>
-      </div>
-    </section>
-
-    <!-- History -->
-    <section class="screen" id="screen-history" hidden>
-      <div class="page-head">
-        <h1 class="screen-title" data-i18n="myLetters">My letters</h1>
-      </div>
-      <form class="phone-field" id="lookupForm">
-        <label for="lookupInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
-        <div class="lookup-row">
-          <div class="phone-input"><span class="cc" aria-hidden="true">+91</span><input id="lookupInput" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></div>
-          <button class="btn-icon go" id="lookupBtn" aria-label="Show"><svg><use href="#i-next"/></svg></button>
-        </div>
-      </form>
-      <ul class="rows" id="historyList"></ul>
-      <div class="empty-state" id="historyEmpty" hidden>
-        <svg aria-hidden="true"><use href="#i-letter"/></svg>
-        <p class="empty-title" id="historyEmptyTitle"></p>
-        <p class="empty-sub" id="historyEmptySub"></p>
-      </div>
+    <section class="closing" aria-labelledby="closeTitle">
+      <h2 id="closeTitle" class="closing-mark">Arzi</h2>
+      <p class="closing-tagline"><span>Made for</span><svg class="made-for-india" viewBox="6 6 1184 563" role="img" aria-label="India"><defs><linearGradient id="tricolour" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8F1F"/><stop offset=".47" stop-color="#FF9F3D"/><stop offset=".58" stop-color="#FFFFFF"/><stop offset=".72" stop-color="#FFFFFF"/><stop offset=".9" stop-color="#3FCB62"/><stop offset="1" stop-color="#22B04A"/></linearGradient></defs><path fill="url(#tricolour)" fill-rule="evenodd" d="M345.5 557.9C333.4 550.2 320.7 542.2 317.2 540.0L310.9 536.0L326.8 519.2C362.7 481.6 370.1 470.9 377.4 445.9C381.6 431.1 382.5 424.1 382.5 403.0C382.5 383.7 382.0 380.0 378.4 369.0C372.0 349.9 359.0 337.7 339.5 332.4C330.4 329.9 307.4 329.4 297.7 331.4C282.9 334.4 270.7 340.5 257.1 351.4C237.0 367.7 214.6 405.3 206.6 436.8C205.1 442.4 204.5 445.2 203.4 452.0C203.1 453.9 202.6 456.6 202.3 458.0C202.0 459.4 201.6 484.8 201.3 514.5C201.1 544.2 200.7 568.6 200.6 568.7C200.5 568.9 189.4 563.2 175.9 556.2L151.5 543.4L151.5 430.9L151.5 318.5L177.2 318.2L203.0 318.0L203.2 335.6L203.5 353.1L218.5 341.9C244.4 322.4 257.3 315.4 276.9 310.3C289.9 306.9 310.3 306.1 324.4 308.4C349.4 312.5 369.9 323.5 387.9 342.5C408.0 363.8 420.1 389.2 424.8 420.0C425.7 426.1 425.7 456.3 424.8 462.5C420.6 490.1 411.0 514.3 394.0 539.8C386.2 551.4 369.7 572.1 368.2 571.9C367.8 571.9 357.6 565.6 345.5 557.9ZM70.8 552.1L46.1 538.5L46.0 422.8L46.0 307.0L71.5 307.0L97.0 307.0L97.0 435.9C97.0 506.9 96.7 565.1 96.2 565.3C95.8 565.6 84.4 559.6 70.8 552.1ZM842.8 552.2L818.0 538.5L818.0 422.7L818.0 307.0L843.2 307.2L868.5 307.5L868.8 436.8C868.9 507.8 868.7 566.0 868.3 565.9C867.8 565.9 856.4 559.7 842.8 552.2ZM720.5 551.1L693.5 539.4L693.5 518.7C693.5 507.3 693.2 498.1 692.9 498.3C692.6 498.4 688.3 503.2 683.3 509.0C662.8 533.0 643.0 547.9 621.9 555.2C612.9 558.3 611.8 558.5 598.0 558.5C584.3 558.4 583.0 558.3 573.5 555.1C539.5 543.7 502.9 514.1 480.8 480.0C467.2 459.2 460.6 439.5 460.6 420.0C460.6 406.9 464.8 393.9 474.5 377.5C490.6 350.1 511.1 329.8 533.4 319.0C549.4 311.3 557.2 309.6 577.5 309.5C594.2 309.5 594.7 309.6 604.0 312.8C628.0 321.2 641.4 331.6 678.0 371.0C686.0 379.5 692.7 386.6 693.0 386.8C693.3 386.9 693.5 360.8 693.5 328.8L693.5 270.5L351.0 270.0L8.5 269.5L8.3 252.0L8.1 234.5L350.6 234.0L693.2 233.5L693.1 218.0C692.9 197.7 691.9 182.3 689.5 166.5C688.3 157.8 687.6 154.3 685.5 145.9C676.6 110.8 654.7 69.0 621.5 23.5C612.9 11.8 611.4 8.3 613.2 4.8C614.0 3.1 616.4 3.0 642.8 3.0L671.6 3.0L677.6 10.3C702.1 39.7 718.5 70.0 730.8 108.0C734.7 119.9 738.3 133.3 739.4 139.3C739.7 140.8 740.1 142.8 740.4 143.8C740.7 144.7 741.1 147.1 741.4 149.0C741.7 150.9 742.2 153.6 742.5 155.0C742.7 156.3 743.2 159.2 743.5 161.5C743.9 163.7 744.3 166.6 744.5 168.0C745.2 172.2 746.7 185.3 747.5 195.5C748.2 202.6 749.0 221.4 749.0 228.2L749.0 234.0L971.0 234.0L1193.0 234.0L1193.0 252.0L1193.0 270.0L1093.2 270.0L993.5 270.0L993.7 293.7C993.8 306.7 994.3 317.7 994.9 318.3C995.4 318.8 1000.3 318.2 1007.7 316.7C1045.8 308.6 1063.2 306.6 1085.7 308.0C1109.8 309.6 1127.6 314.7 1140.9 324.0C1158.0 336.1 1165.9 354.0 1169.6 388.6C1169.9 391.3 1170.4 395.5 1170.7 398.0C1171.0 400.5 1171.5 438.4 1171.7 482.4C1172.1 548.1 1171.9 562.2 1170.8 561.8C1161.2 558.1 1126.2 543.5 1125.4 542.8C1124.8 542.4 1124.2 540.9 1124.2 539.5C1124.2 536.4 1122.1 531.0 1120.8 531.0C1120.3 531.0 1114.9 533.7 1108.9 537.1C1095.3 544.7 1085.0 549.1 1071.7 552.9C1054.1 558.1 1043.8 559.4 1020.5 559.4C1002.5 559.4 998.1 559.1 989.2 557.2C970.9 553.2 956.0 546.7 944.1 537.5C936.0 531.3 923.9 518.3 920.3 512.0C910.7 494.8 909.9 476.6 918.1 459.1C930.3 432.7 965.9 404.6 1000.7 393.6C1028.9 384.8 1065.4 383.1 1090.8 389.5C1099.8 391.8 1114.5 398.2 1121.5 402.9L1124.5 404.9L1124.3 390.8L1124.1 376.7L1119.2 371.1C1116.5 368.0 1111.2 363.2 1107.4 360.5C1095.3 351.8 1084.0 349.4 1059.5 350.4C1025.6 351.7 1005.9 356.1 968.0 371.0C955.6 375.8 944.5 380.1 943.2 380.5C941.0 381.1 941.0 381.1 941.0 370.1L941.0 359.1L947.5 353.4L954.0 347.6L954.0 308.8L954.0 270.0L851.5 270.0L749.0 270.0L749.0 307.2C749.0 327.7 749.0 393.4 749.0 453.2C749.0 513.0 748.6 562.1 748.2 562.3C747.8 562.5 735.4 557.5 720.5 551.1ZM1014.0 522.5C1043.1 517.7 1067.8 507.9 1094.1 490.5C1113.5 477.8 1125.6 465.2 1124.5 459.1C1124.3 458.2 1124.1 456.9 1124.1 456.2C1123.9 453.8 1115.9 446.2 1110.3 443.2C1097.8 436.6 1073.1 429.5 1057.6 428.1C1047.1 427.1 1030.1 428.1 1018.3 430.6C993.7 435.6 972.1 447.6 954.4 466.1C941.8 479.3 934.3 491.3 933.4 499.8C932.1 511.2 944.7 520.7 965.5 524.0C973.8 525.3 1002.5 524.4 1014.0 522.5ZM575.3 522.1C597.0 516.5 622.1 498.7 644.1 473.3C665.7 448.2 678.6 424.5 679.2 408.4C679.9 388.9 667.6 372.4 643.3 360.1C626.5 351.7 605.9 349.2 591.0 353.8C571.2 360.0 544.4 377.3 528.8 393.8C521.3 401.7 515.7 409.7 511.3 418.5C506.9 427.2 505.0 432.9 503.4 443.0C502.9 446.5 502.8 464.0 503.4 466.6C503.6 467.8 504.1 470.3 504.4 472.3C505.5 479.0 510.9 492.0 515.4 498.9C529.5 520.1 550.8 528.3 575.3 522.1ZM100.7 203.3C98.1 202.9 96.9 201.0 87.3 181.5C72.8 152.1 66.1 145.0 45.6 137.2C34.1 132.9 25.9 128.6 22.8 125.2C21.5 123.7 19.1 119.1 17.6 115.0C16.0 110.9 12.1 101.3 8.9 93.8C5.4 85.7 3.0 78.6 3.0 76.5L3.0 73.0L8.9 73.0C13.1 73.0 18.3 74.2 27.1 77.1C52.8 85.7 67.4 93.2 77.1 102.9C85.1 110.9 86.8 114.8 97.4 148.7C101.6 162.1 106.7 176.7 108.6 181.2C111.1 187.0 112.4 191.5 112.7 196.1L113.1 202.7L109.9 203.4C106.7 204.0 105.5 204.0 100.7 203.3ZM872.7 203.3C870.2 202.9 868.9 200.8 859.0 181.1C844.2 151.5 838.4 145.3 817.8 137.4C798.6 130.0 793.1 126.0 790.4 117.6C789.5 114.8 785.6 105.1 781.7 96.0C777.8 86.9 774.6 78.2 774.6 76.5C774.5 73.5 774.5 73.5 780.5 73.2C791.1 72.7 826.0 85.8 840.8 95.8C854.0 104.8 858.3 112.6 868.5 146.0C874.0 164.1 880.0 181.1 882.5 186.0C883.5 188.0 884.5 192.4 884.7 196.1L885.1 202.7L881.9 203.4C878.7 204.0 877.5 204.0 872.7 203.3Z"/></svg></p>
+      <p class="closing-scripts" aria-label="Telugu, Hindi, Tamil, Kannada and English"><span lang="te">తెలుగు</span><span lang="hi">हिन्दी</span><span lang="ta">தமிழ்</span><span lang="kn">ಕನ್ನಡ</span><span lang="en">English</span></p>
+      <img class="closing-skyline" src="img/india-skyline.svg" alt="" width="1440" height="240" loading="lazy" decoding="async">
     </section>
   </main>
 
-  <!-- Picture guide -->
-  <div class="sheet guide" id="guide" hidden role="dialog" aria-modal="true" aria-label="Guide">
-    <div class="sheet-body">
-      <button class="icon-btn guide-close" id="guideClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-      <div class="guide-scene" id="guideScene"></div>
-      <p class="guide-text" id="guideText"></p>
-      <div class="guide-nav" id="guideNav">
-        <button class="round light" id="guidePrev" aria-label="Back"><svg><use href="#i-back"/></svg></button>
-        <div class="guide-dots" id="guideDots"></div>
-        <button class="round go" id="guideNext" aria-label="Next"><svg><use href="#i-next"/></svg></button>
-      </div>
-    </div>
-  </div>
-
-  <nav class="tabbar" id="tabbar" aria-label="Main">
-    <div class="tabbar-inner">
-      <a class="tab-item" data-tab="speak" href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
-      <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
-      <a class="tab-item" data-tab="calls" href="history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
-    </div>
-  </nav>
-  <footer class="foot" id="foot"></footer>
-  <div id="printArea" aria-hidden="true"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
-  <script type="module" src="app.js"></script>
 </body>
 </html>

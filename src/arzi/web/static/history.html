@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fcfbf8">
   <title>Arzi · History</title>
-  <link rel="icon" href="logo-96.png">
+  <link rel="icon" href="data:,">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="history.css">
 </head>
@@ -16,7 +18,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="back-btn" id="histBack" href="#" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="histBackLabel">History</span></a>
-      <a class="brand" id="histBrand" href="/"><img src="logo-96.png" alt="Arzi, home" width="44" height="44"></a>
+      <a class="brand" id="histBrand" href="/app.html"><span class="wordmark">Arzi</span></a>
+      <nav class="top-nav" aria-label="Sections"><a class="tab-item" data-tab="speak" href="/app.html"><span>Home</span></a><a class="tab-item" data-tab="letters" href="/app.html#letters"><span>My letters</span></a><a class="tab-item" data-tab="calls" href="history.html" aria-current="page"><span>History</span></a></nav>
     </div>
   </header>
   <main class="hist-main">
@@ -28,8 +31,8 @@
   </main>
   <nav class="tabbar" id="tabbar" aria-label="Main">
     <div class="tabbar-inner">
-      <a class="tab-item" data-tab="speak" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a>
-      <a class="tab-item" data-tab="letters" href="/#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span>My letters</span></a>
+      <a class="tab-item" data-tab="speak" href="/app.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Home</span></a>
+      <a class="tab-item" data-tab="letters" href="/app.html#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span>My letters</span></a>
       <a class="tab-item" data-tab="calls" href="history.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>History</span></a>
     </div>
   </nav>

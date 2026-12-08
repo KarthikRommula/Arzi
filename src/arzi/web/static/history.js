@@ -166,3 +166,6 @@ async function route() {
 }
 window.addEventListener("hashchange", route);
 route();
+
+// the header gains a soft shadow once the page scrolls
+addEventListener("scroll", () => document.querySelector(".topbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });

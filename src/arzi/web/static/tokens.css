@@ -1,0 +1,101 @@
+/* Arzi design tokens: the single source for colour, type, space, shape, elevation and motion.
+   Spec and rules: docs/architecture/design-system.md. Loaded first by app.html and history.html;
+   the values match the landing page's (landing.css), so every page looks like one product.
+   Contrast figures are WCAG ratios on the surface named. */
+:root {
+  color-scheme: light;
+
+  /* ---------- colour: surfaces and ink ---------- */
+  --color-bg: #fcfbf8;            /* magnolia: pages, header */
+  --color-bg-soft: #f5f3ee;       /* linen: tracks, hovers, quiet fills */
+  --color-surface: #ffffff;       /* cards, rows, the letter */
+  --color-ink: #071a31;           /* midnight: text, primary button (16.9:1) */
+  --color-ink-2: #3d464e;         /* secondary labels (9.3:1) */
+  --color-muted: #5f6d77;         /* steel: supporting text (5.15:1; 4.8:1 on linen) */
+  --color-line: #d8dce0;          /* silver: hairlines on cards and rows (decorative) */
+  --color-line-soft: #e4e6e9;     /* ash: dividers inside cards */
+  --color-line-strong: #878f99;   /* field edges (3.27:1 on white, 3.16:1 on magnolia) */
+  --color-navy: #0e396a;          /* primary hover */
+  --color-sky: #c1defe;           /* light-button hover */
+  --color-cornflower: #6bb1ff;    /* focus halo only, never the ring itself */
+  --color-scrim: rgba(7, 26, 49, 0.4);
+
+  /* ---------- colour: meaning ---------- */
+  --color-go: #078c50;            /* go / yes / your turn: icons and fills without text */
+  --color-go-strong: #067a46;     /* green text, and green fills that carry text (5.4:1) */
+  --color-go-deep: #056a3d;       /* hover on green fills (6.7:1) */
+  --color-go-soft: #e3f3ea;
+  --color-go-glow: rgba(7, 140, 80, 0.28);
+  --color-stop: #c62828;          /* stop / no / error (5.4:1) */
+  --color-stop-deep: #a91f1f;
+  --color-stop-soft: #fdecea;
+  --color-talk: #1e5ea7;          /* cobalt: Arzi is talking; links (6.5:1) */
+  --color-talk-soft: #edf5ff;     /* rain */
+  --color-think: #a15c00;         /* amber: Arzi is thinking */
+  --color-think-soft: #fff4e0;
+
+  /* ---------- icon tiles (background / icon) ---------- */
+  --tile-blue: #d5e8fe;   --tile-blue-ink: #1e5ea7;
+  --tile-green: #dcf1e2;  --tile-green-ink: #078c50;
+  --tile-lilac: #ebe3fd;  --tile-lilac-ink: #6a4bc4;
+  --tile-orange: #ffe5cf; --tile-orange-ink: #c25a12;
+  --tile-teal: #d4f1ee;   --tile-teal-ink: #0f766e;
+
+  /* ---------- type ---------- */
+  --font-sans: "Geist", "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Kannada", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-wordmark: Montserrat, var(--font-sans);
+  --text-display: 4.5rem;    /* 72 */
+  --text-h2: 3rem;           /* 48 */
+  --text-title: 1.75rem;     /* 28 */
+  --text-headline: 1.25rem;  /* 20 */
+  --text-body-lg: 1.125rem;  /* 18: the app's body */
+  --text-body: 1rem;         /* 16 */
+  --text-sm: 0.875rem;       /* 14 */
+  --text-caption: 0.75rem;   /* 12 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;      /* only the app's large "what to do now" labels and the letter's subject */
+  --weight-wordmark: 800;
+
+  /* ---------- space (4px base, 8px rhythm) ---------- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 24px;
+  --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px; --space-section: 112px;
+
+  /* ---------- shape ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-control: 10px;    /* buttons, fields, segments */
+  --radius-md: 16px;         /* inner cards, stats, tracks */
+  --radius-lg: 20px;         /* cards, rows, the letter */
+  --radius-xl: 32px;         /* sheets, big pictograms */
+  --radius-card: 48px;       /* landing bands */
+  --radius-full: 999px;
+
+  /* ---------- elevation ---------- */
+  --shadow-header: 0 4px 5px 0 rgba(95, 109, 119, 0.04), 0 6px 10px 0 rgba(95, 109, 119, 0.05);
+  --shadow-raised: var(--shadow-header), 0 1px 2px rgba(7, 26, 49, 0.08);   /* chosen segment */
+  --shadow-card: 0 20px 48px -12px rgba(11, 53, 88, 0.16);
+  --shadow-lift: 0 4px 5px #5f6d770a, 0 8px 15px #5f6d7708, 0 30px 50px #5f6d7714;
+  --shadow-float: 0 10px 24px -8px rgba(11, 53, 88, 0.25);                   /* round buttons, toasts */
+
+  /* ---------- motion ---------- */
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --dur-fast: 150ms;    /* colour, background, border */
+  --dur-base: 200ms;    /* shadow, transform */
+  --dur-enter: 300ms;   /* screens and sheets coming in */
+  --dur-slow: 500ms;
+
+  /* ---------- focus ---------- */
+  --focus-ring: 2px solid var(--color-ink);
+  --focus-ring-on-color: 2px solid var(--color-bg);
+  --focus-offset: 2px;
+
+  /* ---------- layout ---------- */
+  --page: 560px;            /* the app's column */
+  --container: 1088px;      /* the landing page's column */
+  --gutter: 16px;
+  --header: 56px;
+  --tabbar: 64px;
+  --target: 44px;           /* minimum touch target */
+}

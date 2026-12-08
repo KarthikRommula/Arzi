@@ -78,6 +78,23 @@ function homeLangs() {
 const LANG_LETTER = { en: "A", te: "అ", hi: "अ", ta: "அ", kn: "ಅ" };
 function renderChips() {
   const box = $("langChips");
+  // Keyboard: a radio group is one Tab stop; arrow keys (and Home/End) move and choose, and focus
+  // stays on the chosen language after the chips are rebuilt.
+  if (!box.dataset.keys) {
+    box.dataset.keys = "1";
+    box.addEventListener("keydown", (e) => {
+      const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "first", End: "last" };
+      if (!(e.key in keys)) return;
+      const btns = [...box.querySelectorAll("button")];
+      const i = btns.indexOf(document.activeElement);
+      if (i < 0 || !btns.length) return;
+      e.preventDefault();
+      const step = keys[e.key];
+      const next = step === "first" ? 0 : step === "last" ? btns.length - 1 : (i + step + btns.length) % btns.length;
+      btns[next].click();
+      box.querySelector('[aria-checked="true"]')?.focus();
+    });
+  }
   box.innerHTML = "";
   for (const l of app.config?.languages || []) {
     const b = document.createElement("button");
@@ -100,6 +117,10 @@ function renderChips() {
     });
     box.appendChild(b);
   }
+  // roving tabindex: only the chosen language (or the first, before any choice) takes Tab
+  const btns = [...box.querySelectorAll("button")];
+  const chosen = btns.find((b) => b.getAttribute("aria-checked") === "true") || btns[0];
+  btns.forEach((b) => { b.tabIndex = b === chosen ? 0 : -1; });
 }
 function renderMulti(el, key) {
   el.innerHTML = "";
@@ -480,7 +501,7 @@ async function renderHistory() {
     const li = document.createElement("li");
     const btn = document.createElement("button");
     btn.className = "row";
-    btn.innerHTML = icon("i-letter");
+    btn.innerHTML = `<span class="tile t-lilac" aria-hidden="true">${icon("d-letter", "icon")}</span>`;
     const main = document.createElement("span");
     main.className = "row-main";
     const title = document.createElement("span");
@@ -515,10 +536,10 @@ async function openStoredLetter(callId) {
 
 // ---------- picture guide ----------
 const SCENES = [
-  `<div class="pict go pulse">${icon("i-mic")}</div>`,
-  `<div class="scene-row"><div class="pict talk">${icon("i-speaker")}</div><div class="pict go">${icon("i-mic")}</div></div>`,
-  `<div class="scene-row"><div class="pict go">${icon("i-check")}</div><div class="pict stop">${icon("i-x")}</div></div>`,
-  `<div class="scene-row"><div class="pict talk">${icon("i-speaker")}</div><div class="pict go">${icon("i-download")}</div></div>`,
+  `<div class="pict go pulse">${icon("d-speak")}</div>`,
+  `<div class="scene-row"><div class="pict talk">${icon("d-speaker")}</div><div class="pict go">${icon("d-speak")}</div></div>`,
+  `<div class="scene-row"><div class="pict go">${icon("d-check")}</div><div class="pict stop">${icon("i-x")}</div></div>`,
+  `<div class="scene-row"><div class="pict talk">${icon("d-speaker")}</div><div class="pict go">${icon("d-download")}</div></div>`,
 ];
 const guide = { step: -1, token: 0, lang: "en" };
 const GUIDE_NAMES = { en: "English", te: "తెలుగు", hi: "हिन्दी", ta: "தமிழ்", kn: "ಕನ್ನಡ" };
@@ -544,7 +565,7 @@ function showGuideLanguages() {
   $("guideNav").hidden = true;
   $("guideText").textContent = "";
   const scene = $("guideScene");
-  scene.innerHTML = `<div class="pict soft">${icon("i-speaker")}</div>`;
+  scene.innerHTML = `<div class="pict soft">${icon("d-speaker")}</div>`;
   const row = document.createElement("div");
   row.className = "lang-pick";
   for (const lang of homeLangs()) {
@@ -633,3 +654,6 @@ function goTab(hash) {
   else location.hash = hash;
 }
 init();
+
+// the header gains a soft shadow once the page scrolls
+addEventListener("scroll", () => document.querySelector(".topbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });

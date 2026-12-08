@@ -1,5 +1,67 @@
 # Changelog
 
+## Unreleased
+
+- **The app is on the design system.** The app and history pages now share the landing page's
+  look through one token file, `tokens.css`, and a rewritten `styles.css` where every rule appears
+  once. Text that was too faint now passes WCAG AA: the green Download button, the mic label, the
+  "letter created" tag, the phone placeholder and the field edges. The keyboard focus ring is now
+  midnight instead of light blue. The language picker works like a proper radio group: one Tab
+  stop, arrow keys to choose, and focus stays on the chosen language. The landing page is
+  unchanged.
+- **One design system for the landing page and the app.**
+  [`docs/architecture/design-system.md`](architecture/design-system.md) sets Arzi's brand,
+  colour meanings, type scale, spacing, radii, shadows, motion, components, illustration style,
+  accessibility floor and voice, plus the steps to move the app onto it.
+  The [landing page audit](reference/landing-design-audit.md) records what breaks it today (four
+  WCAG contrast failures, broken markup in the demo card, no phone number on the page, two token
+  vocabularies), each with a measured fix.
+- **The brand is the wordmark alone.** No logo mark anywhere: the header on every page shows
+  "Arzi" in heavy Montserrat. The site has no favicon (an empty icon link, so browsers show their
+  default and do not ask for one); the Apple touch icon and app icons are that wordmark
+  in white on midnight (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`).
+- **A landing page at `/`.** A gradient hero ("Your complaint, written as a formal petition.").
+  The header stays secondary: a compact "Try Arzi" and a plain "How it works" link. Below it,
+  a recorded demo call: Ramesh asks for unpaid wages and switches between Telugu, Hindi,
+  Tamil, Kannada and English; five language tabs show each language's part and follow the call
+  as it plays. Around the headline and the card, drawn figures tell the
+  story (white silhouettes in three layers of mist, smooth curves, one stroke style): a village
+  with a phone tower and a woman speaking into a basic phone (top left), a dotted trail from her
+  voice over the headline to a sealed petition and a government office (top right); beside the
+  card, the wrongs people bring to Arzi: a migrant family walking with headloads and a boss
+  shouting at a worker (left), two men standing over a woman at her desk and a post box (right);
+  below it, people standing shoulder to shoulder with a fist raised, and a factory. All drawn
+  originally for Arzi. Figures step out as the screen narrows; on phones the village and
+  the office stand below the card.
+  The hero goes straight from the headline to the language tabs; the way in is
+  "Try Arzi" in the header. Then "How it works"
+  in four steps (speak, confirm, write, hand it in) and a
+  closing band: a heavy white "Arzi" set like the logo, the tagline "Made for india" (the india
+  wordmark traced to an inline vector, filled saffron-white-green like the flag), and the five languages in their own scripts (తెలుగు,
+  हिन्दी, தமிழ், ಕನ್ನಡ, English), on the card's blue-to-peach gradient, over our own SVG skyline of Indian monuments (Gateway of India, Charminar, Taj Mahal, Lotus Temple, India Gate)
+  drawn as white silhouettes in layers of mist, so the gradient shows through and it stays sharp
+  at any size (`img/india-skyline.svg`, under 5 KB). The header has only "How it works" and "Try Arzi".
+- **The app moved to `/app.html`** and, with History, takes the same system: Geist, warm
+  off-white surfaces, midnight text, cobalt for Arzi talking, larger radii, the wordmark in the
+  header (heavy Montserrat, the same type as the landing page's "Arzi") and, on desktop, the section links in the header (the bottom tab bar stays on phones).
+- **Arzi's own artwork, drawn in code:** a two-tone icon set (speak, stamp, petition, office,
+  call, languages, history, shield) in coloured tiles, and four feature artworks with motifs from
+  Arzi's world (voice-wave bars, stamp rings, ruled paper, a jali lattice) behind floating cards,
+  seals and language chips.
+- **A new logo:** a violet and orange "A" with voice bars, kept as one vector file (`logo.svg`) for
+  the page headers, the browser tab and the README. The home-screen icons (`logo-192.png`,
+  `logo-512.png`) are drawn from it; the old logo and `logo-96.png` are gone.
+- **Motion across the site:** buttons that fill or tint on hover, arrows that slide, cards and
+  rows that lift, feature tabs that grow, panels and screens that fade in, step cards that stack
+  and widen as you scroll, and a header shadow once the page scrolls. All of it stops when the
+  device asks for reduced motion.
+- **The app uses the landing page's two-tone icon tiles:** a letter tile on My letters rows, the
+  letter-in-progress card and the empty state; glass tiles on Listen and Download; an office tile
+  on the "where to hand it in" note; a small tile on "Change by voice"; and soft green, blue and
+  red tiles in the picture guide.
+- **The unused letter-translation module is gone** (`services/sarvam_translate.py`, its test and
+  the `ARZI_TRANSLATE_MODEL` setting). Nothing called it.
+
 ## 0.4.0 – 2026-12-08
 
 - **Arzi now runs on Sarvam AI's hosted Voice Agents platform.** Sarvam hears, thinks and speaks
