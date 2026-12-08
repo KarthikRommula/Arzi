@@ -1,6 +1,14 @@
 // All calls: Users -> one user's calls -> one call (metrics, transcript, letter).
 // Routes live in the hash: #  |  #+919876543210  |  #call=c_3f9a1b2c4d5e
+import { t } from "./i18n.js";
+
 const $ = (id) => document.getElementById(id);
+// the tab labels follow the language chosen in the app
+try {
+  const lang = JSON.parse(localStorage.getItem("arzi.lang") || '"en"');
+  const keys = { speak: "tabSpeak", letters: "myLetters", calls: "historyTab" };
+  for (const a of document.querySelectorAll(".tab-item")) a.querySelector("span").textContent = t(lang, keys[a.dataset.tab]);
+} catch { /* keep English */ }
 const view = $("view");
 
 const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
@@ -20,8 +28,9 @@ const el = (tag, attrs = {}, ...children) => {
   for (const c of children.flat()) if (c != null) node.append(c instanceof Node ? c : String(c));
   return node;
 };
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const rupees = (v) => "₹" + Number(v || 0).toFixed(2);
-const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 const length = (s) => (s == null ? "" : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 const maskless = (phone) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
 async function getJson(url) {
@@ -29,65 +38,60 @@ async function getJson(url) {
   if (!res.ok) throw new Error(`${res.status}`);
   return res.json();
 }
-function crumbs(...items) {
-  $("crumbs").replaceChildren(...items.flatMap((item, i) => [
-    i ? el("span", { "aria-hidden": "true" }, "›") : null,
-    item.href ? el("a", { href: item.href }, item.text) : el("span", {}, item.text),
-  ]));
+const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+/** One tappable row: the same component as "My letters" in the app. */
+function row(href, title, sub, end) {
+  const a = el("a", { class: "row", href },
+    el("span", { class: "row-main" }, el("span", { class: "row-title" }, title), sub ? el("span", { class: "row-sub" }, sub) : null),
+    end != null ? el("span", { class: "row-end" }, end) : null);
+  a.insertAdjacentHTML("beforeend", `<span class="chev">${CHEVRON}</span>`);
+  return el("li", {}, a);
 }
-function rowLink(tr, href) {
-  tr.tabIndex = 0;
-  tr.addEventListener("click", () => { location.hash = href; });
-  tr.addEventListener("keydown", (e) => { if (e.key === "Enter") location.hash = href; });
-  return tr;
+const outcomeTag = (c) => c.in_progress
+  ? el("span", { class: "tag live" }, "In progress")
+  : el("span", { class: `tag ${c.outcome || "dropped"}` }, OUTCOME[c.outcome] || "Dropped");
+function stat(label, value) {
+  return el("div", { class: "stat" }, el("dt", {}, label), el("dd", {}, value));
 }
-function table(headers, rows) {
-  return el("div", { class: "table-wrap" },
-    el("table", { class: "calls" },
-      el("thead", {}, el("tr", {}, headers.map(([text, cls]) => el("th", { class: cls || "" }, text)))),
-      el("tbody", {}, rows)));
+// The back link names where it goes ("‹ All calls"); on the top level the logo takes its place.
+function setBack(href, label) {
+  const back = $("histBack");
+  back.hidden = !href;
+  $("histBrand").hidden = !!href;
+  if (href) {
+    back.setAttribute("href", href);
+    $("histBackLabel").textContent = label;
+    back.setAttribute("aria-label", `Back to ${label}`);
+  }
 }
 
 async function showUsers() {
-  crumbs({ text: "All calls" });
-  $("title").textContent = "All calls";
+  setBack(null);
+  $("title").textContent = "History";
+  $("subtitle").textContent = "Every caller, newest first";
   const users = await getJson("/api/users");
   const calls = users.reduce((n, u) => n + u.calls, 0);
   const total = users.reduce((n, u) => n + Number(u.total_cost), 0);
-  $("subtitle").textContent = `${users.length} callers · ${calls} calls · ${rupees(total)} spent`;
-  if (!users.length) { view.replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
-  view.replaceChildren(table(
-    [["Phone"], ["Calls", "num"], ["First call"], ["Last call"], ["Total cost", "num"]],
-    users.map((u) => rowLink(el("tr", {},
-      el("td", { class: "mono" }, maskless(u.phone)),
-      el("td", { class: "num" }, u.calls),
-      el("td", {}, when(u.first_call_at)),
-      el("td", {}, when(u.last_call_at)),
-      el("td", { class: "num" }, rupees(u.total_cost))), encodeURIComponent(u.phone))),
-  ));
+  const stats = el("dl", { class: "stats" },
+    stat("Callers", String(users.length)), stat("Calls", String(calls)), stat("Spent", rupees(total)));
+  if (!users.length) { view.replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
+  view.replaceChildren(stats, el("ul", { class: "rows" }, users.map((u) =>
+    row(`#${encodeURIComponent(u.phone)}`, maskless(u.phone),
+      `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`, rupees(u.total_cost)))));
 }
 
 async function showUser(phone) {
-  crumbs({ text: "All calls", href: "#" }, { text: maskless(phone) });
+  setBack("#", "History");
   $("title").textContent = maskless(phone);
   const calls = await getJson(`/api/users/${encodeURIComponent(phone)}/calls`);
   const total = calls.reduce((n, c) => n + Number(c.cost?.total || 0), 0);
-  $("subtitle").textContent = `${calls.length} calls · ${rupees(total)}`;
+  $("subtitle").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
   if (!calls.length) { view.replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
-  view.replaceChildren(table(
-    [["Call ID"], ["Channel"], ["Started"], ["Length", "num"], ["Cost", "num"], ["Issue"], ["Outcome"]],
-    calls.map((c) => rowLink(el("tr", {},
-      el("td", { class: "mono" }, c.call_id),
-      el("td", {}, c.channel === "phone" ? "Phone" : "Website"),
-      el("td", {}, when(c.started_at)),
-      el("td", { class: "num" }, length(c.seconds)),
-      el("td", { class: "num" }, c.cost ? rupees(c.cost.total) : ""),
-      el("td", {}, ISSUE[c.issue] || ""),
-      el("td", {}, c.in_progress
-        ? el("span", { class: "tag live" }, "In progress")
-        : el("span", { class: `tag ${c.outcome || "dropped"}` }, OUTCOME[c.outcome] || "Dropped"))),
-    `call=${c.call_id}`)),
-  ));
+  view.replaceChildren(el("ul", { class: "rows" }, calls.map((c) => {
+    const sub = [c.channel === "phone" ? "Phone" : "Website", length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ");
+    const end = el("span", { class: "row-end-stack" }, c.cost ? rupees(c.cost.total) : "–", outcomeTag(c));
+    return row(`#call=${c.call_id}`, when(c.started_at), sub, end);
+  })));
 }
 
 function letterNode(letter) {
@@ -117,20 +121,19 @@ async function savePdf(paper, callId) {
 
 async function showCall(callId) {
   const c = await getJson(`/api/calls/${encodeURIComponent(callId)}`);
-  crumbs({ text: "All calls", href: "#" }, { text: maskless(c.phone), href: `#${encodeURIComponent(c.phone)}` }, { text: c.call_id });
-  $("title").textContent = c.call_id;
-  $("subtitle").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${when(c.started_at)}`;
-  const metric = (label, value, note) => el("div", { class: "metric" }, el("dt", {}, label), el("dd", {}, value || "–", note ? el("small", {}, note) : null));
+  setBack(`#${encodeURIComponent(c.phone)}`, maskless(c.phone));
+  $("title").textContent = when(c.started_at);
+  $("subtitle").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${maskless(c.phone)}`;
   const cost = c.cost;
-  const metrics = el("dl", { class: "metrics" },
-    metric("Length", length(c.seconds)),
-    metric("Cost", cost ? rupees(cost.total) : "", cost ? `agent ${rupees(cost.agent)} · line ${rupees(cost.phone)}` : null),
-    metric("Outcome", c.ended_at ? OUTCOME[c.outcome] || "Dropped" : "In progress"),
-    metric("Issue", ISSUE[c.issue] || ""),
-    metric("Language", LANGUAGE[c.language] || c.language || ""),
-    metric("Ended", when(c.ended_at)),
-    metric("Sarvam ID", c.interaction_id ? c.interaction_id.split("/").pop().slice(0, 8) + "…" : ""),
+  const metrics = el("dl", { class: "stats six" },
+    stat("Length", length(c.seconds) || "–"),
+    stat("Cost", cost ? rupees(cost.total) : "–"),
+    stat("Outcome", c.ended_at ? OUTCOME[c.outcome] || "Dropped" : "In progress"),
+    stat("Issue", ISSUE[c.issue] || "–"),
+    stat("Language", LANGUAGE[c.language] || c.language || "–"),
+    stat("Ended", c.ended_at ? when(c.ended_at) : "–"),
   );
+  const costNote = cost ? el("p", { class: "note" }, `Agent ${rupees(cost.agent)} + phone line ${rupees(cost.phone)} · call ${c.call_id}`) : el("p", { class: "note" }, `Call ${c.call_id}`);
   const transcript = c.transcript?.length
     ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, t.text, t.text_en ? el("span", { class: "en", lang: "en" }, t.text_en) : null)))
     : el("p", { class: "empty" }, c.ended_at ? "No transcript." : "The transcript appears when the call ends.");
@@ -138,15 +141,15 @@ async function showCall(callId) {
   if (c.letter) {
     const paper = letterNode(c.letter);
     letterPart = el("div", {},
+      c.where_to_submit ? el("p", { class: "note" }, c.where_to_submit) : null,
+      paper,
       el("div", { class: "letter-tools" },
-        el("button", { onclick: () => { printable(paper); window.print(); } }, "Print"),
-        el("button", { onclick: () => savePdf(paper, c.call_id) }, "Save PDF")),
-      c.where_to_submit ? el("p", { class: "muted" }, c.where_to_submit) : null,
-      paper);
+        el("button", { class: "pill", onclick: () => { printable(paper); window.print(); } }, "Print"),
+        el("button", { class: "pill", onclick: () => savePdf(paper, c.call_id) }, "Save PDF")));
   }
-  view.replaceChildren(metrics, el("div", { class: "detail" },
-    el("section", {}, el("h2", { class: "section-title" }, "Transcript"), transcript),
-    el("section", {}, el("h2", { class: "section-title" }, "Letter"), letterPart)));
+  view.replaceChildren(metrics, costNote,
+    el("section", { class: "section" }, el("h2", { class: "section-title" }, "Letter"), letterPart),
+    el("section", { class: "section" }, el("h2", { class: "section-title" }, "Transcript"), transcript));
 }
 
 async function route() {

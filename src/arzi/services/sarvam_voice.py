@@ -21,8 +21,6 @@ SARVAM_CODES: dict[str, str] = {
     "te": "te-IN",
     "ta": "ta-IN",
     "kn": "kn-IN",
-    "mr": "mr-IN",
-    "bn": "bn-IN",
 }
 
 # High enough for a browser; the REST API returns WAV at this rate.

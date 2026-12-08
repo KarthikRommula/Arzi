@@ -122,7 +122,7 @@ async def sarvam_session_url(
     ):
         raise HTTPException(status_code=404, detail="unknown agent")
     url = f"{RUNTIME_BASE}orgs/{org_id}/workspaces/{workspace_id}/apps/{app_id}/url"
-    key = st.sarvam_api_key.get_secret_value() if st.sarvam_api_key else ""
+    key = st.sarvam_agents_api_key.get_secret_value() if st.sarvam_agents_api_key else ""
     try:
         async with (
             aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as http,

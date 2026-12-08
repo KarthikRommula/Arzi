@@ -11,6 +11,7 @@
 ## Plan
 - [Arzi on Sarvam's hosted voice agent](plan/01-sarvam-hosted-design.md): the design for the 080 number, the website call and the call history
 - [Build plan](plan/02-sarvam-hosted-build.md): the tasks that built it
+- [Pre-recorded voice clips](plan/03-prerecorded-voice-clips.md): the website's fixed spoken lines as audio files (to build last)
 
 ## Reference
 - [Sarvam AI: Voice Agents and model APIs](reference/sarvam-voice-agents.md): what Sarvam offers, limits, prices, phone numbers, MCP

@@ -1,7 +1,7 @@
 // Arzi web app: screens, the picture guide, the letter, the PDF, and "My letters".
 // The conversation itself is a voice call with the Arzi agent hosted on Sarvam (sarvam.js),
 // filed under the phone number typed on the home screen.
-import { t, label, GUIDE } from "./i18n.js";
+import { t, label, GUIDE, spoken } from "./i18n.js";
 import { SarvamEngine, CallInProgress, BadNumber } from "./sarvam.js";
 import { speak, stopSpeaking, tone, enableServerTts } from "./sound.js";
 
@@ -73,6 +73,9 @@ function homeLangs() {
   if (app.langChosen) return [app.lang];
   return HOME_LANGS.includes(app.lang) ? [app.lang, ...HOME_LANGS.filter((l) => l !== app.lang)] : HOME_LANGS;
 }
+// A segmented control: each language shows the first letter of its own alphabet, large, with
+// its own name small underneath; the chosen segment is lifted.
+const LANG_LETTER = { en: "A", te: "అ", hi: "अ", ta: "அ", kn: "ಅ" };
 function renderChips() {
   const box = $("langChips");
   box.innerHTML = "";
@@ -80,7 +83,14 @@ function renderChips() {
     const b = document.createElement("button");
     b.type = "button";
     b.lang = l.code;
-    b.textContent = l.label;
+    const glyph = document.createElement("span");
+    glyph.className = "glyph";
+    glyph.textContent = LANG_LETTER[l.code] || l.label.slice(0, 1);
+    const name = document.createElement("span");
+    name.className = "lname";
+    name.textContent = l.label;
+    b.append(glyph, name);
+    b.setAttribute("aria-label", l.label);
     b.setAttribute("role", "radio");
     b.setAttribute("aria-checked", String(app.langChosen && l.code === app.lang));
     b.addEventListener("click", () => {
@@ -125,10 +135,26 @@ function renderNotice() {
 }
 
 // ---------- screens ----------
+// Tabs: Speak (home, and the call), My letters (the list and a letter), All calls (its own page).
+const TAB_OF = { home: "speak", talk: "speak", history: "letters", letter: "letters" };
 function show(name) {
   app.screen = name;
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== `screen-${name}`;
-  $("backBtn").hidden = name === "home";
+  // Back only when there is a level above: a letter. The call is a focused mode with no tabs.
+  const back = name === "letter";
+  $("backBtn").hidden = !back;
+  $("brand").hidden = back;
+  if (back) {
+    const inCallNow = app.engine?.live && app.engine.connected;
+    const label = inCallNow ? t(app.lang, "backToCall") : location.hash === "#letters" ? t(app.lang, "myLetters") : t(app.lang, "tabSpeak");
+    $("backLabel").textContent = label;
+    $("backBtn").setAttribute("aria-label", `${t(app.lang, "back")}: ${label}`);
+  }
+  document.body.classList.toggle("in-call", name === "talk");
+  for (const a of document.querySelectorAll(".tab-item")) {
+    if (a.dataset.tab === TAB_OF[name]) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
   if (name === "home") renderHome();
   if (name === "talk") { renderChat(); renderUi(); }
   if (name === "letter") renderLetter();
@@ -159,6 +185,7 @@ function setOrb(mode) {
 function addTurn(role, text, { interim = false, id = null } = {}) {
   if (!text || !app.current) return;
   if (role === "arzi") $("caption").textContent = text;
+  if (role === "user" && !interim) $("youSaid").textContent = `${t(app.lang, "you")}: ${text}`;
   const chat = $("chat");
   let li = id ? chat.querySelector(`[data-id="${CSS.escape(id)}"]`) : null;
   if (!li) { li = document.createElement("li"); if (id) li.dataset.id = id; chat.appendChild(li); }
@@ -235,6 +262,7 @@ const hooks = {
   // nothing still says "your turn" when no one is listening. A call that produced a letter
   // is complete: it goes into My letters and is no longer offered as "unfinished".
   onEnded() {
+    stopCallTimer();
     setOrb("idle");
     setStatus(t(app.lang, "ended"));
     setStatus(t(app.lang, "ended"), $("letterStatus"));
@@ -259,7 +287,7 @@ function explainUnavailable(key) {
   const note = t(app.lang, key);
   $("foot").textContent = note;
   tone("no");
-  speak(note, app.lang);
+  speak(spoken(app.lang, key), app.lang);
 }
 
 /** Start a call. `stay` keeps the current screen (changing a finished letter by voice keeps
@@ -274,7 +302,7 @@ async function startConversation({ resume = false, stay = false } = {}) {
     $("phoneError").hidden = false;
     $("phoneInput").focus();
     tone("no");
-    speak(t(app.lang, "phoneInvalid"), app.lang);
+    speak(spoken(app.lang, "phoneInvalid"), app.lang);
     return;
   }
   $("phoneForm").classList.remove("invalid");
@@ -286,11 +314,14 @@ async function startConversation({ resume = false, stay = false } = {}) {
   $("letterStatus").classList.remove("done");
   save();
   if (!stay) show("talk");
+  $("youSaid").textContent = "";
+  $("callTime").textContent = "00:00";
   setOrb("connecting");
   await app.engine?.stop?.();
   app.engine = new SarvamEngine(hooks);
   try {
     await app.engine.start({ resume });
+    startCallTimer();
     if (app.screen === "letter") renderLetter(); // shows the End call button
   } catch (err) {
     console.warn("voice call failed to start", err);
@@ -302,6 +333,25 @@ async function startConversation({ resume = false, stay = false } = {}) {
     else if (err instanceof BadNumber) explainUnavailable("phoneInvalid");
     else explainUnavailable("couldNotConnect");
   }
+}
+
+// The call timer and red dot: always visible while Arzi can hear, so no one wonders.
+let callTimer = null;
+function startCallTimer() {
+  stopCallTimer();
+  const started = Date.now();
+  $("callTimer").classList.add("live");
+  const tick = () => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    $("callTime").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+  tick();
+  callTimer = setInterval(tick, 1000);
+}
+function stopCallTimer() {
+  clearInterval(callTimer);
+  callTimer = null;
+  $("callTimer").classList.remove("live");
 }
 
 /** True while a voice call with the agent is open. */
@@ -407,8 +457,16 @@ async function renderHistory() {
   const list = $("historyList");
   list.innerHTML = "";
   const digits = cleanPhone($("lookupInput").value || app.phone);
-  $("historyEmpty").hidden = true;
-  if (!digits) return;
+  const empty = $("historyEmpty");
+  empty.hidden = true;
+  if (!digits) {
+    $("historyEmptyTitle").textContent = t(app.lang, "lookupHint");
+    $("historyEmptySub").textContent = "";
+    empty.hidden = false;
+    return;
+  }
+  $("historyEmptyTitle").textContent = t(app.lang, "noHistory");
+  $("historyEmptySub").textContent = t(app.lang, "emptyLetters");
   rememberPhone(digits);
   let calls = [];
   try {
@@ -417,20 +475,24 @@ async function renderHistory() {
   } catch { /* offline: show nothing */ }
   const withLetters = calls.filter((c) => c.subject);
   $("historyEmpty").hidden = withLetters.length > 0;
+  list.className = "rows";
   for (const c of withLetters) {
     const li = document.createElement("li");
     const btn = document.createElement("button");
-    btn.className = "h-open";
+    btn.className = "row";
     btn.innerHTML = icon("i-letter");
-    const text = document.createElement("span");
-    text.className = "h-text";
-    const strong = document.createElement("strong");
-    strong.textContent = c.subject.replace(/^(Subject|विषय):\s*/, "");
-    const small = document.createElement("span");
-    small.className = "muted";
-    small.textContent = [new Date(c.started_at).toLocaleDateString("en-IN"), c.channel === "phone" ? "Phone call" : "Website"].join(" · ");
-    text.append(strong, small);
-    btn.appendChild(text);
+    const main = document.createElement("span");
+    main.className = "row-main";
+    const title = document.createElement("span");
+    title.className = "row-title";
+    title.textContent = c.subject.replace(/^(Subject|विषय):\s*/, "");
+    const sub = document.createElement("span");
+    sub.className = "row-sub";
+    sub.textContent = [new Date(c.started_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+      c.channel === "phone" ? "Phone call" : "Website"].join(" · ");
+    main.append(title, sub);
+    btn.appendChild(main);
+    btn.insertAdjacentHTML("beforeend", '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>');
     btn.addEventListener("click", () => openStoredLetter(c.call_id));
     li.append(btn);
     list.appendChild(li);
@@ -459,7 +521,7 @@ const SCENES = [
   `<div class="scene-row"><div class="pict talk">${icon("i-speaker")}</div><div class="pict go">${icon("i-download")}</div></div>`,
 ];
 const guide = { step: -1, token: 0, lang: "en" };
-const GUIDE_NAMES = { en: "English", te: "తెలుగు", hi: "हिन्दी", ta: "தமிழ்", kn: "ಕನ್ನಡ", mr: "मराठी", bn: "বাংলা" };
+const GUIDE_NAMES = { en: "English", te: "తెలుగు", hi: "हिन्दी", ta: "தமிழ்", kn: "ಕನ್ನಡ" };
 function guideLines() { return GUIDE[guide.lang] || GUIDE.en; }
 async function showGuideStep(i) {
   const lines = guideLines();
@@ -504,15 +566,17 @@ function closeGuide() { guide.token++; stopSpeaking(); $("guide").hidden = true;
 
 // ---------- wiring ----------
 function wire() {
-  $("brand").addEventListener("click", (e) => { e.preventDefault(); show("home"); });
+  $("brand").addEventListener("click", (e) => { e.preventDefault(); goTab("#"); });
   $("backBtn").addEventListener("click", () => {
+    stopSpeaking();
     if (app.screen === "letter" && app.engine?.live && app.engine.connected) show("talk");
-    else { app.engine?.stop?.(); stopSpeaking(); show("home"); }
+    else if (location.hash === "#letters") show("history");
+    else show("home");
   });
+  window.addEventListener("hashchange", route);
   $("startBtn").addEventListener("click", () => { tone("tap"); startConversation(); });
   $("resumeBtn").addEventListener("click", () => { if (app.current?.letter) show("letter"); else startConversation({ resume: true }); });
   $("discardBtn").addEventListener("click", () => { app.current = null; store.del("arzi.current"); renderHome(); });
-  $("historyBtn").addEventListener("click", () => show("history"));
   $("lookupForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); renderHistory(); });
   $("phoneForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); startConversation(); });
   $("phoneInput").addEventListener("input", () => { $("phoneForm").classList.remove("invalid"); $("phoneError").hidden = true; });
@@ -555,6 +619,17 @@ async function init() {
   app.lang = initialLanguage(app.config.languages);
   app.langChosen = true; // a chip is always selected (English until someone picks another)
   applyLanguage();
-  show("home");
+  route();
+}
+
+/** The address picks the tab: "#letters" is My letters, anything else is Speak. */
+function route() {
+  if (inCall()) return; // the call keeps the screen; tabs are hidden during it
+  stopSpeaking();
+  show(location.hash === "#letters" ? "history" : "home");
+}
+function goTab(hash) {
+  if (location.hash === hash || (hash === "#" && !location.hash)) route();
+  else location.hash = hash;
 }
 init();

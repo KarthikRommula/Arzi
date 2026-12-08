@@ -13,16 +13,14 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# One Bulbul v4 Flash voice per language: a warm, conversational persona where Sarvam has one.
-# Tamil has no conversational persona yet, so it uses the calmest narration voice.
+# One Bulbul v4 Flash narration voice per language: calm and measured, for the website's guide
+# and for reading a letter aloud (Telugu is Kavitha, the voice Arzi uses on calls).
 DEFAULT_VOICES: dict[str, str] = {
-    "en": "simran_en_conversation",
-    "hi": "simran_hi_conversation",
-    "te": "kavitha_te_conversation",
+    "en": "simran_en_narration",
+    "hi": "simran_hi_narration",
+    "te": "kavitha_te_narration",
     "ta": "gokul_ta_narration",
-    "kn": "chaitra_kn_conversation",
-    "mr": "ishita_mr_conversational",
-    "bn": "roopa_bn_conversational",
+    "kn": "chaitra_kn_narration",
 }
 
 
@@ -43,8 +41,6 @@ class Settings(BaseSettings):
     voice_te: str = Field(default=DEFAULT_VOICES["te"], validation_alias="ARZI_VOICE_TE")
     voice_ta: str = Field(default=DEFAULT_VOICES["ta"], validation_alias="ARZI_VOICE_TA")
     voice_kn: str = Field(default=DEFAULT_VOICES["kn"], validation_alias="ARZI_VOICE_KN")
-    voice_mr: str = Field(default=DEFAULT_VOICES["mr"], validation_alias="ARZI_VOICE_MR")
-    voice_bn: str = Field(default=DEFAULT_VOICES["bn"], validation_alias="ARZI_VOICE_BN")
 
     # Letter translation (formal register, numbers kept as digits).
     translate_model: Literal["sarvam-translate:v1", "mayura:v1"] = Field(
@@ -53,12 +49,13 @@ class Settings(BaseSettings):
 
     data_dir: Path = Field(default=Path("data"), validation_alias="ARZI_DATA_DIR")
 
-    # The Sarvam-hosted agent. Finished calls are read from Sarvam's analytics API (falls back
-    # to the API key).
+    # The Sarvam-hosted agent. The Voice Agents API key (dashboard: Voice Agents, Settings, API
+    # Key; sent as X-API-Key) signs website calls and reads finished calls. It is a different
+    # key from SARVAM_API_KEY, which only the model APIs (text-to-speech) accept.
     sarvam_app_id: str | None = None
     sarvam_org_id: str | None = None
     sarvam_workspace_id: str | None = None
-    sarvam_analytics_key: SecretStr | None = None
+    sarvam_agents_api_key: SecretStr | None = None
     sarvam_analytics_base: str = "https://apps.sarvam.ai"
     # Sarvam's published addresses for tool calls: only requests from them reach the tools.
     sarvam_tool_ips: list[str] = Field(
@@ -89,7 +86,8 @@ class Settings(BaseSettings):
     @property
     def web_call_ready(self) -> bool:
         """True when the website can start a call with the Sarvam agent."""
-        return self.sarvam_ready and bool(self.sarvam_app_id)
+        key = self.sarvam_agents_api_key
+        return bool(self.sarvam_app_id and key and key.get_secret_value())
 
     def voice_for(self, lang: str) -> str:
         """The Bulbul voice for a language code such as "te" (English voice as a fallback)."""

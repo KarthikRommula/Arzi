@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and fill in:
 | `SARVAM_API_KEY` | Sarvam dashboard → API Keys. Used for the guide's voice, letter translation, signing website calls, and reading finished calls |
 | `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID` | The Sarvam workspace (visible in the dashboard's Voice Agents addresses) |
 | `SARVAM_APP_ID` | The Arzi agent's id |
-| `SARVAM_ANALYTICS_KEY` | Optional: a separate key for the analytics API (defaults to `SARVAM_API_KEY`) |
+| `SARVAM_AGENTS_API_KEY` | Voice Agents dashboard → Settings → API Key. Signs website calls and reads finished calls (a different key from `SARVAM_API_KEY`) |
 
 Never commit `.env` or paste its values anywhere.
 
@@ -60,7 +60,7 @@ agent version with no hours set, so it answers 24/7. Optionally point a webhook 
 
 | Symptom | Fix |
 |---|---|
-| Home screen says "not set up" | `SARVAM_API_KEY` and `SARVAM_APP_ID` must both be set |
+| Home screen says "not set up" | `SARVAM_AGENTS_API_KEY` and `SARVAM_APP_ID` must both be set |
 | The agent says "Sorry, I could not save that" | The tool request was refused: check Sarvam still calls from the addresses in `ARZI_SARVAM_TOOL_IPS`, and that `caller_phone` is bound to User Identifier |
 | Calls stay "In progress" in the history | The server reads finished calls from Sarvam's analytics API: check the org, workspace and app ids and the key |
 | `uv sync` fails with "being used by another process" | Stop the running `arzi-web`, then run `uv sync` again |

@@ -57,6 +57,7 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.image }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          SARVAM_AGENTS_API_KEY: ${{ secrets.SARVAM_AGENTS_API_KEY }}
           WEB_AWS_ACCESS_KEY_ID: ${{ secrets.ARZI_WEB_AWS_ACCESS_KEY_ID }}
           WEB_AWS_SECRET_ACCESS_KEY: ${{ secrets.ARZI_WEB_AWS_SECRET_ACCESS_KEY }}
           SARVAM_ORG_ID: ${{ vars.SARVAM_ORG_ID }}
@@ -71,6 +72,7 @@ jobs:
               ports: {"8000": "HTTP"},
               environment: {
                 SARVAM_API_KEY: env.SARVAM_API_KEY,
+                SARVAM_AGENTS_API_KEY: env.SARVAM_AGENTS_API_KEY,
                 SARVAM_ORG_ID: env.SARVAM_ORG_ID,
                 SARVAM_WORKSPACE_ID: env.SARVAM_WORKSPACE_ID,
                 SARVAM_APP_ID: env.SARVAM_APP_ID,

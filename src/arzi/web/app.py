@@ -32,8 +32,6 @@ LANGUAGES = [
     {"code": "hi", "label": "हिन्दी"},
     {"code": "ta", "label": "தமிழ்"},
     {"code": "kn", "label": "ಕನ್ನಡ"},
-    {"code": "mr", "label": "मराठी"},
-    {"code": "bn", "label": "বাংলা"},
 ]
 
 
@@ -63,6 +61,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.services = services
     app.include_router(routes_agent.router)
     app.include_router(routes_history.router)
+
+    @app.middleware("http")
+    async def _revalidate_pages(request: Request, call_next):  # type: ignore[no-untyped-def]
+        """Pages, scripts and styles are checked for a newer copy on every visit (a cheap 304
+        when unchanged), so a deploy never leaves a visitor with old HTML and new JavaScript."""
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/" or path.endswith((".html", ".js", ".css")):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.exception_handler(KeyNotSetError)
     async def _key_not_set(_: Request, exc: KeyNotSetError) -> JSONResponse:

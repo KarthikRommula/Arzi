@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="logo-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,8 +44,11 @@
   </svg>
 
   <header class="topbar">
-    <button class="icon-btn" id="backBtn" hidden aria-label="Back"><svg><use href="#i-back"/></svg></button>
-    <a class="brand" href="#" id="brand"><img src="logo-96.png" alt="Arzi" width="52" height="52"></a>
+    <div class="topbar-inner">
+      <button class="back-btn" id="backBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backLabel">Back</span></button>
+      <a class="brand" href="#" id="brand"><img src="logo-96.png" alt="Arzi, home" width="44" height="44"></a>
+      <button class="help-btn" id="guideBtn" type="button"><svg><use href="#i-help"/></svg><span data-i18n="guide">How to use</span></button>
+    </div>
   </header>
 
   <main>
@@ -54,25 +57,21 @@
       <div class="lang-chips" id="langChips" role="radiogroup" aria-label="Language"></div>
       <form class="phone-field" id="phoneForm" autocomplete="on">
         <label for="phoneInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
-        <input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="16">
+        <div class="phone-input"><span class="cc" aria-hidden="true">+91</span><input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></div>
         <p class="phone-error" id="phoneError" role="alert" hidden data-i18n="phoneInvalid">Enter a 10-digit mobile number</p>
       </form>
       <div class="home-center">
         <button class="big-mic" id="startBtn" aria-describedby="startLabel">
           <svg><use href="#i-mic"/></svg>
         </button>
-        <p class="big-label multi" id="startLabel" data-i18n-multi="speakNow">Tap and speak</p>
+        <p class="big-label" id="startLabel" data-i18n="speakNow">Tap to start speaking</p>
       </div>
 
-      <div class="home-actions">
-        <button class="tile" id="guideBtn"><svg><use href="#i-help"/></svg><span class="multi" data-i18n-multi="guide">How to use</span></button>
-        <button class="tile" id="historyBtn"><svg><use href="#i-folder"/></svg><span class="multi" data-i18n-multi="myLetters">My letters</span></button>
-      </div>
 
       <div class="resume card" id="resumeCard" hidden>
         <svg class="resume-icon"><use href="#i-letter"/></svg>
         <div class="resume-text">
-          <strong class="multi" data-i18n-multi="unfinished">You have an unfinished Arzi</strong>
+          <strong data-i18n="unfinished">You have a letter in progress</strong>
           <span class="muted" id="resumeSummary"></span>
         </div>
         <button class="round go" id="resumeBtn" aria-label="Continue"><svg><use href="#i-next"/></svg></button>
@@ -82,6 +81,7 @@
 
     <!-- Call -->
     <section class="screen" id="screen-talk" hidden>
+      <p class="call-timer" id="callTimer" aria-live="off"><span class="rec-dot" aria-hidden="true"></span><span id="callTime">00:00</span></p>
       <div class="orb-wrap">
         <div class="orb" id="orb" data-state="connecting" role="img" aria-label="Arzi">
           <svg class="orb-icon orb-mic"><use href="#i-ear"/></svg>
@@ -90,6 +90,7 @@
           <div class="spinner" aria-hidden="true"></div>
         </div>
         <p class="caption" id="caption" aria-live="polite"></p>
+        <p class="you-said" id="youSaid" aria-live="polite"></p>
       </div>
 
       <ul class="facts" id="facts" aria-label="What Arzi understood"></ul>
@@ -106,11 +107,10 @@
 
     <!-- Letter -->
     <section class="screen" id="screen-letter" hidden>
-      <div class="letter-head">
-        <svg class="letter-icon"><use href="#i-letter"/></svg>
-        <h1 data-i18n="ready">Your Arzi is ready</h1>
+      <div class="page-head">
+        <h1 class="screen-title" data-i18n="ready">Your Arzi is ready</h1>
+        <p class="page-sub" id="letterStatus" role="status"></p>
       </div>
-      <p class="status turn-line" id="letterStatus" role="status"></p>
       <div class="letter-big-actions">
         <button class="giant listen" id="listenBtn"><svg><use href="#i-speaker"/></svg><span data-i18n="hear">Listen</span></button>
         <button class="giant download" id="pdfBtn"><svg><use href="#i-download"/></svg><span data-i18n="save">Download</span></button>
@@ -131,17 +131,22 @@
 
     <!-- History -->
     <section class="screen" id="screen-history" hidden>
-      <h1 class="screen-title" data-i18n="myLetters">My letters</h1>
-      <form class="phone-field compact" id="lookupForm">
+      <div class="page-head">
+        <h1 class="screen-title" data-i18n="myLetters">My letters</h1>
+      </div>
+      <form class="phone-field" id="lookupForm">
         <label for="lookupInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
         <div class="lookup-row">
-          <input id="lookupInput" type="tel" inputmode="numeric" autocomplete="tel" placeholder="98765 43210" maxlength="16">
-          <button class="round go small" id="lookupBtn" aria-label="Show"><svg><use href="#i-next"/></svg></button>
+          <div class="phone-input"><span class="cc" aria-hidden="true">+91</span><input id="lookupInput" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" maxlength="16"></div>
+          <button class="btn-icon go" id="lookupBtn" aria-label="Show"><svg><use href="#i-next"/></svg></button>
         </div>
       </form>
-      <ul class="history" id="historyList"></ul>
-      <p class="muted" id="historyEmpty" data-i18n="noHistory">No Arzis yet.</p>
-      <a class="all-calls" href="history.html" data-i18n="allCalls">All calls</a>
+      <ul class="rows" id="historyList"></ul>
+      <div class="empty-state" id="historyEmpty" hidden>
+        <svg aria-hidden="true"><use href="#i-letter"/></svg>
+        <p class="empty-title" id="historyEmptyTitle"></p>
+        <p class="empty-sub" id="historyEmptySub"></p>
+      </div>
     </section>
   </main>
 
@@ -159,6 +164,13 @@
     </div>
   </div>
 
+  <nav class="tabbar" id="tabbar" aria-label="Main">
+    <div class="tabbar-inner">
+      <a class="tab-item" data-tab="speak" href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+      <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
+      <a class="tab-item" data-tab="calls" href="history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
+    </div>
+  </nav>
   <footer class="foot" id="foot"></footer>
   <div id="printArea" aria-hidden="true"></div>
 

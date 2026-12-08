@@ -1,53 +1,22 @@
 // Voice and sound cues shared by every screen.
-// speak(): the browser's own voice when it has one for the language; otherwise the server's
-// voice (Sarvam Bulbul at /api/tts, cached per phrase); otherwise silence (the screen still
-// shows icons).
-import { SPEECH_LANG } from "./i18n.js";
-
+// speak(): always Sarvam's Bulbul voice through the server (/api/tts, cached per phrase), so
+// the website sounds the same on every phone and matches Arzi on the call. Without the server
+// voice it stays silent (the screen still shows icons).
 let serverTts = false;
 let current = null; // { audio?: HTMLAudioElement }
 let audioCtx = null;
 
 export function enableServerTts(on) { serverTts = !!on; }
 
-function browserVoice(tag) {
-  if (!("speechSynthesis" in window)) return null;
-  const voices = speechSynthesis.getVoices();
-  return voices.find((v) => v.lang === tag) || voices.find((v) => v.lang.startsWith(tag.slice(0, 2))) || null;
-}
-
-// Voices load asynchronously in Chrome; wait briefly the first time.
-function voicesReady() {
-  return new Promise((resolve) => {
-    if (!("speechSynthesis" in window) || speechSynthesis.getVoices().length) return resolve();
-    speechSynthesis.onvoiceschanged = () => resolve();
-    setTimeout(resolve, 800);
-  });
-}
-
 export function stopSpeaking() {
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (current?.audio) { current.audio.pause(); current.audio.src = ""; }
   current = null;
 }
 
-/** Speak text in a language. Resolves when finished (or immediately if no voice exists). */
+/** Speak text in a language. Resolves when finished (or at once if there is no voice). */
 export async function speak(text, lang) {
   stopSpeaking();
-  if (!text) return;
-  await voicesReady();
-  const tag = SPEECH_LANG[lang] || "en-IN";
-  const voice = browserVoice(tag);
-  if (voice) {
-    return new Promise((resolve) => {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = tag; u.voice = voice; u.rate = 0.9;
-      u.onend = u.onerror = () => resolve();
-      speechSynthesis.speak(u);
-      setTimeout(resolve, Math.min(60000, 2000 + text.length * 110));
-    });
-  }
-  if (!serverTts) return;
+  if (!text || !serverTts) return;
   try {
     const res = await fetch("/api/tts", {
       method: "POST", headers: { "Content-Type": "application/json" },

@@ -3,38 +3,58 @@
 
 export const UI = {
   en: {
+    you: "You",
+    historyTab: "History",
+    emptyLetters: "Your letters appear here after you speak to Arzi.",
+    back: "Back",
+    backToCall: "Call",
+    tabSpeak: "Home",
+    say_onCallNow: "This number is already on a call. Please try again in a couple of minutes.",
+    say_couldNotConnect: "Sorry, I couldn't connect just now. Please check your internet and tap the green button again.",
+    say_notSetUpNote: "Sorry, voice calls aren't available right now. Please try again a little later.",
+    say_phoneInvalid: "Please type your mobile number in the box first, then tap the green button.",
+    lookupHint: "Type your phone number to see your letters.",
     phoneLabel: "Your phone number",
-    phoneInvalid: "Enter a 10-digit mobile number",
+    phoneInvalid: "Please enter your 10-digit mobile number",
     onCallNow: "This number is on a call right now. Please try again in two minutes.",
     askArziToRead: "Ask Arzi: please read my letter.",
     askArziToChange: "Tell Arzi what to change.",
     allCalls: "All calls",
     endCall: "End call",
     connecting: "Connecting…",
-    couldNotConnect: "Arzi could not connect just now. Please check the internet and press the green button again.",
+    couldNotConnect: "We couldn't connect just now. Please check your internet and try again.",
     deleteConfirm: "Tap again to delete",
     deleteLetter: "Delete this letter",
-    editVoice: "Edit by Voice",
-    ended: "Call ended. Everything is saved.",
+    editVoice: "Change by voice",
+    ended: "The call has ended. Everything is saved.",
     guide: "How to use",
     hear: "Listen",
     mute: "Microphone off",
     myLetters: "My letters",
-    noHistory: "No Arzis yet.",
-    notSetUpNote: "The voice assistant is not set up on this server yet.",
+    noHistory: "You don't have any letters yet.",
+    notSetUpNote: "Voice calls aren't available right now. Please try again later.",
     original: "Letter",
-    ready: "Your Arzi is ready",
+    ready: "Your letter is ready",
     save: "Download",
     saved: "Saved",
     speaking: "Arzi is speaking…",
-    speakNow: "Tap and speak",
+    speakNow: "Tap to start speaking",
     thinking: "Thinking…",
     translation: "Translation",
-    unfinished: "You have an unfinished Arzi",
+    unfinished: "You have a letter in progress",
     unknown: "Not known",
-    yourTurn: "Your turn. Speak now."
+    yourTurn: "Your turn. Go ahead and speak."
   },
   te: {
+    you: "మీరు",
+    historyTab: "చరిత్ర",
+    emptyLetters: "అర్జీతో మాట్లాడిన తర్వాత మీ లేఖలు ఇక్కడ కనిపిస్తాయి.",
+    back: "వెనక్కి",
+    backToCall: "కాల్",
+    tabSpeak: "హోమ్",
+    say_notSetUpNote: "క్షమించండి, ఇప్పుడు వాయిస్ కాల్స్ అందుబాటులో లేవు. కొద్దిసేపటి తర్వాత మళ్ళీ ప్రయత్నించండి.",
+    say_phoneInvalid: "ముందుగా పెట్టెలో మీ మొబైల్ నంబర్ టైప్ చేయండి, తర్వాత ఆకుపచ్చ బటన్ నొక్కండి.",
+    lookupHint: "మీ లేఖలు చూడటానికి మీ ఫోన్ నంబర్ ఇవ్వండి.",
     phoneLabel: "మీ ఫోన్ నంబర్",
     phoneInvalid: "10 అంకెల మొబైల్ నంబర్ ఇవ్వండి",
     onCallNow: "ఈ నంబర్ ఇప్పుడు కాల్‌లో ఉంది. రెండు నిమిషాల తర్వాత మళ్ళీ ప్రయత్నించండి.",
@@ -59,7 +79,7 @@ export const UI = {
     save: "డౌన్‌లోడ్",
     saved: "సేవ్ అయింది",
     speaking: "అర్జీ మాట్లాడుతోంది…",
-    speakNow: "నొక్కి మాట్లాడండి",
+    speakNow: "మాట్లాడటానికి నొక్కండి",
     thinking: "ఆలోచిస్తున్నాను…",
     translation: "అనువాదం",
     unfinished: "మీకు ఒక అసంపూర్ణ అర్జీ ఉంది",
@@ -67,6 +87,15 @@ export const UI = {
     yourTurn: "ఇప్పుడు మీరు మాట్లాడండి."
   },
   hi: {
+    you: "आप",
+    historyTab: "इतिहास",
+    emptyLetters: "अर्ज़ी से बात करने के बाद आपके पत्र यहाँ दिखेंगे।",
+    back: "वापस",
+    backToCall: "कॉल",
+    tabSpeak: "होम",
+    say_notSetUpNote: "माफ़ कीजिए, अभी आवाज़ वाली कॉल उपलब्ध नहीं है। थोड़ी देर बाद फिर कोशिश कीजिए।",
+    say_phoneInvalid: "पहले ऊपर वाले खाने में अपना मोबाइल नंबर लिखिए, फिर हरा बटन दबाइए।",
+    lookupHint: "अपने पत्र देखने के लिए अपना फ़ोन नंबर डालिए।",
     phoneLabel: "आपका फ़ोन नंबर",
     phoneInvalid: "10 अंकों का मोबाइल नंबर डालिए",
     onCallNow: "यह नंबर अभी कॉल पर है। दो मिनट बाद फिर कोशिश कीजिए।",
@@ -91,7 +120,7 @@ export const UI = {
     save: "डाउनलोड",
     saved: "सेव हो गया",
     speaking: "अर्ज़ी बोल रही है…",
-    speakNow: "दबाइए और बोलिए",
+    speakNow: "बोलने के लिए दबाइए",
     thinking: "सोच रहा हूँ…",
     translation: "अनुवाद",
     unfinished: "आपकी एक अधूरी अर्ज़ी है",
@@ -99,6 +128,21 @@ export const UI = {
     yourTurn: "अब आप बोलिए।"
   },
   ta: {
+    you: "நீங்கள்",
+    historyTab: "வரலாறு",
+    emptyLetters: "அர்ஜியிடம் பேசிய பிறகு உங்கள் கடிதங்கள் இங்கே தெரியும்.",
+    back: "பின்செல்",
+    backToCall: "அழைப்பு",
+    tabSpeak: "முகப்பு",
+    say_notSetUpNote: "மன்னிக்கவும், இப்போது குரல் அழைப்பு கிடைக்கவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+    say_phoneInvalid: "முதலில் பெட்டியில் உங்கள் மொபைல் எண்ணைத் தட்டச்சு செய்யுங்கள், பிறகு பச்சை பொத்தானை அழுத்துங்கள்.",
+    lookupHint: "உங்கள் கடிதங்களைப் பார்க்க உங்கள் தொலைபேசி எண்ணை உள்ளிடுங்கள்.",
+    phoneLabel: "உங்கள் தொலைபேசி எண்",
+    phoneInvalid: "10 இலக்க மொபைல் எண்ணை உள்ளிடுங்கள்",
+    onCallNow: "இந்த எண் இப்போது அழைப்பில் உள்ளது. இரண்டு நிமிடங்கள் கழித்து மீண்டும் முயற்சிக்கவும்.",
+    askArziToRead: "அர்ஜியிடம் கேளுங்கள்: என் கடிதத்தைப் படித்துக் காட்டுங்கள்.",
+    askArziToChange: "என்ன மாற்ற வேண்டும் என்று அர்ஜியிடம் சொல்லுங்கள்.",
+    allCalls: "அனைத்து அழைப்புகள்",
     endCall: "அழைப்பை முடிக்கவும்",
     connecting: "இணைக்கிறது…",
     couldNotConnect: "அர்ஜி இப்போது இணைக்க முடியவில்லை. இணையத்தைச் சரிபார்த்து பச்சை பொத்தானை மீண்டும் அழுத்துங்கள்.",
@@ -117,7 +161,7 @@ export const UI = {
     save: "பதிவிறக்கு",
     saved: "சேமிக்கப்பட்டது",
     speaking: "அர்ஜி பேசுகிறது…",
-    speakNow: "அழுத்திப் பேசுங்கள்",
+    speakNow: "பேச அழுத்துங்கள்",
     thinking: "யோசிக்கிறது…",
     translation: "மொழிபெயர்ப்பு",
     unfinished: "முடிக்கப்படாத அர்ஜி ஒன்று உள்ளது",
@@ -125,6 +169,21 @@ export const UI = {
     yourTurn: "இப்போது நீங்கள் பேசுங்கள்."
   },
   kn: {
+    you: "ನೀವು",
+    historyTab: "ಇತಿಹಾಸ",
+    emptyLetters: "ಅರ್ಜಿಯೊಂದಿಗೆ ಮಾತನಾಡಿದ ನಂತರ ನಿಮ್ಮ ಪತ್ರಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+    back: "ಹಿಂದೆ",
+    backToCall: "ಕರೆ",
+    tabSpeak: "ಮುಖಪುಟ",
+    say_notSetUpNote: "ಕ್ಷಮಿಸಿ, ಈಗ ಧ್ವನಿ ಕರೆ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    say_phoneInvalid: "ಮೊದಲು ಡಬ್ಬಿಯಲ್ಲಿ ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಹಸಿರು ಬಟನ್ ಒತ್ತಿ.",
+    lookupHint: "ನಿಮ್ಮ ಪತ್ರಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+    phoneLabel: "ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ",
+    phoneInvalid: "10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ",
+    onCallNow: "ಈ ಸಂಖ್ಯೆ ಈಗ ಕರೆಯಲ್ಲಿದೆ. ಎರಡು ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    askArziToRead: "ಅರ್ಜಿಯನ್ನು ಕೇಳಿ: ನನ್ನ ಪತ್ರ ಓದಿ ಹೇಳಿ.",
+    askArziToChange: "ಏನು ಬದಲಾಯಿಸಬೇಕು ಎಂದು ಅರ್ಜಿಗೆ ಹೇಳಿ.",
+    allCalls: "ಎಲ್ಲಾ ಕರೆಗಳು",
     endCall: "ಕರೆ ಮುಗಿಸಿ",
     connecting: "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
     couldNotConnect: "ಅರ್ಜಿ ಈಗ ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ, ಹಸಿರು ಬಟನ್ ಮತ್ತೆ ಒತ್ತಿ.",
@@ -143,64 +202,12 @@ export const UI = {
     save: "ಡೌನ್‌ಲೋಡ್",
     saved: "ಉಳಿಸಲಾಗಿದೆ",
     speaking: "ಅರ್ಜಿ ಮಾತನಾಡುತ್ತಿದೆ…",
-    speakNow: "ಒತ್ತಿ ಮಾತನಾಡಿ",
+    speakNow: "ಮಾತನಾಡಲು ಒತ್ತಿ",
     thinking: "ಯೋಚಿಸುತ್ತಿದೆ…",
     translation: "ಅನುವಾದ",
     unfinished: "ನಿಮ್ಮ ಒಂದು ಅರ್ಜಿ ಅಪೂರ್ಣವಾಗಿದೆ",
     unknown: "ಗೊತ್ತಿಲ್ಲ",
     yourTurn: "ಈಗ ನೀವು ಮಾತನಾಡಿ."
-  },
-  mr: {
-    endCall: "कॉल संपवा",
-    connecting: "जोडत आहे…",
-    couldNotConnect: "अर्ज़ी आत्ता जोडू शकली नाही. इंटरनेट तपासा आणि हिरवे बटण पुन्हा दाबा.",
-    deleteConfirm: "हटवण्यासाठी पुन्हा दाबा",
-    deleteLetter: "हे पत्र हटवा",
-    editVoice: "बोलून बदला",
-    ended: "कॉल संपला. सर्व काही जतन केले आहे.",
-    guide: "कसे वापरावे",
-    hear: "ऐका",
-    mute: "माइक बंद",
-    myLetters: "माझी पत्रे",
-    noHistory: "अजून पत्रे नाहीत.",
-    notSetUpNote: "आवाज सहाय्यक अजून सुरू केलेला नाही.",
-    original: "पत्र",
-    ready: "तुमची अर्ज़ी तयार आहे",
-    save: "डाउनलोड",
-    saved: "जतन केले",
-    speaking: "अर्ज़ी बोलत आहे…",
-    speakNow: "दाबा आणि बोला",
-    thinking: "विचार करत आहे…",
-    translation: "भाषांतर",
-    unfinished: "तुमची एक अर्ज़ी अपूर्ण आहे",
-    unknown: "माहीत नाही",
-    yourTurn: "आता तुम्ही बोला."
-  },
-  bn: {
-    endCall: "কল শেষ করুন",
-    connecting: "সংযোগ হচ্ছে…",
-    couldNotConnect: "আরজি এখন সংযোগ করতে পারেনি। ইন্টারনেট দেখে সবুজ বোতামটি আবার চাপুন।",
-    deleteConfirm: "মুছতে আবার চাপুন",
-    deleteLetter: "এই চিঠিটি মুছুন",
-    editVoice: "বলে বদলান",
-    ended: "কল শেষ। সব কিছু সংরক্ষিত।",
-    guide: "কীভাবে ব্যবহার করবেন",
-    hear: "শুনুন",
-    mute: "মাইক বন্ধ",
-    myLetters: "আমার চিঠি",
-    noHistory: "এখনও কোনো চিঠি নেই।",
-    notSetUpNote: "ভয়েস সহকারী এখনও চালু হয়নি।",
-    original: "চিঠি",
-    ready: "আপনার আরজি তৈরি",
-    save: "ডাউনলোড",
-    saved: "সংরক্ষিত",
-    speaking: "আরজি কথা বলছে…",
-    speakNow: "চাপুন আর বলুন",
-    thinking: "ভাবছে…",
-    translation: "অনুবাদ",
-    unfinished: "আপনার একটি আরজি অসম্পূর্ণ আছে",
-    unknown: "জানা নেই",
-    yourTurn: "এখন আপনি বলুন।"
   }
 };
 
@@ -305,105 +312,48 @@ export const LABELS = {
     scheme: "ಯೋಜನೆ",
     service: "ಸೇವೆ",
     against: "ಯಾರ ವಿರುದ್ಧ"
-  },
-  mr: {
-    name: "नाव",
-    employer: "मालक",
-    amount: "रक्कम",
-    period: "महिने",
-    location: "गाव",
-    work_type: "काम",
-    addressee: "कोणाला",
-    complaints_made: "तक्रारी",
-    employee_id: "कर्मचारी आयडी",
-    phone: "फोन",
-    pension_office: "पेन्शन कार्यालय",
-    ppo_number: "PPO क्रमांक",
-    consumer_number: "ग्राहक क्रमांक",
-    problem: "समस्या",
-    since: "केव्हापासून",
-    scheme: "योजना",
-    service: "सेवा",
-    against: "कोणाविरुद्ध"
-  },
-  bn: {
-    name: "নাম",
-    employer: "মালিক",
-    amount: "টাকা",
-    period: "মাস",
-    location: "গ্রাম/শহর",
-    work_type: "কাজ",
-    addressee: "কাকে",
-    complaints_made: "অভিযোগ",
-    employee_id: "কর্মী আইডি",
-    phone: "ফোন",
-    pension_office: "পেনশন অফিস",
-    ppo_number: "PPO নম্বর",
-    consumer_number: "গ্রাহক নম্বর",
-    problem: "সমস্যা",
-    since: "কবে থেকে",
-    scheme: "প্রকল্প",
-    service: "পরিষেবা",
-    against: "কার বিরুদ্ধে"
   }
 };
 
 // The narrated picture guide: one short sentence per step.
 export const GUIDE = {
   en: [
-    "Press the big green button, and tell Arzi your problem in your own language.",
-    "Arzi will ask a few simple questions. Answer by talking. If you do not know, just say: I don't know.",
-    "Arzi will repeat your details. If they are right, just say yes. If something is wrong, say no and tell the right one.",
-    "Arzi writes your letter. Press the speaker to hear it, then press download to keep it."
+    "Type your phone number. Then press the big green button and tell Arzi your problem in your own language.",
+    "Arzi will ask a few simple questions. Please answer by speaking. If you do not know an answer, say: I do not know.",
+    "Arzi will read your details back to you. If they are correct, say yes. If something is wrong, say no and give the correct detail.",
+    "Arzi will then write your letter. Press the speaker button to listen to it, and the download button to save it."
   ],
   te: [
-    "పెద్ద ఆకుపచ్చ బటన్ నొక్కి, మీ సమస్యను మీ భాషలో చెప్పండి.",
+    "మీ ఫోన్ నంబర్ ఇవ్వండి. తర్వాత పెద్ద ఆకుపచ్చ బటన్ నొక్కి, మీ సమస్యను మీ భాషలో చెప్పండి.",
     "అర్జీ కొన్ని సులభమైన ప్రశ్నలు అడుగుతుంది. మాట్లాడి జవాబు చెప్పండి. తెలియకపోతే, తెలియదు అని చెప్పండి.",
     "అర్జీ మీ వివరాలు మళ్ళీ చెబుతుంది. సరైతే అవును అని చెప్పండి. ఏదైనా తప్పైతే కాదు అని, సరైనది చెప్పండి.",
     "అర్జీ మీ లేఖ రాస్తుంది. వినడానికి స్పీకర్ నొక్కండి, తర్వాత దాచుకోవడానికి డౌన్‌లోడ్ నొక్కండి."
   ],
   hi: [
-    "बड़ा हरा बटन दबाइए, और अपनी भाषा में अपनी समस्या बताइए।",
-    "अर्ज़ी कुछ आसान सवाल पूछेगी। बोलकर जवाब दीजिए। अगर पता नहीं, तो बस कहिए: पता नहीं।",
-    "अर्ज़ी आपकी बातें दोहराएगी। सही हो तो बस हाँ कहिए। कुछ गलत हो तो नहीं कहिए और सही बात बताइए।",
+    "अपना फ़ोन नंबर डालिए। फिर बड़ा हरा बटन दबाइए और अपनी भाषा में अपनी समस्या बताइए।",
+    "अर्ज़ी कुछ आसान सवाल पूछेगी। बोलकर जवाब दीजिए। अगर पता नहीं है, तो कहिए: पता नहीं।",
+    "अर्ज़ी आपकी बातें दोहराएगी। सही हो तो हाँ कहिए। कुछ गलत हो तो नहीं कहिए और सही बात बताइए।",
     "अर्ज़ी आपका पत्र लिख देगी। सुनने के लिए स्पीकर दबाइए, फिर रखने के लिए डाउनलोड दबाइए।"
   ],
   ta: [
-    "பெரிய பச்சை பொத்தானை அழுத்தி, உங்கள் பிரச்சினையை உங்கள் மொழியில் சொல்லுங்கள்.",
+    "உங்கள் தொலைபேசி எண்ணை உள்ளிடுங்கள். பிறகு பெரிய பச்சை பொத்தானை அழுத்தி, உங்கள் பிரச்சினையை உங்கள் மொழியில் சொல்லுங்கள்.",
     "அர்ஜி சில எளிய கேள்விகள் கேட்கும். பேசியே பதில் சொல்லுங்கள். தெரியாவிட்டால், தெரியாது என்று சொல்லுங்கள்.",
     "அர்ஜி உங்கள் விவரங்களை மீண்டும் சொல்லும். சரி என்றால், ஆமாம் என்று சொல்லுங்கள். தவறு என்றால், இல்லை என்று சொல்லி சரியானதைச் சொல்லுங்கள்.",
     "அர்ஜி உங்கள் கடிதத்தை எழுதும். கேட்க ஸ்பீக்கரை அழுத்துங்கள், பிறகு வைத்துக்கொள்ள பதிவிறக்கத்தை அழுத்துங்கள்."
   ],
   kn: [
-    "ದೊಡ್ಡ ಹಸಿರು ಬಟನ್ ಒತ್ತಿ, ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹೇಳಿ.",
+    "ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ. ನಂತರ ದೊಡ್ಡ ಹಸಿರು ಬಟನ್ ಒತ್ತಿ, ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಹೇಳಿ.",
     "ಅರ್ಜಿ ಕೆಲವು ಸುಲಭ ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳುತ್ತದೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ. ಗೊತ್ತಿಲ್ಲದಿದ್ದರೆ, ಗೊತ್ತಿಲ್ಲ ಎಂದು ಹೇಳಿ.",
     "ಅರ್ಜಿ ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಮತ್ತೆ ಹೇಳುತ್ತದೆ. ಸರಿ ಇದ್ದರೆ ಹೌದು ಎನ್ನಿ. ತಪ್ಪಿದ್ದರೆ ಇಲ್ಲ ಎಂದು ಹೇಳಿ, ಸರಿಯಾದುದನ್ನು ತಿಳಿಸಿ.",
     "ಅರ್ಜಿ ನಿಮ್ಮ ಪತ್ರ ಬರೆಯುತ್ತದೆ. ಕೇಳಲು ಸ್ಪೀಕರ್ ಒತ್ತಿ, ನಂತರ ಇಟ್ಟುಕೊಳ್ಳಲು ಡೌನ್‌ಲೋಡ್ ಒತ್ತಿ."
-  ],
-  mr: [
-    "मोठे हिरवे बटण दाबा आणि तुमची समस्या तुमच्या भाषेत सांगा.",
-    "अर्ज़ी काही सोपे प्रश्न विचारेल. बोलून उत्तर द्या. माहीत नसेल तर, माहीत नाही असे सांगा.",
-    "अर्ज़ी तुमची माहिती पुन्हा सांगेल. बरोबर असेल तर हो म्हणा. चूक असेल तर नाही म्हणा आणि बरोबर माहिती सांगा.",
-    "अर्ज़ी तुमचे पत्र लिहील. ऐकण्यासाठी स्पीकर दाबा, मग जपून ठेवण्यासाठी डाउनलोड दाबा."
-  ],
-  bn: [
-    "বড় সবুজ বোতামটি চাপুন, আর নিজের ভাষায় আপনার সমস্যার কথা বলুন।",
-    "আরজি কয়েকটি সহজ প্রশ্ন করবে। কথা বলে উত্তর দিন। না জানলে, বলুন জানি না।",
-    "আরজি আপনার তথ্য আবার বলবে। ঠিক হলে হ্যাঁ বলুন। ভুল হলে না বলুন, আর সঠিকটা জানান।",
-    "আরজি আপনার চিঠি লিখে দেবে। শুনতে স্পিকার চাপুন, তারপর রাখতে ডাউনলোড চাপুন।"
   ]
 };
 
-// BCP-47 tags for the browser's speech synthesis (guide narration, reading the letter).
-export const SPEECH_LANG = {
-  te: "te-IN",
-  hi: "hi-IN",
-  ta: "ta-IN",
-  kn: "kn-IN",
-  mr: "mr-IN",
-  bn: "bn-IN",
-  en: "en-IN"
-};
+/** What the website says aloud: a spoken line written for the ear when there is one in this
+ *  language, otherwise the on-screen text (never the English spoken line in another language). */
+export function spoken(lang, key) {
+  return (UI[lang] && UI[lang]["say_" + key]) || t(lang, key);
+}
 
 export function t(lang, key) {
   return (UI[lang] && UI[lang][key]) || UI.en[key] || key;

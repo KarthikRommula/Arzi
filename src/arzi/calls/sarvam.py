@@ -82,7 +82,7 @@ class SarvamAnalytics:
 
     def _key(self) -> str | None:
         s = self._settings
-        secret = s.sarvam_analytics_key or s.sarvam_api_key
+        secret = s.sarvam_agents_api_key
         return secret.get_secret_value() if secret else None
 
     async def recent(self, since: timedelta) -> list[Interaction]:

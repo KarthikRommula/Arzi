@@ -23,7 +23,7 @@ GitHub signs in to AWS with OIDC as the role `arzi-github-deploy`, which may onl
 |---|---|
 | Calls table and the website's AWS user | `infra/arzi-calls.yaml` (stack `arzi-calls`): DynamoDB `arzi-calls` and the IAM user `arzi-web`, allowed only on that table |
 | GitHub deploy role | `infra/github-deploy.yaml` (stack `arzi-github-deploy`), trusting the account's GitHub OIDC provider |
-| GitHub secrets and variables | `.\scripts\set-github-secrets.ps1`, run while signed in to `gh` as a repo admin. It copies from `.env`: secrets `SARVAM_API_KEY`, `ARZI_WEB_AWS_ACCESS_KEY_ID`, `ARZI_WEB_AWS_SECRET_ACCESS_KEY`; variables `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `AWS_DEPLOY_ROLE_ARN` |
+| GitHub secrets and variables | `.\scripts\set-github-secrets.ps1`, run while signed in to `gh` as a repo admin. It copies from `.env`: secrets `SARVAM_API_KEY`, `SARVAM_AGENTS_API_KEY`, `ARZI_WEB_AWS_ACCESS_KEY_ID`, `ARZI_WEB_AWS_SECRET_ACCESS_KEY`; variables `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `AWS_DEPLOY_ROLE_ARN` |
 
 Both stacks use the `intellioai-prod` AWS profile in `ap-south-1`. The tables and roles are kept
 if a stack is deleted (the table has `DeletionPolicy: Retain`).
