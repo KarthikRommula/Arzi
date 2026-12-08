@@ -39,7 +39,7 @@ from arzi.domain.letter import Letter
 logger = logging.getLogger(__name__)
 
 OUTCOMES: tuple[Outcome, ...] = ("letter_created", "details_collected", "dropped")
-LANGUAGE_CODES = {"english": "en", "hindi": "hi", "telugu": "te"}
+LANGUAGE_CODES = {"english": "en", "hindi": "hi", "telugu": "te", "tamil": "ta", "kannada": "kn"}
 
 
 class BadCallerError(ArziError):

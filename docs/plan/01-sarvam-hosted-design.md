@@ -35,7 +35,7 @@ of every call.
   dashboard, which has drafts, committed versions and rollback.
 - No SMS or WhatsApp delivery of the letter.
 - No outbound calls (campaigns).
-- No more languages than Telugu, Hindi and English on the agent for now (the website's screen
+- No more languages than Telugu, Hindi, Tamil, Kannada and English on the agent for now (the website's screen
   text keeps its seven languages).
 
 ## Anti-goals (failures even if it works)
@@ -109,7 +109,7 @@ Built through the Voice Agents MCP in the playbook's order, then committed.
 - **Agent variables (output, after the call):** `call_outcome`, one of `letter_created`,
   `details_collected`, `dropped`; `issue_type`.
 - **Call goal:** success when `call_outcome` equals `letter_created`.
-- **Languages:** Telugu, Hindi, English; starts in English and switches by the caller's speech
+- **Languages:** Telugu, Hindi, Tamil, Kannada, English (Tamil and Kannada added 2026-12-08); starts in English and switches by the caller's speech
   (platform behaviour, never written in the prompt).
 - **Voice:** one Bulbul v4 female voice from `list_voices`; pace 1.0.
 - **Prompt:** English, the playbook's seven sections (Persona, Environment, Objective, Speaking

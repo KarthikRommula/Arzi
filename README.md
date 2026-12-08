@@ -8,7 +8,7 @@
 
 Arzi is a voice-first assistant for people in India who can explain a problem but cannot write a
 formal complaint: daily-wage workers, farmers, domestic workers, pensioners. They **phone Arzi**
-(or tap the mic on the website) and talk in Telugu, Hindi or English, or a mix. Arzi:
+(or tap the mic on the website) and talk in Telugu, Hindi, Tamil, Kannada or English, or a mix. Arzi:
 
 - understands the story and asks only for what is missing, one question at a time;
 - reads every detail back once and writes nothing until the person says yes;

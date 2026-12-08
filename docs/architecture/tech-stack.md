@@ -5,7 +5,7 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 
 | Technology | What it does in Arzi | Where |
 |---|---|---|
-| **Sarvam Voice Agents** | Runs the conversation: hears (speech-to-text), thinks (Sarvam's model) and speaks (Bulbul v4, voice Kavitha) in Telugu, Hindi and English | Agent `Arzi` on Sarvam; prompt in `sarvam/prompt.txt` |
+| **Sarvam Voice Agents** | Runs the conversation: hears (speech-to-text), thinks (Sarvam's model) and speaks (Bulbul v4, voice Kavitha) in Telugu, Hindi, Tamil, Kannada and English | Agent `Arzi` on Sarvam; prompt in `sarvam/prompt.txt` |
 | **Sarvam-rented 080 number** | The Indian phone line callers dial | Sarvam dashboard (inbound deployment, 24/7) |
 | **Sarvam Web SDK** (`sarvam-conv-ai-sdk` 0.0.42) | The website's voice call, loaded from esm.sh | `src/arzi/web/static/sarvam.js` |
 | **Sarvam REST APIs** | Bulbul text-to-speech for the guide, the analytics list of finished calls, signed website sessions | `src/arzi/services/sarvam_voice.py`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |

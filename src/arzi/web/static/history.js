@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const view = $("view");
 
 const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
-const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu" };
+const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
 const ISSUE = {
   unpaid_wages: "Unpaid wages", pension_delay: "Pension delay", electricity: "Electricity",
   gov_benefit: "Government scheme", public_service: "Public service", other: "Other",

@@ -3,7 +3,7 @@
 ## 0.4.0 – 2026-12-08
 
 - **Arzi now runs on Sarvam AI's hosted Voice Agents platform.** Sarvam hears, thinks and speaks
-  in Telugu, Hindi and English; LiveKit, the LiveKit agent worker and the US phone number are
+  in Telugu, Hindi, Tamil, Kannada and English; LiveKit, the LiveKit agent worker and the US phone number are
   gone. The agent's prompt is kept in `sarvam/prompt.txt`.
 - **An Indian phone number** (a Sarvam-rented 080 number) answers 24/7.
 - **Six API tools** on our server (`/api/agent/*`) keep the intake and letter logic: the model
