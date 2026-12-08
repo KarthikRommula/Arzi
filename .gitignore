@@ -28,5 +28,3 @@ Thumbs.db
 *.visual-check.*
 *.delivery.json
 
-# local tooling
-.claude/
