@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arzi · History</title>
   <link rel="icon" href="data:,">
-  <!-- History is now a screen of the app. Old links keep working: #+91… and #call=… map to
-       the same level under #calls. -->
+  <!-- History is a screen of the app at /app/history. An old #call=… link opens that call; an
+       old #+91… link opens History (addresses no longer carry phone numbers). -->
   <script>
-    location.replace("/app.html#calls" + (location.hash.length > 1 ? "/" + location.hash.slice(1) : ""));
+    var h = decodeURIComponent(location.hash.slice(1));
+    location.replace("/app/history" + (h.indexOf("call=") === 0 ? "/calls/" + h.slice(5) : ""));
   </script>
-  <meta http-equiv="refresh" content="0; url=/app.html#calls">
+  <meta http-equiv="refresh" content="0; url=/app/history">
 </head>
 <body>
-  <p><a href="/app.html#calls">History</a></p>
+  <p><a href="/app/history">History</a></p>
 </body>
 </html>

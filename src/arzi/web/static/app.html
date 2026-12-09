@@ -6,14 +6,14 @@
   <title>Arzi – Your Voice, Your Rights</title>
   <meta name="description" content="Speak your problem in your language. Arzi writes the formal complaint for you.">
   <meta name="theme-color" content="#fcfbf8">
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="data:,">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
-  <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <!-- reusable pictograms -->
@@ -57,9 +57,9 @@
     <div class="topbar-inner">
       <a class="brand" href="/" id="brand"><span class="wordmark">Arzi</span></a>
       <nav class="top-nav" aria-label="Sections">
-        <a class="tab-item" data-tab="speak" href="app.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
-        <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
-        <a class="tab-item" data-tab="calls" href="#calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
+        <a class="tab-item" data-tab="speak" href="/app" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+        <a class="tab-item" data-tab="letters" href="/app/letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
+        <a class="tab-item" data-tab="calls" href="/app/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
       </nav>
       <button class="help-btn" id="guideBtn" type="button"><svg><use href="#i-help"/></svg><span data-i18n="guide">How to use</span></button>
     </div>
@@ -67,14 +67,14 @@
   <!-- the band: each screen takes one of the landing page's panel colours and motifs, with its own art -->
   <div class="app-band" aria-hidden="true">
     <!-- each screen's own art (OpenClipart via FreeSVG, CC0), none of it the landing page's -->
-    <img class="band-art n-mic" src="img/art/app-mic.svg" alt="" width="467" height="534" decoding="async">
-    <img class="band-art n-bubble" src="img/art/app-bubble.svg" alt="" width="150" height="130" decoding="async">
-    <img class="band-art n-nib" src="img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
-    <img class="band-art n-approved" src="img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
-    <img class="band-art n-folder" src="img/art/app-folder.svg" alt="" width="960" height="720" decoding="async">
-    <img class="band-art n-pages" src="img/art/app-pages.svg" alt="" width="291" height="143" decoding="async">
-    <img class="band-art n-hourglass" src="img/art/app-hourglass.svg" alt="" width="147" height="256" decoding="async">
-    <img class="band-art n-clock" src="img/art/app-clock.svg" alt="" width="400" height="400" decoding="async">
+    <img class="band-art n-mic" src="/img/art/app-mic.svg" alt="" width="467" height="534" decoding="async">
+    <img class="band-art n-bubble" src="/img/art/app-bubble.svg" alt="" width="150" height="130" decoding="async">
+    <img class="band-art n-nib" src="/img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
+    <img class="band-art n-approved" src="/img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
+    <img class="band-art n-folder" src="/img/art/app-folder.svg" alt="" width="960" height="720" decoding="async">
+    <img class="band-art n-pages" src="/img/art/app-pages.svg" alt="" width="291" height="143" decoding="async">
+    <img class="band-art n-hourglass" src="/img/art/app-hourglass.svg" alt="" width="147" height="256" decoding="async">
+    <img class="band-art n-clock" src="/img/art/app-clock.svg" alt="" width="400" height="400" decoding="async">
   </div>
   <main>
     <!-- Home -->
@@ -133,8 +133,8 @@
 
     <!-- Letter -->
     <section class="screen" id="screen-letter" hidden>
-      <img class="letter-art letter-nib" src="img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
-      <img class="letter-art letter-approved" src="img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
+      <img class="letter-art letter-nib" src="/img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
+      <img class="letter-art letter-approved" src="/img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
       <div class="page-head">
         <h1 class="screen-title" data-i18n="ready">Your Arzi is ready</h1>
         <p class="page-sub" id="letterStatus" role="status"></p>
@@ -219,15 +219,15 @@
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
     <div class="tabbar-inner">
-      <a class="tab-item" data-tab="speak" href="app.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
-      <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
-      <a class="tab-item" data-tab="calls" href="#calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
+      <a class="tab-item" data-tab="speak" href="/app" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+      <a class="tab-item" data-tab="letters" href="/app/letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
+      <a class="tab-item" data-tab="calls" href="/app/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
     </div>
   </nav>
   <footer class="foot" id="foot"></footer>
   <div id="printArea" aria-hidden="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // History, a screen of the app: every caller -> one caller's calls -> one call (metrics, letter,
-// transcript). Routes live under #calls:  #calls  |  #calls/+919876543210  |  #calls/call=c_3f9a1b2c4d5e
-// app.js shows the screen and calls showCalls() with the part after #calls.
+// transcript). Addresses: /app/history  |  /app/history/callers/u_7d2c9e41a0b3  |
+// /app/history/calls/c_3f9a1b2c4d5e. A caller is named by an opaque id, never the phone number.
+// screens.js shows the screen and calls showCalls() with the part after /app/history.
 import { $, placeBack } from "./state.js";
 
 const view = () => $("callsView");
@@ -37,6 +38,10 @@ async function getJson(url) {
   if (!res.ok) throw new Error(`${res.status}`);
   return res.json();
 }
+// History's addresses
+const HISTORY = "/app/history";
+const callerPath = (callerId) => `${HISTORY}/callers/${encodeURIComponent(callerId)}`;
+const callPath = (callId) => `${HISTORY}/calls/${encodeURIComponent(callId)}`;
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 /** One tappable row: the same component as "My letters" in the app. */
 function row(href, title, sub, end) {
@@ -76,21 +81,21 @@ async function showUsers() {
     stat("Callers", String(users.length)), stat("Calls", String(calls)), stat("Spent", rupees(total)));
   if (!users.length) { view().replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
   view().replaceChildren(stats, el("ul", { class: "rows ledger" }, users.map((u) =>
-    row(`#calls/${encodeURIComponent(u.phone)}`, maskless(u.phone),
+    row(callerPath(u.caller_id), maskless(u.phone),
       `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`, rupees(u.total_cost)))));
 }
 
-async function showUser(phone) {
-  setBack("#calls", "History");
+async function showUser(callerId) {
+  setBack(HISTORY, "History");
+  const { phone, calls } = await getJson(`/api/callers/${encodeURIComponent(callerId)}/calls`);
   $("callsTitle").textContent = maskless(phone);
-  const calls = await getJson(`/api/users/${encodeURIComponent(phone)}/calls`);
   const total = calls.reduce((n, c) => n + Number(c.cost?.total || 0), 0);
   $("callsSub").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
   if (!calls.length) { view().replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
   view().replaceChildren(el("ul", { class: "rows ledger" }, calls.map((c) => {
     const sub = [c.channel === "phone" ? "Phone" : "Website", length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ");
     const end = el("span", { class: "row-end-stack" }, c.cost ? rupees(c.cost.total) : "–", outcomeTag(c));
-    return row(`#calls/call=${c.call_id}`, when(c.started_at), sub, end);
+    return row(callPath(c.call_id), when(c.started_at), sub, end);
   })));
 }
 
@@ -127,7 +132,7 @@ async function savePdf(paper, callId) {
 
 async function showCall(callId) {
   const c = await getJson(`/api/calls/${encodeURIComponent(callId)}`);
-  setBack(`#calls/${encodeURIComponent(c.phone)}`, maskless(c.phone));
+  setBack(c.caller_id ? callerPath(c.caller_id) : HISTORY, c.caller_id ? maskless(c.phone) : "History");
   $("callsTitle").textContent = when(c.started_at);
   $("callsSub").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${maskless(c.phone)}`;
   const cost = c.cost;
@@ -158,13 +163,15 @@ async function showCall(callId) {
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Transcript"), transcript));
 }
 
-/** Show one level of History. `rest` is the address after "#calls": "", "/+91…" or "/call=…". */
+/** Show one level of History. `rest` is the address after /app/history: "", "/callers/u_…" or
+ * "/calls/c_…"; anything else is not a page. */
 export async function showCalls(rest = "") {
-  const hash = decodeURIComponent(rest.replace(/^\//, ""));
+  const [kind = "", id = "", extra] = rest.split("/").filter(Boolean).map(decodeURIComponent);
   try {
-    if (hash.startsWith("call=")) await showCall(hash.slice(5));
-    else if (hash.startsWith("+")) await showUser(hash);
-    else await showUsers();
+    if (kind === "calls" && id && !extra) await showCall(id);
+    else if (kind === "callers" && id && !extra) await showUser(id);
+    else if (!kind) await showUsers();
+    else throw new Error(`no such page: ${rest}`);
   } catch (err) {
     console.warn(err);
     view().replaceChildren(el("p", { class: "empty" }, "Could not load this page. Please try again."));

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **The app has proper addresses**, in the usual pattern (a plural collection, then an item's id;
+  lowercase; no personal data): Home `/app`, My letters `/app/letters`, one letter
+  `/app/letters/c_…`, History `/app/history`, one caller `/app/history/callers/u_…` and one call
+  `/app/history/calls/c_…` (they were `app.html`, `#letters` and `#calls…`). A caller is named by
+  a random id (`u_…`, stored with the caller and given to existing callers the first time they are
+  listed), so History's addresses and the browser's history no longer carry phone numbers; the
+  History API gains `GET /api/callers/{caller_id}/calls`, and a call's details carry its
+  `caller_id`. Each address opens its screen directly, a letter in My letters is now a link of
+  its own, switching screens does not reload the page, and the browser's back and forward buttons
+  work. Old links still work: `/app.html` redirects to `/app`; `#letters` and an old link to one
+  call open the same page; an old link to one caller (which carried the number) opens History.
 - **Phone calls are no longer lost when the agent did not note the number.** On the phone line
   Sarvam puts a hash where the caller's id goes and the number in the contact field; Arzi took
   the hash, could not read it as a number and skipped the call. It now uses the first value that

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -68,7 +68,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         when unchanged), so a deploy never leaves a visitor with old HTML and new JavaScript."""
         response = await call_next(request)
         path = request.url.path
-        if path == "/" or path.endswith((".html", ".js", ".css")):
+        if (
+            path in ("/", "/app")
+            or path.startswith("/app/")
+            or path.endswith((".html", ".js", ".css"))
+        ):
             response.headers["Cache-Control"] = "no-cache"
         return response
 
@@ -114,6 +118,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except OSError as exc:
             logger.warning("could not cache speech: %s", exc)
         return Response(content=audio, media_type="audio/wav")
+
+    @app.get("/app.html", include_in_schema=False)
+    async def old_app_address(request: Request) -> RedirectResponse:
+        """The app moved to ``/app``; the browser keeps any ``#…`` and the app maps it."""
+        query = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(f"/app{query}", status_code=301)
+
+    @app.get("/app", include_in_schema=False)
+    @app.get("/app/{screen:path}", include_in_schema=False)
+    async def app_page(screen: str = "") -> FileResponse:
+        """Every app address (``/app/letters``, ``/app/history/calls/c_…``) is the one app page;
+        the app reads the address and shows that screen."""
+        return FileResponse(STATIC_DIR / "app.html")
 
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app

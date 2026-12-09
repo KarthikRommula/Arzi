@@ -1,6 +1,6 @@
 // "My letters": the calls filed under a phone number, from the server, and opening one of them.
+// Each letter is a link to its own address, /app/letters/<call id> (screens.js routes it here).
 import { t } from "./i18n.js";
-import { tone } from "./sound.js";
 import { $, app, icon, setStatus, cleanPhone, rememberPhone } from "./state.js";
 import { show } from "./screens.js";
 
@@ -29,8 +29,9 @@ export async function renderHistory() {
   list.className = "rows";
   for (const c of withLetters) {
     const li = document.createElement("li");
-    const btn = document.createElement("button");
+    const btn = document.createElement("a");
     btn.className = "row";
+    btn.href = `/app/letters/${encodeURIComponent(c.call_id)}`;
     btn.innerHTML = `<span class="tile t-lilac" aria-hidden="true">${icon("d-letter", "icon")}</span>`;
     const main = document.createElement("span");
     main.className = "row-main";
@@ -44,17 +45,23 @@ export async function renderHistory() {
     main.append(title, sub);
     btn.appendChild(main);
     btn.insertAdjacentHTML("beforeend", '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>');
-    btn.addEventListener("click", () => openStoredLetter(c.call_id));
     li.append(btn);
     list.appendChild(li);
   }
 }
-async function openStoredLetter(callId) {
-  tone("tap");
-  const res = await fetch(`/api/calls/${encodeURIComponent(callId)}`);
-  if (!res.ok) return;
-  const call = await res.json();
-  if (!call.letter) return;
+/** Open one letter by its call id (its address is /app/letters/<call id>). A call without a
+ * letter, or one that cannot be found, falls back to the My letters list. */
+export async function openStoredLetter(callId) {
+  let call = null;
+  try {
+    const res = await fetch(`/api/calls/${encodeURIComponent(callId)}`);
+    if (res.ok) call = await res.json();
+  } catch { /* offline: fall back below */ }
+  if (!call?.letter) {
+    history.replaceState(null, "", "/app/letters");
+    show("history");
+    return;
+  }
   app.current = {
     state: { language: app.lang }, letter: { ...call.letter, where_to_submit: call.where_to_submit },
     ui: {}, turns: [], done: true,

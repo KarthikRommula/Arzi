@@ -9,7 +9,7 @@
 import { stopSpeaking, tone, enableServerTts } from "./sound.js";
 import { $, app, store, inCall } from "./state.js";
 import { initialLanguage, applyLanguage } from "./language.js";
-import { show, route, goTab } from "./screens.js";
+import { APP, show, route, goTab } from "./screens.js";
 import { startConversation } from "./talk.js";
 import { renderLetter, listenToLetter, downloadPdf } from "./letter.js";
 import { renderHistory } from "./my-letters.js";
@@ -19,23 +19,23 @@ import { initCards } from "./cards.js";
 function wire() {
   // The wordmark goes to the landing page, except during a call (leaving would cut it off).
   $("brand").addEventListener("click", (e) => { if (inCall()) e.preventDefault(); });
-  // Home's address is plain app.html: switch in place (a modified click still opens a new tab).
-  for (const a of document.querySelectorAll('.tab-item[data-tab="speak"]')) {
-    a.addEventListener("click", (e) => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      goTab("");
-    });
-  }
+  // Links to app addresses (the tabs, History's rows) switch screens in place; a modified click
+  // (new tab, new window) is left to the browser.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.('a[href="/app"], a[href^="/app/"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    goTab(a.getAttribute("href"));
+  });
   $("backBtn").addEventListener("click", () => {
     // inside History the button walks back up its own levels (calls.js sets where to)
-    if (app.screen === "calls") { location.hash = $("backBtn").dataset.href || "#calls"; return; }
+    if (app.screen === "calls") { goTab($("backBtn").dataset.href || `${APP}/history`); return; }
     stopSpeaking();
     if (app.screen === "letter" && app.engine?.live && app.engine.connected) show("talk");
-    else if (app.screen === "letter") goTab("#letters"); // a letter belongs in My letters
+    else if (app.screen === "letter") goTab(`${APP}/letters`); // a letter belongs in My letters
     else show("home");
   });
-  window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route); // the browser's back and forward buttons
   $("startBtn").addEventListener("click", () => { tone("tap"); startConversation(); });
   $("lookupForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); renderHistory(); });
   $("phoneForm").addEventListener("submit", (e) => { e.preventDefault(); tone("tap"); startConversation(); });

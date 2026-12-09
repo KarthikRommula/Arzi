@@ -41,7 +41,7 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   cost of each call is worked out from Sarvam's published prices.
 - **The website** starts a call with the typed phone number, shows the letter as it is written,
   lists a number's letters under **My letters**, and shows every user, call, transcript, letter
-  and cost under **History** (`/app.html#calls`; no login).
+  and cost under **History** (`/app/history`; no login).
 
 Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).
 
@@ -63,8 +63,8 @@ cd Arzi
 docker compose up --build  # no keys needed to see the app
 ```
 
-Open **http://localhost:8000** for the landing page and **/app.html** for the app (its History tab,
-`/app.html#calls`, is the call history). Without keys you see the full app home screen
+Open **http://localhost:8000** for the landing page and **/app** for the app (its History tab,
+`/app/history`, is the call history). Without keys you see the full app home screen
 with a "voice assistant not set up" notice; docker compose also starts DynamoDB Local for the
 call history. To talk to Arzi, copy `.env.example` to `.env` and add the Sarvam settings. Step by
 step: [docs/guides/setup.md](docs/guides/setup.md).

@@ -13,8 +13,8 @@ Arzi has two parts:
 docker compose up --build
 ```
 
-Open http://localhost:8000 (the landing page) and http://localhost:8000/app.html (the app; its
-History tab is http://localhost:8000/app.html#calls). The app's home screen shows a
+Open http://localhost:8000 (the landing page) and http://localhost:8000/app (the app; its
+History tab is http://localhost:8000/app/history). The app's home screen shows a
 "voice assistant not set up" notice; DynamoDB Local (started by compose) keeps the call history.
 
 Without Docker: `uv sync` then `uv run arzi-web` (calls are then kept in memory until restart).

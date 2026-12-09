@@ -34,6 +34,35 @@ def test_home_page_is_arzi(tmp_path: Path) -> None:
     assert "Arzi" in r.text
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/app",
+        "/app/",
+        "/app/letters",
+        "/app/letters/c_3f9a1b2c4d5e",
+        "/app/history",
+        "/app/history/callers/u_7d2c9e41a0b3",
+        "/app/history/calls/c_3f9a1b2c4d5e",
+    ],
+)
+def test_every_app_address_serves_the_app(tmp_path: Path, path: str) -> None:
+    r = make_client(tmp_path).get(path)
+    assert r.status_code == 200
+    assert 'id="screen-home"' in r.text
+    assert r.headers["cache-control"] == "no-cache"
+
+
+def test_the_old_app_address_moves_to_app(tmp_path: Path) -> None:
+    r = make_client(tmp_path).get("/app.html?x=1", follow_redirects=False)
+    assert r.status_code == 301
+    assert r.headers["location"] == "/app?x=1"
+
+
+def test_an_unknown_page_is_still_not_found(tmp_path: Path) -> None:
+    assert make_client(tmp_path).get("/nope").status_code == 404
+
+
 def test_config_without_keys_is_not_live(tmp_path: Path) -> None:
     body = make_client(tmp_path).get("/api/config").json()
     assert body["live"] is False

@@ -44,6 +44,12 @@ def new_call_id() -> str:
     return f"c_{secrets.token_hex(6)}"
 
 
+def new_caller_id() -> str:
+    """A short, unguessable caller id such as ``u_7d2c9e41a0b3``: it names a caller in History's
+    addresses so their phone number never appears in a URL, a log or the browser's history."""
+    return f"u_{secrets.token_hex(6)}"
+
+
 class CallRecord(BaseModel):
     """One call: in progress until ``ended_at`` is set."""
 
@@ -72,6 +78,7 @@ class UserSummary(BaseModel):
     """One row of the Users table."""
 
     phone: str
+    caller_id: str = Field(default_factory=new_caller_id)
     first_call_at: datetime
     last_call_at: datetime
     calls: int = 0

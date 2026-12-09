@@ -1,7 +1,11 @@
 """The call history: every user (phone number), their calls, and one call in full.
 
+History's pages name a caller by an opaque id (``u_…``), never by the phone number.
+
 No login by the team's decision: anyone with the link can read every call.
 """
+
+import re
 
 from fastapi import APIRouter, HTTPException
 
@@ -10,6 +14,7 @@ from arzi.calls.phone import normalize_caller
 from arzi.web.deps import Svc
 
 router = APIRouter()
+CALLER_ID = re.compile(r"u_[0-9a-f]{12}")
 
 
 def _summary(rec: CallRecord) -> dict[str, object]:
@@ -43,12 +48,22 @@ async def user_calls(phone: str, s: Svc) -> list[dict[str, object]]:
     return [_summary(r) for r in await s.store.calls_for(normalized)]
 
 
+@router.get("/api/callers/{caller_id}/calls")
+async def caller_calls(caller_id: str, s: Svc) -> dict[str, object]:
+    """One caller's number and calls, by the id History's address carries."""
+    phone = await s.store.phone_for(caller_id) if CALLER_ID.fullmatch(caller_id) else None
+    if phone is None:
+        raise HTTPException(status_code=404, detail="no such caller")
+    return {"phone": phone, "calls": [_summary(r) for r in await s.store.calls_for(phone)]}
+
+
 @router.get("/api/calls/{call_id}")
 async def call_detail(call_id: str, s: Svc) -> dict[str, object]:
     rec = await s.store.get_call(call_id)
     if rec is None:
         raise HTTPException(status_code=404, detail="no such call")
     data = rec.model_dump(mode="json", exclude={"state"})
+    data["caller_id"] = await s.store.caller_id_for(rec.phone)
     if rec.letter:
         from arzi.domain.prompts import WHERE_TO_SUBMIT
 

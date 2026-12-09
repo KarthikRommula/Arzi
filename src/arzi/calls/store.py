@@ -10,7 +10,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Protocol
 
-from arzi.calls.models import CallRecord, UserSummary
+from arzi.calls.models import CallRecord, UserSummary, new_caller_id
 from arzi.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -38,6 +38,12 @@ class CallStore(Protocol):
 
     async def users(self) -> list[UserSummary]:
         """Every caller, the most recent caller first."""
+
+    async def caller_id_for(self, phone: str) -> str | None:
+        """The caller's opaque id (used in History's addresses), or None for an unknown number."""
+
+    async def phone_for(self, caller_id: str) -> str | None:
+        """The phone number behind a caller id, or None when no caller has it."""
 
 
 def _sort_key(rec: CallRecord) -> str:
@@ -97,6 +103,13 @@ class MemoryCallStore:
             reverse=True,
         )
 
+    async def caller_id_for(self, phone: str) -> str | None:
+        user = self._users.get(phone)
+        return user.caller_id if user else None
+
+    async def phone_for(self, caller_id: str) -> str | None:
+        return next((u.phone for u in self._users.values() if u.caller_id == caller_id), None)
+
 
 class DynamoCallStore:
     """Calls in a DynamoDB table. boto3 is synchronous, so each request runs in a thread."""
@@ -132,10 +145,16 @@ class DynamoCallStore:
             self._table.update_item,
             Key={"phone": rec.phone, "sk": "USER"},
             UpdateExpression=(
-                "SET first_call_at = if_not_exists(first_call_at, :t), last_call_at = :t "
+                "SET first_call_at = if_not_exists(first_call_at, :t), last_call_at = :t, "
+                "caller_id = if_not_exists(caller_id, :cid) "
                 "ADD calls :one, total_cost :zero"
             ),
-            ExpressionAttributeValues={":t": started, ":one": 1, ":zero": Decimal(0)},
+            ExpressionAttributeValues={
+                ":t": started,
+                ":one": 1,
+                ":zero": Decimal(0),
+                ":cid": new_caller_id(),
+            },
         )
 
     async def save_call(self, rec: CallRecord) -> None:
@@ -213,9 +232,11 @@ class DynamoCallStore:
         while True:
             resp = await asyncio.to_thread(self._table.scan, **kwargs)
             for item in resp.get("Items", []):
+                caller_id = item.get("caller_id") or await self._give_caller_id(item["phone"])
                 users.append(
                     UserSummary(
                         phone=item["phone"],
+                        caller_id=caller_id or new_caller_id(),
                         first_call_at=datetime.fromisoformat(item["first_call_at"]),
                         last_call_at=datetime.fromisoformat(item["last_call_at"]),
                         calls=int(item.get("calls", 0)),
@@ -227,6 +248,49 @@ class DynamoCallStore:
                 break
             kwargs["ExclusiveStartKey"] = last
         return sorted(users, key=lambda u: u.last_call_at, reverse=True)
+
+    async def _give_caller_id(self, phone: str) -> str | None:
+        """A caller stored before caller ids existed gets one now (once: a stored id is kept)."""
+        from botocore.exceptions import ClientError
+
+        try:
+            resp = await asyncio.to_thread(
+                self._table.update_item,
+                Key={"phone": phone, "sk": "USER"},
+                UpdateExpression="SET caller_id = if_not_exists(caller_id, :cid)",
+                ConditionExpression="attribute_exists(sk)",
+                ExpressionAttributeValues={":cid": new_caller_id()},
+                ReturnValues="ALL_NEW",
+            )
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return None  # no such caller
+            raise
+        return str(resp["Attributes"]["caller_id"])
+
+    async def caller_id_for(self, phone: str) -> str | None:
+        resp = await asyncio.to_thread(self._table.get_item, Key={"phone": phone, "sk": "USER"})
+        item = resp.get("Item")
+        if item is None:
+            return None
+        return (
+            str(item["caller_id"]) if item.get("caller_id") else await self._give_caller_id(phone)
+        )
+
+    async def phone_for(self, caller_id: str) -> str | None:
+        from boto3.dynamodb.conditions import Attr
+
+        kwargs: dict[str, Any] = {
+            "FilterExpression": Attr("sk").eq("USER") & Attr("caller_id").eq(caller_id)
+        }
+        while True:
+            resp = await asyncio.to_thread(self._table.scan, **kwargs)
+            for item in resp.get("Items", []):
+                return str(item["phone"])
+            last = resp.get("LastEvaluatedKey")
+            if not last:
+                return None
+            kwargs["ExclusiveStartKey"] = last
 
 
 def create_local_table(settings: Settings) -> None:
