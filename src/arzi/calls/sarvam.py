@@ -13,6 +13,7 @@ import aiohttp
 from pydantic import BaseModel, Field
 
 from arzi.calls.models import Channel, TranscriptLine
+from arzi.calls.phone import normalize_caller
 from arzi.core.config import Settings
 from arzi.core.exceptions import ProviderError
 
@@ -40,10 +41,14 @@ class Interaction(BaseModel):
     translate_transcript: list[dict[str, object]] = Field(default_factory=list)
 
     def caller(self) -> str | None:
-        """The caller's number as the agent saw it, else as the platform recorded it."""
+        """The caller's number as the agent saw it, else as the platform recorded it.
+
+        Only a value that is a phone number counts: on the phone line Sarvam puts a hash in
+        ``user_identifier`` and the number in ``user_contact``.
+        """
         variables = self.agent_variables or {}
         for value in (variables.get("caller_phone"), self.user_identifier, self.user_contact):
-            if isinstance(value, str) and value.strip():
+            if isinstance(value, str) and normalize_caller(value):
                 return value
         return None
 

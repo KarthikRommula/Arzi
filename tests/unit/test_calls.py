@@ -58,6 +58,29 @@ async def test_a_website_call_is_not_billed_a_phone_line() -> None:
     assert rec.cost.total == Decimal("3.50")
 
 
+async def test_a_phone_call_without_the_agent_number_is_filed_under_the_line_number() -> None:
+    # Sarvam's phone line puts a hash in user_identifier and the number in user_contact.
+    inter = interaction("vobiz", seconds=39).model_copy(
+        update={
+            "user_identifier": "9f2c" * 16,
+            "user_contact": PHONE,
+            "agent_variables": {"caller_phone": ""},
+        }
+    )
+    assert inter.caller() == PHONE
+    service = make_service()
+    assert await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "phone"
+
+
+def test_no_usable_number_means_no_caller() -> None:
+    inter = interaction("realtime").model_copy(
+        update={"user_identifier": "9f2c" * 16, "user_contact": "NO_USER_CONTACT_IDENTIFIER"}
+    )
+    assert inter.caller() is None
+
+
 async def test_a_call_opened_by_a_tool_takes_the_channel_sarvam_reports() -> None:
     service = make_service()
     await service.handle("record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages"})

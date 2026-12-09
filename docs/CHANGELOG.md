@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Phone calls are no longer lost when the agent did not note the number.** On the phone line
+  Sarvam puts a hash where the caller's id goes and the number in the contact field; Arzi took
+  the hash, could not read it as a number and skipped the call. It now uses the first value that
+  is a phone number.
 - **The letter is full screen too.** "Your letter is ready", the call-ended chip, the lilac ruled
   paper and the nib and "Approved" seal now sit inside one rounded window on the same dimmed
   surround, with the letter card rising from the bottom; there is no full-screen button. Its
