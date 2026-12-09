@@ -11,7 +11,9 @@ from pydantic import BaseModel, Field
 from arzi.core.config import Settings
 from arzi.domain.intake import IntakeState
 
-Channel = Literal["phone", "web"]
+# Where a call came from: "web" (the website, in a browser), "phone" (telephony: the phone line)
+# or "test" (the Sarvam console's test agent). Only telephony pays for the phone line.
+Channel = Literal["phone", "web", "test"]
 Outcome = Literal["letter_created", "details_collected", "dropped"]
 
 

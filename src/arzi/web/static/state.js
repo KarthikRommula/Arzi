@@ -10,6 +10,11 @@ export const store = {
   del(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } },
 };
 
+// The last phone number is remembered between visits, but a reload (normal or hard: a page cannot
+// tell them apart) forgets it, so a reload leaves both phone fields empty.
+const reloaded = performance.getEntriesByType?.("navigation")?.[0]?.type === "reload";
+if (reloaded) store.del("arzi.phone");
+
 export const app = {
   lang: "en", // set in init() from the last choice (chip or call) or the browser language
   langChosen: false, // true once a chip or a call has chosen the language

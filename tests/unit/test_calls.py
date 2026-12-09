@@ -37,10 +37,24 @@ def interaction(provider: str, seconds: float = 4.0) -> Interaction:
 
 @pytest.mark.parametrize(
     ("provider", "channel"),
-    [("realtime", "web"), ("default", "web"), ("vobiz", "phone"), ("exotel", "phone")],
+    [("realtime", "web"), ("default", "test"), ("vobiz", "phone"), ("exotel", "phone")],
 )
 def test_channel_comes_from_the_sarvam_provider(provider: str, channel: str) -> None:
     assert interaction(provider).channel() == channel
+
+
+def test_a_call_from_the_sarvam_console_is_a_test_call() -> None:
+    inter = interaction("realtime").model_copy(update={"is_debug_call": 1})
+    assert inter.channel() == "test"
+
+
+async def test_a_test_call_is_kept_as_test_and_pays_no_phone_line() -> None:
+    service = make_service()
+    await service.finish(interaction("default", seconds=41))
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "test"
+    assert rec.cost is not None
+    assert rec.cost.phone == Decimal(0)
 
 
 @pytest.mark.parametrize("provider", ["", "UNKNOWN", "unknown"])
@@ -303,3 +317,13 @@ async def test_skipping_a_must_have_fact_explains_and_asks_again() -> None:
     assert "amount" in say
     assert say.endswith("Roughly how much money do they owe you?")  # the same fact, asked again
     assert reply["refused"] == "amount"
+
+
+async def test_a_console_test_call_files_details_under_the_caller_phone_variable() -> None:
+    # In the Sarvam console the user identifier is the tester's login email; the caller_phone
+    # variable set in the console carries the number.
+    service = make_service()
+    body = {"user_identifier": "tester@example.com", "caller_phone": "9876543210"}
+    await service.handle("record_facts", {**body, "issue": "unpaid_wages"})
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.issue == "unpaid_wages"

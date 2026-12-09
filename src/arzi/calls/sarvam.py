@@ -19,8 +19,9 @@ from arzi.core.exceptions import ProviderError
 
 logger = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=20)
-# Sarvam's channel_provider for conversations held in a browser.
-WEB_PROVIDERS = frozenset({"realtime", "default"})
+# Sarvam's channel_provider for the website (the browser SDK) and for the console's test agent.
+WEB_PROVIDER = "realtime"
+TEST_PROVIDER = "default"
 
 
 class Interaction(BaseModel):
@@ -36,6 +37,7 @@ class Interaction(BaseModel):
     channel_direction: str | None = None
     channel_provider: str | None = None
     ended_by: str | None = None
+    is_debug_call: int | bool | None = None  # 1 for the Sarvam console's test agent
     agent_variables: dict[str, object] | None = None
     original_transcript: list[dict[str, object]] = Field(default_factory=list)
     translate_transcript: list[dict[str, object]] = Field(default_factory=list)
@@ -53,16 +55,18 @@ class Interaction(BaseModel):
         return None
 
     def channel(self) -> Channel | None:
-        """Website or phone, from the provider Sarvam reports; None when it does not say.
+        """Web, telephony (``phone``) or test, from what Sarvam reports; None when it does not say.
 
-        Seen in Sarvam's data: ``realtime`` for the website, ``default`` for the dashboard's
-        test calls (both in the browser), and the telephony provider (``vobiz``) for a phone
-        line, so anything else named is a phone call.
+        Seen in Sarvam's data: a console test call has ``is_debug_call`` 1 and provider
+        ``default``; the website is ``realtime``; the phone line is its telephony provider
+        (``vobiz``), so any other provider named is a phone call.
         """
         provider = (self.channel_provider or "").strip().lower()
+        if self.is_debug_call or provider == TEST_PROVIDER:
+            return "test"
         if provider in ("", "unknown"):
             return None
-        return "web" if provider in WEB_PROVIDERS else "phone"
+        return "web" if provider == WEB_PROVIDER else "phone"
 
     def transcript(self) -> list[TranscriptLine]:
         """Each turn in the caller's language, with the English translation alongside."""

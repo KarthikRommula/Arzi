@@ -41,7 +41,7 @@ export async function renderHistory() {
     const sub = document.createElement("span");
     sub.className = "row-sub";
     sub.textContent = [new Date(c.started_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
-      c.channel === "phone" ? "Phone call" : "Website"].join(" · ");
+      `${{ web: "Web", phone: "Telephony", test: "Test" }[c.channel] || "Unknown"} call`].join(" · ");
     main.append(title, sub);
     btn.appendChild(main);
     btn.insertAdjacentHTML("beforeend", '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>');

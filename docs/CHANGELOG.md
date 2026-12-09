@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Every call is tagged with its channel: Web, Telephony or Test.** Web is the website,
+  Telephony the phone line, and Test the Sarvam console's test agent (Sarvam marks those calls
+  `is_debug_call`; they were counted as website calls). Only Telephony pays the phone-line fee.
+  History shows the channel as a label on each call card and in a call's title ("Telephony
+  call"), and My letters uses the same words.
+- **History has a channel filter.** Above a caller's calls: All, Web, Telephony, Test, each with
+  its count. Each option is a link (`?channel=web`, `?channel=telephony`, `?channel=test`), so a
+  filtered list has its own address, and the count and spend under the title follow the filter.
+- **Console test calls can save details and write letters.** The agent's tools now send the
+  `caller_phone` variable as well as Sarvam's user identifier (in the console the identifier is
+  the tester's login email, which the server cannot file a call under); the server uses whichever
+  is a phone number. Set `caller_phone` in the console's test panel.
+- **A reload forgets the phone number.** Reloading the app (normal or hard: a page cannot tell
+  them apart) clears the remembered number from the home and My letters fields; opening the app
+  from a link or bookmark still fills it in.
 - **The app has proper addresses**, in the usual pattern (a plural collection, then an item's id;
   lowercase; no personal data): Home `/app`, My letters `/app/letters`, one letter
   `/app/letters/c_…`, History `/app/history`, one caller `/app/history/callers/u_…` and one call

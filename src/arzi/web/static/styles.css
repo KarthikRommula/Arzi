@@ -444,6 +444,25 @@ body.full main { z-index: 30; } /* above the sticky header */
 .tag.details_collected { background: var(--color-talk-soft); color: var(--color-talk); }
 .tag.dropped { background: var(--color-bg-soft); color: var(--color-muted); }
 .tag.live { background: var(--color-stop-soft); color: var(--color-stop); }
+/* where a call came from (Web, Telephony, Test): a fact, not a state, so neutral; the word says it */
+.tag.channel { background: var(--color-bg-soft); color: var(--color-ink-2); margin-right: var(--space-1); }
+/* History's channel filter: the app's segmented control (linen track, chosen segment raised on
+   white), as links so each filtered list has its own address */
+.seg-filter {
+  display: flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); margin: 0 0 var(--space-4);
+  background: var(--color-bg-soft); border-radius: var(--radius-md);
+}
+.seg-item {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--target); padding: 0 var(--space-3); border-radius: var(--radius-control);
+  font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-ink-2); text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.seg-item:hover { background: rgba(255, 255, 255, 0.7); color: var(--color-ink); }
+.seg-item[aria-current="true"] { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-raised); }
+.seg-count { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+/* the narrowest phones: two by two, so no option is left alone on a row */
+@media (max-width: 380px) { .seg-filter { display: grid; grid-template-columns: 1fr 1fr; } }
 
 /* small figures: two to three across, the same on every page */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin: 0 0 var(--space-5); }

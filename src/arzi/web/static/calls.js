@@ -7,6 +7,11 @@ import { $, placeBack } from "./state.js";
 const view = () => $("callsView");
 
 const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
+// Where a call came from, in the usual terms: the website, the phone line (telephony), or the
+// Sarvam console's test agent. The address filter uses the same words: ?channel=telephony.
+const CHANNEL = { web: "Web", phone: "Telephony", test: "Test" };
+const FILTER = { web: "web", telephony: "phone", test: "test" }; // ?channel= value -> stored channel
+const channelTag = (c) => el("span", { class: "tag channel" }, CHANNEL[c.channel] || "Unknown");
 const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
 const ISSUE = {
   unpaid_wages: "Unpaid wages", fired_without_notice: "Fired without notice",
@@ -85,15 +90,37 @@ async function showUsers() {
       `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`, rupees(u.total_cost)))));
 }
 
+/** The channel filter above a caller's calls: All, Web, Telephony, Test, each with its count. It
+ * is a row of links (?channel=…), so a filtered list has its own address. */
+function channelFilter(callerId, calls, chosen) {
+  const count = (stored) => calls.filter((c) => !stored || c.channel === stored).length;
+  const option = (value, label) => {
+    const href = callerPath(callerId) + (value ? `?channel=${value}` : "");
+    const a = el("a", { class: "seg-item", href }, label, el("span", { class: "seg-count" }, String(count(FILTER[value]))));
+    if (value === chosen) a.setAttribute("aria-current", "true");
+    return a;
+  };
+  return el("nav", { class: "seg-filter", "aria-label": "Filter by channel" },
+    option("", "All"), option("web", "Web"), option("telephony", "Telephony"), option("test", "Test"));
+}
+
 async function showUser(callerId) {
   setBack(HISTORY, "History");
-  const { phone, calls } = await getJson(`/api/callers/${encodeURIComponent(callerId)}/calls`);
+  const { phone, calls: all } = await getJson(`/api/callers/${encodeURIComponent(callerId)}/calls`);
+  const asked = new URLSearchParams(location.search).get("channel") || "";
+  const chosen = asked in FILTER ? asked : "";
+  const calls = chosen ? all.filter((c) => c.channel === FILTER[chosen]) : all;
+  const filter = channelFilter(callerId, all, chosen);
   $("callsTitle").textContent = maskless(phone);
   const total = calls.reduce((n, c) => n + Number(c.cost?.total || 0), 0);
   $("callsSub").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
-  if (!calls.length) { view().replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
-  view().replaceChildren(el("ul", { class: "rows ledger" }, calls.map((c) => {
-    const sub = [c.channel === "phone" ? "Phone" : "Website", length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ");
+  if (!calls.length) {
+    const none = chosen ? `No ${CHANNEL[FILTER[chosen]].toLowerCase()} calls.` : "No calls yet.";
+    view().replaceChildren(filter, el("p", { class: "empty" }, none));
+    return;
+  }
+  view().replaceChildren(filter, el("ul", { class: "rows ledger" }, calls.map((c) => {
+    const sub = [channelTag(c), " ", [length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ")];
     const end = el("span", { class: "row-end-stack" }, c.cost ? rupees(c.cost.total) : "–", outcomeTag(c));
     return row(callPath(c.call_id), when(c.started_at), sub, end);
   })));
@@ -134,7 +161,7 @@ async function showCall(callId) {
   const c = await getJson(`/api/calls/${encodeURIComponent(callId)}`);
   setBack(c.caller_id ? callerPath(c.caller_id) : HISTORY, c.caller_id ? maskless(c.phone) : "History");
   $("callsTitle").textContent = when(c.started_at);
-  $("callsSub").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${maskless(c.phone)}`;
+  $("callsSub").textContent = `${CHANNEL[c.channel] || "Unknown"} call · ${maskless(c.phone)}`;
   const cost = c.cost;
   const metrics = el("dl", { class: "stats six" },
     stat("Length", length(c.seconds) || "–"),
