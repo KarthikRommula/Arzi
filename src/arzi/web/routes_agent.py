@@ -8,8 +8,6 @@
 - ``GET /api/live/{phone}``: the open call's letter and facts, pushed as they change.
 """
 
-import asyncio
-import contextlib
 import json
 import logging
 from collections.abc import AsyncIterator
@@ -163,15 +161,13 @@ async def live_stream(phone: str, request: Request, s: Svc) -> StreamingResponse
         updates = s.hub.subscribe(normalized)
         try:
             while not await request.is_disconnected():
-                try:
-                    payload = await asyncio.wait_for(anext(updates), timeout=PING_SECONDS)
-                except TimeoutError:
+                payload = await updates.next(within=PING_SECONDS)
+                if payload is None:  # a quiet spell: keep the connection alive
                     yield ": ping\n\n"
                     continue
                 yield f"data: {json.dumps(payload, default=str)}\n\n"
         finally:
-            with contextlib.suppress(Exception):
-                await updates.aclose()
+            updates.close()
 
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
     return StreamingResponse(events(), media_type="text/event-stream", headers=headers)

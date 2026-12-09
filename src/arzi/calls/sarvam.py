@@ -12,12 +12,14 @@ from datetime import UTC, datetime, timedelta
 import aiohttp
 from pydantic import BaseModel, Field
 
-from arzi.calls.models import TranscriptLine
+from arzi.calls.models import Channel, TranscriptLine
 from arzi.core.config import Settings
 from arzi.core.exceptions import ProviderError
 
 logger = logging.getLogger(__name__)
 TIMEOUT = aiohttp.ClientTimeout(total=20)
+# Sarvam's channel_provider for conversations held in a browser.
+WEB_PROVIDERS = frozenset({"realtime", "default"})
 
 
 class Interaction(BaseModel):
@@ -44,6 +46,18 @@ class Interaction(BaseModel):
             if isinstance(value, str) and value.strip():
                 return value
         return None
+
+    def channel(self) -> Channel | None:
+        """Website or phone, from the provider Sarvam reports; None when it does not say.
+
+        Seen in Sarvam's data: ``realtime`` for the website, ``default`` for the dashboard's
+        test calls (both in the browser), and the telephony provider (``vobiz``) for a phone
+        line, so anything else named is a phone call.
+        """
+        provider = (self.channel_provider or "").strip().lower()
+        if provider in ("", "unknown"):
+            return None
+        return "web" if provider in WEB_PROVIDERS else "phone"
 
     def transcript(self) -> list[TranscriptLine]:
         """Each turn in the caller's language, with the English translation alongside."""

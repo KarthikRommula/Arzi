@@ -51,7 +51,9 @@ class IntakeController:
             "issue": self.state.issue.value if self.state.issue else None,
             "read_back": read_back,
             "next_field": nxt,
-            "next_question_hint": question_for(nxt, self.state.language) if nxt else None,
+            "next_question_hint": question_for(nxt, self.state.language, self.state.issue)
+            if nxt
+            else None,
             "complete": is_complete(self.state),
             "rejected": rejected or [],
             "letter_ready": self.letter is not None,
@@ -104,18 +106,22 @@ class IntakeController:
         return self.confirm(wrong, correct=False)
 
     def prefill_phone(self, digits10: str) -> None:
-        """Use the caller's own number as the contact number; it is read back like any fact."""
+        """Use the caller's own number as the contact number. It came with the call, not from
+        speech, so it is never asked and never read back."""
         if "phone" not in self.state.fields:
-            self.state = apply_facts(self.state, {"phone": digits10}, from_speech=True)
+            self.state = apply_facts(self.state, {"phone": digits10}, from_speech=False)
 
     def unknown(self, field: str) -> dict[str, object]:
-        """The user does not know or wants to skip this fact (refused for name and phone)."""
+        """The user does not know or wants to skip this fact. Refused for the facts the letter
+        cannot do without: the name and phone, and what the complaint is about."""
         if not can_skip(self.state, field):
             return {
                 **self.status(),
                 "refused": field,
-                "hint": "This is needed to identify them on the letter. Gently explain that and "
-                "ask again; for a phone, any number where they can be reached is fine.",
+                # ask again for this same fact, not whichever one happens to be next
+                "next_question_hint": question_for(field, self.state.language, self.state.issue),
+                "hint": "The letter cannot be written without this. Gently explain that and ask "
+                "again; a rough answer is fine (about how much, about how long).",
             }
         self.state = mark_unknown(self.state, field)
         return self.status()

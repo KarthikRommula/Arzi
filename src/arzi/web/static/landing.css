@@ -118,10 +118,8 @@ button { font: inherit; color: inherit; }
 .brand span { font-family: Montserrat, var(--font-geist); font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
 .nav-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 /* Hierarchy: logo subtle, navigation secondary, hero headline dominant, description smaller.
-   Header actions are compact; "How it works" is a quiet text link, "Try Arzi" the one filled action. */
+   The header's one action is a compact "Try Arzi", the one filled button. */
 .site-header .btn { padding: 8px 14px; font-size: 15px; }
-.site-header .btn-outline { border-color: transparent; color: var(--color-ramp-neutral-700); }
-.site-header .btn-outline:hover { background: var(--color-midnight-a10); color: var(--color-midnight); border-color: transparent; }
 
 /* ---------- hero (gradient band, rounded foot, white type, light buttons) ---------- */
 .hero { padding: 16px 12px 0; }
@@ -281,6 +279,15 @@ button { font: inherit; color: inherit; }
 
 /* ---------- section heading ---------- */
 .section { padding: 112px 0 0; }
+/* What Arzi helps with: the kinds of work problem, one card each; the dashed card says more
+   are coming (a new kind replaces it, the grid stays even) */
+.kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kind { display: grid; gap: 12px; align-content: start; padding: 20px; border-radius: var(--radius-ui-lg); background: var(--color-white); border: 1px solid var(--color-ash); }
+.kind h3 { font-size: var(--text-ui-body-lg); font-weight: 500; line-height: 1.3; color: var(--color-midnight); }
+.kind p { font-size: var(--text-ui-body-sm); line-height: 1.5; color: var(--color-steel); }
+.kind.soon { background: transparent; border-style: dashed; }
+@media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
 .section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
 .section-head h2 { font-size: var(--text-ui-h2); line-height: var(--leading-ui-h2); letter-spacing: -1px; }
 .section-head p { margin-top: 16px; color: var(--color-steel); font-size: var(--text-ui-body-lg); }
@@ -423,7 +430,6 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 560px) {
   :root { --gutter: 16px; }
-  .nav-end .btn-outline { display: none; }
   .hero-band { padding-top: 48px; }
   .hero h1 { font-size: 40px; letter-spacing: -1px; }
   .tab { width: 46px; height: 46px; }

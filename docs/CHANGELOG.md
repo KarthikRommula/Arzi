@@ -2,6 +2,130 @@
 
 ## Unreleased
 
+- **The letter is full screen too.** "Your letter is ready", the call-ended chip, the lilac ruled
+  paper and the nib and "Approved" seal now sit inside one rounded window on the same dimmed
+  surround, with the letter card rising from the bottom; there is no full-screen button. Its
+  back button says "My letters" and goes there (it said "Home").
+- **Calmer call screen.** A long line from Arzi (the read-back, the letter-ready line) shows only
+  its last sentence under the orb, the question the caller answers; when the caller finishes
+  speaking, Arzi's previous question clears. A skipped detail shows "—" with its Skipped chip
+  (it said "Not known" as well). New details slide in from just above, so the details list no
+  longer flashes a scrollbar as each one arrives.
+- **The call screen shows what Arzi heard, live.** On a computer the call is one wide card: the
+  call on the left (timer, orb, question, call buttons) and "What Arzi heard" across the rest,
+  each detail a card with its label and status (Heard, then Confirmed after the read-back, or
+  Skipped) that slides in as it is heard. A Transcript switch (off unless turned on, remembered
+  on this phone) shows the conversation below the details, which stay in view. The call is
+  always full screen: a rounded window just inside the screen's edges on the same dimmed
+  surround as an opened card (My letters, History), with nothing of the page showing behind it (and no button to switch it). On phones the orb and call bar are more compact and the details sit one to a row,
+  scrolling when there are more. The handset and speech-bubble art is gone from the
+  call screen (and its two image files).
+- **A cleaner call screen.** The phone number is no longer listed with the facts Arzi heard (it
+  came with the call), and the speech engine's markers ("<um>", "<interruption>") no longer
+  show in "You: …", the caption, or History's transcripts.
+- **No "your details are saved, continue later".** When a caller stops or is busy, Arzi thanks
+  them and says goodbye; it no longer says details are saved or that they can carry on later
+  (an ended call cannot be continued).
+- **The landing page says what Arzi helps with.** A new section after the demo, "What Arzi
+  helps with", shows the seven kinds of complaint as cards (an icon, a name and one line each), plus a
+  dashed "More coming soon" card for the kinds still to come. "How it works" no longer promises
+  a letter in Hindi (it is always English), reads the letter aloud only if asked, and says the
+  letter page names the office. A stray `</span>` in the demo card is gone.
+- **Arzi is for workers.** It handles seven kinds of complaint, all about work: unpaid wages,
+  **fired without notice**, **PF/ESI cut but not deposited**, **injury at work**, **underpaid or
+  no overtime** (new), pension delay (for retired workers) and other problems at work.
+  Electricity, government scheme and public service complaints are gone; a caller with a
+  problem that is not about work is told kindly that Arzi helps workers with problems at work.
+  Each new kind has its own must-have facts, questions (English, Hindi, Telugu), read-back
+  wording and letter (subject, opening and request), and where to submit it (the Labour
+  Office; EPFO or ESIC for PF/ESI). They reuse the facts the agent's `record_facts` tool already
+  sends, so the tool's parameters do not change. History still names the old kinds on older
+  calls.
+- **A shorter, simpler call.**
+  - The greeting: "Namaste, I am Arzi. How can I help? You can speak in your comfortable
+    language, that is Telugu, Hindi, English, Kannada, or Tamil." Arzi switches as soon as one
+    is named (`sarvam/greeting.txt`).
+  - The problem comes first: for unpaid wages, "Which company do you work for, and how long has
+    your salary not been paid?", then the amount, the full name, the employee ID (asked once:
+    "Can you please tell your employee ID?", skipped quietly if they have none) and where the
+    caller lives. Every kind of complaint now asks the name after the problem.
+  - Who the letter goes to is gone: it is not asked, not kept if said, and not read back. Every
+    letter is addressed "To, The Concerned Officer".
+  - The phone number is never asked and never read back: it comes with the call.
+  - The facts a complaint is about cannot be skipped. For unpaid wages: the company, the
+    months unpaid and the amount (also the pension office, months and amount for a pension;
+    the problem for the others). "I don't know" gets "I'll need the amount to write this
+    letter. A rough answer is fine." and the same question again. The employee ID and the
+    village or town can still be skipped.
+  - Once the caller agrees to the summary, Arzi writes the letter straight away, always in
+    English, without asking which language.
+  - Then: "Your letter is ready. I have sent the letter to your number via SMS. Is there
+    anything else you'd like to talk about?" (wording only: no SMS is sent yet). When the caller
+    has nothing else, Arzi gives a short farewell and ends the call. Where to submit the letter
+    is no longer spoken; the website still has it.
+- **Calmer letter buttons.** Listen keeps its blue and Download its green, in light shades: a
+  pale fill with the label and icon in the deep shade, and no square behind the icons. While a
+  letter is read aloud, Listen's edge breathes inside the button, so the glow is even all round
+  (the old green glow spread outside it and was cut off by the card).
+- **An ended call cannot be continued.** The "You have a letter in progress" card and its
+  continue and discard buttons are gone from Home; a call that ends without a letter is let go,
+  and one that made a letter is in My letters.
+- **A finished letter is final: "Change by voice" is gone** from the letter screen, with the
+  tap-a-paragraph selection that went with it; the paragraphs are plain numbered text. It is
+  final in the call too: the `edit_letter` tool now refuses every change and Arzi says the letter
+  is final and that a new call makes a new letter; reading the letter aloud no longer ends with
+  "Would you like to change anything?". Arzi's instructions say the same (Phase 5).
+- **History shows the kind of complaint** even when Arzi's tools did not record one on this
+  server (or the call ended first): it falls back to the issue Sarvam classified from the
+  transcript, as the outcome already did. "Other" on a dropped call still means none.
+- **Full screen stays on while moving through History** (every caller, one caller, one call,
+  back); it closes only when you leave for another tab, and each level opens at the top.
+- **Cards that don't make the page long, and a full-screen view.** The letter, My letters and
+  History cards end just above the bottom of the window and scroll inside, so a long letter or a
+  long list no longer stretches the page. A button at the card's top right opens it full screen
+  (Esc or the same button closes it); its label is in the caller's language. New: `cards.js`.
+- **The back button sits in the card.** On a letter and on History's caller and call pages,
+  "‹ History" (or wherever it goes) is now the first thing in the screen's card, top left,
+  instead of replacing the wordmark in the header; the wordmark always stays.
+- **Amounts are read back in words.** The read-back now says "fifty thousand rupees (₹50,000)"
+  instead of "₹50,000": given digits, the agent once turned ₹50,000 into "five thousand" in
+  Telugu, and the caller agreed to a figure they never said. The stored amount was always right.
+- **Names and places stay in English letters.** A detail said in Telugu, Hindi, Tamil or Kannada
+  script ("బిర్లా కన్స్ట్రక్షన్స్") is saved in Latin letters ("Birla Constructions") through
+  Sarvam's transliteration API, so an English letter no longer carries another script. Numbers
+  are never sent; if Sarvam cannot answer, the detail is kept as it was said.
+- **A website call is billed as a website call.** Sarvam reports website calls with the provider
+  `realtime`, which Arzi read as a phone line, adding ₹0.20 per 30 seconds to every website call
+  (₹15.40 instead of ₹14.00). The finished call's provider now settles the channel and the cost.
+- **Live updates no longer break after a quiet spell.** The page's update stream ended itself
+  the first time nothing happened for a while (a timeout closed the update source), and the page
+  fell back to polling; the error showed in the server log on every call.
+- **"You have a letter in progress" only when a complaint was started.** A call that was only a
+  greeting or a goodbye no longer leaves that card on Home.
+- **Arzi's instructions** (`sarvam/prompt.txt`): amounts said exactly as the reply words them;
+  phone numbers in two groups of five, never digit by digit; no repeated "noted"; no mention of
+  technical problems; reassurance first when a caller asks for the letter straight away; and a
+  letter addressed to someone the caller named is described as going to them, with the office
+  as another place to submit it.
+- **Home's card is evenly spaced.** The mic sits lower, clear of the phone field (its breathing
+  ring no longer brushes it), with more room above "Tap to start speaking". On desktop the card
+  hugs its content (32px above and below) instead of leaving a gap at the bottom; on phones the
+  mic and its label sit in the middle of the space left in the card.
+- **The landing page header has one button:** "Try Arzi". The "How it works" link is gone; the
+  section it jumped to ("From your words to a petition") stays where it is, just below the demo.
+- **Clearer app tabs.** On desktop, Home, My letters and History sit in the middle of the header
+  as the same segmented control as the language picker, each with its icon; the current one is
+  raised on white, so it no longer looks the same as a hovered one. On phones, the current tab's
+  icon sits in a soft midnight pill and its label turns ink. The tabs step aside during a call on
+  desktop too. New token: `--color-ink-tint`.
+- **No stray "#" in the address.** Home is plain `/app.html`; an old `/app.html#` link is
+  cleaned up when it opens, and the browser's Back button still walks between tabs.
+- **The "Arzi" wordmark in the app links to the landing page** (`/`), except during a call,
+  where leaving would cut the call off.
+- **`app.js` is split into modules**, one per part of the app: `state.js` (shared state and
+  helpers), `language.js`, `screens.js` (which screen shows, the address), `talk.js` (the call),
+  `letter.js` (the letter and the PDF), `my-letters.js` and `guide.js`. `app.js` only wires the
+  buttons and starts the app. Nothing behaves differently.
 - **Tidy-ups.** The README no longer shows the old logo, and the unused `logo.svg`,
   `logo-192.png` and `logo-512.png` are gone (the brand is the wordmark; the app icons are
   `icon-192.png` and `icon-512.png`). The letter screen's hidden "Letter / Translation" switch is

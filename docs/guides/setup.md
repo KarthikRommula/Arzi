@@ -37,7 +37,8 @@ Never commit `.env` or paste its values anywhere.
 The agent `Arzi` is built with the Voice Agents MCP and Sarvam's dashboard:
 
 - **Prompt:** [`sarvam/prompt.txt`](../../sarvam/prompt.txt) (English; the platform
-  translates). Languages Telugu, Hindi, Tamil, Kannada and English; voice Kavitha (Bulbul v4); maximum call
+  translates). **Greeting:** [`sarvam/greeting.txt`](../../sarvam/greeting.txt) (the agent's
+  intro message; saving the English text regenerates the other languages). Languages Telugu, Hindi, Tamil, Kannada and English; voice Kavitha (Bulbul v4); maximum call
   15 minutes; three silence prompts, then the call ends; a voicemail line.
 - **Six API tools**, each `POST https://<server>/api/agent/<tool>`: `record_facts`,
   `confirm_details`, `mark_unknown`, `create_letter`, `edit_letter`, `read_letter`. On each tool

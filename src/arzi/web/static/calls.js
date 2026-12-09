@@ -1,15 +1,18 @@
 // History, a screen of the app: every caller -> one caller's calls -> one call (metrics, letter,
 // transcript). Routes live under #calls:  #calls  |  #calls/+919876543210  |  #calls/call=c_3f9a1b2c4d5e
 // app.js shows the screen and calls showCalls() with the part after #calls.
+import { $, placeBack } from "./state.js";
 
-const $ = (id) => document.getElementById(id);
 const view = () => $("callsView");
 
 const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
 const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
 const ISSUE = {
-  unpaid_wages: "Unpaid wages", pension_delay: "Pension delay", electricity: "Electricity",
-  gov_benefit: "Government scheme", public_service: "Public service", other: "Other",
+  unpaid_wages: "Unpaid wages", fired_without_notice: "Fired without notice",
+  pf_esi_not_deposited: "PF / ESI not deposited", injury_at_work: "Injury at work",
+  underpaid: "Underpaid / no overtime", pension_delay: "Pension delay", other: "Other (work)",
+  // kinds Arzi no longer takes, so older calls in History still show a name
+  electricity: "Electricity", gov_benefit: "Government scheme", public_service: "Public service",
 };
 
 const el = (tag, attrs = {}, ...children) => {
@@ -24,6 +27,8 @@ const el = (tag, attrs = {}, ...children) => {
 };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const rupees = (v) => "₹" + Number(v || 0).toFixed(2);
+// the speech engine marks pauses and interruptions ("<um>", "<interruption>"): show only the words
+const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 const length = (s) => (s == null ? "" : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 const maskless = (phone) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
@@ -47,13 +52,14 @@ const outcomeTag = (c) => c.in_progress
 function stat(label, value) {
   return el("div", { class: "stat" }, el("dt", {}, label), el("dd", {}, value));
 }
-// The app's back button names where it goes ("‹ History"); on the top level the wordmark takes its place.
+// The app's back button names where it goes ("‹ History"), at the top left of the History card;
+// the top level has none.
 function setBack(href, label) {
   const back = $("backBtn");
   back.hidden = !href;
-  $("brand").hidden = !!href;
   back.dataset.href = href || "";
   if (href) {
+    placeBack("calls");
     $("backLabel").textContent = label;
     back.setAttribute("aria-label", `Back to ${label}`);
   }
@@ -135,7 +141,7 @@ async function showCall(callId) {
   );
   const costNote = cost ? el("p", { class: "note" }, `Agent ${rupees(cost.agent)} + phone line ${rupees(cost.phone)} · call ${c.call_id}`) : el("p", { class: "note" }, `Call ${c.call_id}`);
   const transcript = c.transcript?.length
-    ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, t.text, t.text_en ? el("span", { class: "en", lang: "en" }, t.text_en) : null)))
+    ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, spoken(t.text), t.text_en ? el("span", { class: "en", lang: "en" }, spoken(t.text_en)) : null)))
     : el("p", { class: "empty" }, c.ended_at ? "No transcript." : "The transcript appears when the call ends.");
   let letterPart = el("p", { class: "empty" }, "No letter in this call.");
   if (c.letter) {

@@ -86,13 +86,20 @@
         <path stroke-width="3" d="M96 100h44M30 104h28"/>
       </g>
     </symbol>
+    <!-- the kinds of work problem Arzi helps with -->
+    <symbol id="d-wage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" style="fill:var(--duo,none)"/><circle cx="12" cy="12" r="8.5"/><path d="M9 8h6M9 10.8h6M9 8h1.8a2.8 2.8 0 0 1 0 5.6H9l4.8 3.9"/></symbol>
+    <symbol id="d-exit" viewBox="0 0 24 24"><path d="M5 3.5h8v17H5z" style="fill:var(--duo,none)"/><path d="M13 3.5H5v17h8M10 12h10.5M17.5 9l3 3-3 3"/></symbol>
+    <symbol id="d-fund" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="2.5" style="fill:var(--duo,none)"/><ellipse cx="12" cy="7" rx="7" ry="2.5"/><path d="M5 7v4.5c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V7M5 11.5V16c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4.5"/></symbol>
+    <symbol id="d-aid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" style="fill:var(--duo,none)"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="d-scale" viewBox="0 0 24 24"><path d="M4.2 14a2.8 2.8 0 0 0 5.6 0zM14.2 14a2.8 2.8 0 0 0 5.6 0z" style="fill:var(--duo,none)"/><path d="M12 4v15.5M7.5 20.5h9M4.5 8h15M7 8l-2.8 6a2.8 2.8 0 0 0 5.6 0zM17 8l-2.8 6a2.8 2.8 0 0 0 5.6 0z"/></symbol>
+    <symbol id="d-work" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5" style="fill:var(--duo,none)"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5v-2A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   </svg>
 
   <header class="site-header" id="siteHeader">
     <div class="container">
       <a class="brand" href="/"><span>Arzi</span></a>
       <div class="nav-end">
-        <a class="btn btn-outline" href="#how">How it works</a>
         <a class="btn btn-primary" href="/app.html">Try Arzi</a>
       </div>
     </div>
@@ -138,7 +145,7 @@
         <div class="feature-card">
           <div class="panel" role="tabpanel" id="panel-call" aria-labelledby="tab-en">
             <div class="panel-copy">
-              <span class="chip"></span>See How Arzi Works</span>
+              <span class="chip"></span>See How Arzi Works
               <h2>Tell it in your own language</h2>
               <p>Ramesh asks for his unpaid wages and changes language every time he speaks. Arzi follows him, line by line. Pick a language above to see its part of the call.</p>
               <a class="link-arrow" href="/app.html">Try it now<svg class="icon"><use href="#i-arrow"/></svg></a>
@@ -165,6 +172,24 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="helps" aria-labelledby="helpsTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="helpsTitle">What Arzi helps with</h2>
+        </div>
+        <ul class="kinds">
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-wage"/></svg></span><h3>Unpaid wages</h3><p>Salary or daily wages not paid.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-exit"/></svg></span><h3>Fired without notice</h3><p>Removed from the job with no notice or dues.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-fund"/></svg></span><h3>PF / ESI not deposited</h3><p>Cut from your salary, never paid in.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-aid"/></svg></span><h3>Injury at work</h3><p>Hurt on the job, no treatment or compensation.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-scale"/></svg></span><h3>Underpaid or no overtime</h3><p>Paid less than due, or extra hours not paid.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-history"/></svg></span><h3>Pension delay</h3><p>A retired worker's pension late or stopped.</p></li>
+          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-work"/></svg></span><h3>Other problems at work</h3><p>Anything else that went wrong at your workplace.</p></li>
+          <li class="kind soon"><span class="tile t-teal lg" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span><h3>More coming soon</h3><p>More kinds of work problems are on the way.</p></li>
+        </ul>
       </div>
     </section>
 
@@ -212,9 +237,9 @@
               <h3>Write</h3>
               <p>Arzi writes a formal petition from only what you said and confirmed.</p>
               <ul class="checklist">
-                <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-letter"/></svg></span>In English or Hindi</li>
+                <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-letter"/></svg></span>In clear, formal English</li>
                 <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Only your facts, nothing added</li>
-                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Read aloud to you on a call</li>
+                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Read aloud on a call, if you ask</li>
               </ul>
             </div>
             <div class="step-visual art art-petition">
@@ -226,7 +251,7 @@
           <article class="step">
             <div class="step-copy">
               <h3>Hand it in</h3>
-              <p>Arzi tells you which office takes your letter, so it reaches the right desk.</p>
+              <p>Your letter page shows which office takes it, so it reaches the right desk.</p>
               <ul class="checklist">
                 <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-office"/></svg></span>The right office, named</li>
                 <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-download"/></svg></span>Print or save it as a PDF here</li>

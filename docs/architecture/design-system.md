@@ -55,6 +55,7 @@ older names in `landing.css` (last column).
 | `--color-line-strong` | `#878f99` | Form field edges (3.27:1 on white, 3.16:1 on magnolia: a field's edge needs 3:1) | none |
 | `--color-navy` | `#0e396a` | Primary button hover | `--color-navy` / `--navy` |
 | `--color-scrim` | midnight at 40% | Behind sheets | none |
+| `--color-ink-tint` | midnight at 8% | The current tab's pill on the phone tab bar (ink on it 14.4:1) | `--color-midnight-a10` is the landing page's nearest |
 
 ### Meaning (the app's language of colour)
 
@@ -136,7 +137,7 @@ landing page (arrows, compact header buttons). The app's main actions are larger
 mic 120–160px, call buttons 72px, letter actions 104px tall.
 
 **Breakpoints.** 960px (two columns become one), 560px (phone), 360px (small phone). The app
-also switches at 900px (bottom tab bar on phones, header links on desktop).
+also switches at 900px (bottom tab bar on phones, a segmented control in the header on desktop).
 
 ## 6. Shape, elevation and motion
 
@@ -183,7 +184,7 @@ breathing mic, pulse) loops at 1s or slower. **Everything stops under
 | Component | Spec |
 |---|---|
 | **Primary button** | Midnight fill, magnolia text, 16px/500, padding 12×20, radius 10; hover navy. One per screen. |
-| **Outline button** | Midnight 1px border, fills midnight on hover. In the header it becomes a quiet text link (no border, `--color-ink-2`, linen hover). |
+| **Outline button** | Midnight 1px border, fills midnight on hover. |
 | **Light button** | Magnolia fill on coloured bands, radius 20, hover sky `#c1defe`. |
 | **Link with arrow** | Text + arrow icon, 1px underline; hover steel, arrow slides 4px. |
 | **Round button (app)** | 72px circle (48px small); go = green, stop/end = red, light = linen. Icon 32px, stroke 2.4. |
@@ -193,6 +194,11 @@ breathing mic, pulse) loops at 1s or slower. **Everything stops under
 | **Icon tile** | Two-tone icon on a soft square: 32px (radius 10), `sm` 24px (radius 7), `lg` 48px (radius 14); in list rows 40px (radius 12). The icon outline uses the deep tile colour; its body fills with `--duo`. Pick the tile colour by meaning (green = done/safe, blue = Arzi/talk, lilac = letter, orange = office/call, teal = language/history). |
 | **Icons** | 24px grid, 1.8 stroke (2.4 on big app buttons), round caps and joins, `currentColor`. Duotone set (`d-*` symbols) for tiles; line set (`i-*`) elsewhere. |
 | **Language picker** | Landing: circles showing each script's first letter; the chosen one becomes a white capsule with the language's own name. App: a five-segment track, glyph above name, chosen segment raised on white. Both: `role="tablist"`/`radiogroup`, roving tabindex, arrow keys, `lang` on every name. |
+| **App sections (tabs)** | Home, My letters, History. Desktop (≥900px): centred in the header between the wordmark and "How to use", as the language picker's segmented control: linen track, each section an icon (20px) + label (14px/500, `--color-ink-2`), 44px tall; hover white at 70% with ink text; the current one raised on white with `--shadow-raised`. Phones: the bottom tab bar, icon over label; the current one's icon sits in a `--color-ink-tint` pill and its label turns ink (two cues, not colour alone). Hidden during a call. Home's address is plain `app.html` (no `#`); the wordmark links to the landing page (`/`). |
+| **Kind card (landing)** | "What Arzi helps with": one card per kind of complaint, white, 1px ash edge, radius 20, padding 20; a 48px orange tile with the kind's icon (office/complaint meaning, 3.6:1), the name 18px/500 midnight (17.5:1), one line 14px steel (5.3:1). Four columns on desktop, two under 960px, one under 420px. The last card is dashed and transparent, "More coming soon" with a teal plus; a new kind replaces it. |
+| **Content card (app)** | The letter, My letters and History cards are fixed panels: each ends 24px above the window's bottom edge (above the tab bar on phones; never shorter than 320px) and its body scrolls inside, so the page itself does not grow long. A top bar holds back (left) and a full-screen button (right, 44px, `--color-ink-2`, linen on hover, expand/collapse icon, `aria-pressed`, label in the caller's language). Full screen: the card covers the window 12px in from each edge over the 40% midnight scrim, content held to 880px; Esc or the button closes it and focus returns to the button. It stays full screen while moving within one screen (History's levels) and closes on leaving it. `cards.js`. |
+| **Letter actions (app)** | Two 104px buttons in their meaning colours, light shades: **Listen** (talking blue) rain `--color-talk-soft` fill, 1px sky edge, cobalt label and icon (5.9:1), sky hover with a navy label (8.4:1); **Download** (go green) `--color-go-soft` fill, 1px `--tile-green` edge, `--color-go-deep` label and icon (5.8:1), `--tile-green` hover. Icons stand alone (no tile). While the letter is read aloud, Listen's edge breathes inside the button (1px to 3px cobalt), so the glow is even and never clipped. The letter itself is read-only: plain numbered paragraphs, no editing on screen. |
+| **Back (app)** | The first thing in the screen's card, top left: a chevron and the name of where it goes ("‹ History", "‹ My letters"), 16px/500 ink, 44px tall, linen on hover. Only on screens with a level above (a letter, History's caller and call pages). The wordmark stays in the header. |
 | **Chip / tag** | Pill, 12–14px/500, soft background in the meaning colour. |
 | **Seal / toast** | White pill floating on art with `--shadow-float`; text in the deep meaning colour (green seal text `#067a46`). |
 | **Sheet (app)** | Rises from the bottom, radius 32 on top, backdrop midnight at 40%. |
@@ -261,7 +267,7 @@ page's language tabs.
 `/history.html` forwards old links there.
 
 **The app's bands (2026-12-09).** `.app-band` sits behind the top of every app screen (460px and
-`--radius-card` on desktop, 280px and `--radius-xl` on phones). `app.js` sets `data-screen` on it, and
+`--radius-card` on desktop, 280px and `--radius-xl` on phones). `screens.js` sets `data-screen` on it, and
 each screen takes one of the landing page's panels (section 8, panel art): Home `.art-confirm`,
 the call `.art-speak` (its voice bars repeated smaller), the letter and My letters `.art-petition`,
 History `.art-history`, each with its motif and its own pair of drawings, never the landing

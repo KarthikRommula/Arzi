@@ -19,6 +19,7 @@
   --color-sky: #c1defe;           /* light-button hover */
   --color-cornflower: #6bb1ff;    /* focus halo only, never the ring itself */
   --color-scrim: rgba(7, 26, 49, 0.4);
+  --color-ink-tint: rgba(7, 26, 49, 0.08);  /* the chosen tab's pill on the phone tab bar */
 
   /* ---------- colour: meaning ---------- */
   --color-go: #078c50;            /* go / yes / your turn: icons and fills without text */
@@ -71,6 +72,9 @@
   --radius-xl: 32px;         /* sheets, big pictograms */
   /* the hero gradient, shared by the landing page's band and the app's: cobalt to lavender with a
      peach glow bottom-right and a pink glow bottom-left */
+  /* the petition panel (letter, My letters): lilac paper and faint ruled lines */
+  --band-petition: linear-gradient(160deg, #ebe3fd 0%, #f1ecfd 50%, #dfeafe 100%);
+  --band-petition-lines: repeating-linear-gradient(transparent 0 27px, rgba(106, 75, 196, 0.12) 27px 28px);
   --grad-hero: radial-gradient(120% 70% at 85% 105%, #fcc9a8 0%, transparent 55%), radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%), linear-gradient(180deg, #1e5ea7 0%, #3f78cf 30%, #7f8fe6 58%, #b9a8f0 78%, #eac3e6 100%);
   --radius-card: 48px;       /* landing bands */
   --radius-full: 999px;

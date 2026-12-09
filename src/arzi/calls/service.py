@@ -8,14 +8,14 @@ pushed to any page watching that number. Calls are closed from Sarvam's analytic
 import asyncio
 import logging
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from pydantic import ValidationError
 
 from arzi.agent.controller import IntakeController
-from arzi.agent.say import say_edit, say_letter, say_letter_created, say_status
+from arzi.agent.say import say_letter, say_letter_created, say_letter_final, say_status
 from arzi.agent.tools import (
     TOOLS,
     ConfirmIn,
@@ -32,11 +32,15 @@ from arzi.calls.sarvam import Interaction
 from arzi.calls.store import CallStore
 from arzi.core.config import Settings
 from arzi.core.exceptions import ArziError
-from arzi.domain.edits import Edit
 from arzi.domain.intake import IntakeState
+from arzi.domain.issues import ALL_FIELDS, IssueType
 from arzi.domain.letter import Letter
+from arzi.services.sarvam_text import script_language
 
 logger = logging.getLogger(__name__)
+
+# Turns a value in an Indic script into Latin letters (``sarvam_text.romanize``, bound to settings).
+Romanize = Callable[[str], Awaitable[str]]
 
 OUTCOMES: tuple[Outcome, ...] = ("letter_created", "details_collected", "dropped")
 LANGUAGE_CODES = {"english": "en", "hindi": "hi", "telugu": "te", "tamil": "ta", "kannada": "kn"}
@@ -80,11 +84,13 @@ class CallService:
         store: CallStore,
         hub: LiveHub,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        romanize: Romanize | None = None,
     ) -> None:
         self._settings = settings
         self._store = store
         self._hub = hub
         self._now = clock
+        self._romanize = romanize
         self._open: dict[str, OpenCall] = {}
         self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
@@ -134,16 +140,48 @@ class CallService:
         if phone is None:
             logger.warning("tool %s without a usable caller number", tool)
             raise BadCallerError(tool)
+        # Outside the lock: it is a network call, and it needs nothing from the open call.
+        facts = await self._in_latin(args.facts()) if isinstance(args, RecordFactsIn) else {}
         async with self._locks[phone]:
             oc = await self._find_open(phone) or await self._open_new(phone, "phone")
-            result = self._run(oc.controller, tool, args)
+            result = self._run(oc.controller, tool, args, facts)
             await self._save(oc)
         return result
 
+    async def _in_latin(self, facts: dict[str, str]) -> dict[str, str]:
+        """Names, places and other words in English letters; numbers are left alone.
+
+        An English letter must not carry the caller's script. A failure keeps the value as
+        heard: a letter with a name in Telugu is better than losing the name.
+        """
+        if self._romanize is None:
+            return facts
+        romanize = self._romanize
+        keys = [
+            k
+            for k, v in facts.items()
+            if (spec := ALL_FIELDS.get(k)) is not None
+            and spec.kind in ("text", "place")
+            and script_language(v) is not None
+        ]
+        if not keys:
+            return facts
+
+        async def one(key: str) -> tuple[str, str]:
+            try:
+                return key, await romanize(facts[key])
+            except ArziError as exc:
+                logger.warning("kept %s as heard: %s", key, exc)
+                return key, facts[key]
+
+        return {**facts, **dict(await asyncio.gather(*(one(k) for k in keys)))}
+
     @staticmethod
-    def _run(c: IntakeController, tool: str, args: ToolIn) -> dict[str, object]:
+    def _run(
+        c: IntakeController, tool: str, args: ToolIn, facts: dict[str, str]
+    ) -> dict[str, object]:
         if isinstance(args, RecordFactsIn):
-            result = c.record(args.issue, args.facts(), args.story)
+            result = c.record(args.issue, facts, args.story)
             return {**result, "say": say_status(result)}
         if isinstance(args, ConfirmIn):
             result = c.confirm_reply(bool(args.correct), args.wrong())
@@ -152,30 +190,16 @@ class CallService:
             result = c.unknown(args.field or "")
             return {**result, "say": say_status(result)}
         if isinstance(args, CreateLetterIn):
-            result = c.create_letter(args.letter_language)
+            result = c.create_letter("en")  # the letter is always in English
             return {**result, "say": say_letter_created(result)}
         if isinstance(args, EditIn):
-            return CallService._edit(c, args)
+            # A written letter is final: every detail was read back and agreed before it was
+            # written. The tool still answers (an agent version that offers it may call it).
+            if c.letter is None:
+                return {"applied": False, "say": say_letter("")}
+            return {"applied": False, "say": say_letter_final()}
         text = c.letter.text() if c.letter else ""
         return {"letter_ready": c.letter is not None, "say": say_letter(text)}
-
-    @staticmethod
-    def _edit(c: IntakeController, args: EditIn) -> dict[str, object]:
-        if c.letter is None:
-            return {"applied": False, "say": say_letter("")}
-        kinds = ("set_field", "add_sentence", "remove_paragraph", "set_letter_language")
-        if args.kind not in kinds:
-            return {"applied": False, "say": say_edit({"applied": False})}
-        index = args.paragraph_number - 1 if args.paragraph_number else None
-        edit = Edit(
-            kind=args.kind,  # type: ignore[arg-type]
-            field=args.field,
-            value=args.value,
-            paragraph_index=index,
-            text=args.text,
-        )
-        result = c.edit(edit)
-        return {"applied": result["applied"], "say": say_edit(result)}
 
     async def _save(self, oc: OpenCall) -> None:
         rec, c = oc.record, oc.controller
@@ -232,15 +256,19 @@ class CallService:
                 if done.interaction_id == inter.interaction_id:
                     return False
             oc = await self._find_open(phone)
+            reported = inter.channel()
             if oc is None:
                 started = Interaction.utc(inter.start_datetime) or self._now()
-                provider = (inter.channel_provider or "").upper()
-                channel: Channel = "phone" if provider not in ("", "UNKNOWN") else "web"
+                channel: Channel = reported or "web"
                 rec = CallRecord(
                     phone=phone, channel=channel, started_at=started, updated_at=started
                 )
                 oc = OpenCall(rec, IntakeController(IntakeState()))
             rec = oc.record
+            # A call is opened before Sarvam says where it came from (a tool request opens it
+            # as a phone call); the finished interaction settles it, and with it the cost.
+            if reported is not None:
+                rec.channel = reported
             seconds = round(inter.duration_in_seconds or 0)
             rec.ended_at = Interaction.utc(inter.end_datetime) or self._now()
             rec.seconds = seconds
@@ -249,12 +277,29 @@ class CallService:
             rec.transcript = inter.transcript()
             rec.language = LANGUAGE_CODES.get((inter.language_name or "").lower(), rec.language)
             rec.outcome = self._outcome(rec, inter)
+            rec.issue = rec.issue or self._classified_issue(inter, rec.outcome)
             closed = await self._store.close_call(rec)
             self._open.pop(phone, None)
         if closed:
             logger.info("call %s closed: %ss, ₹%s", rec.call_id, seconds, rec.cost.total)
             self._hub.publish(phone, {**_controller_for(rec).payload(), "ended": True})
         return closed
+
+    @staticmethod
+    def _classified_issue(inter: Interaction, outcome: Outcome | None) -> str | None:
+        """The kind of complaint Sarvam classified from the transcript after the call.
+
+        Used only when no tool recorded one (the tools never reached this server, or the call
+        ended first), the same way the outcome falls back to Sarvam's ``call_outcome``. Sarvam is
+        told to answer ``other`` when no complaint was described, so on a dropped call it means
+        none.
+        """
+        said = str((inter.agent_variables or {}).get("issue_type") or "")
+        if said not in {i.value for i in IssueType}:
+            return None
+        if said == IssueType.OTHER and outcome == "dropped":
+            return None
+        return said
 
     @staticmethod
     def _outcome(rec: CallRecord, inter: Interaction) -> Outcome:

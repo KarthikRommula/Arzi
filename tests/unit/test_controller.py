@@ -13,7 +13,6 @@ REQUIRED_WAGES = {
     "amount": "45000",
     "period": "2",
     "location": "Hyderabad",
-    "addressee": "Manager Suresh",
     "phone": "9876543210",
 }
 
@@ -34,7 +33,7 @@ def test_nothing_is_read_back_while_facts_are_still_missing() -> None:
     c = make()
     result = c.record("unpaid_wages", {"amount": "45,000"}, story="jeetham ivvaledu")
     assert result["read_back"] == []
-    assert result["next_field"] == "name"
+    assert result["next_field"] == "employer"  # the problem first; the name comes after
     assert c.state.story == "jeetham ivvaledu"
 
 
@@ -43,16 +42,15 @@ def test_one_summary_reads_back_every_fact_once_nothing_is_missing() -> None:
     result = c.record("unpaid_wages", REQUIRED_WAGES)
     assert result["next_field"] is None
     assert [p["field"] for p in result["read_back"]] == [
-        "name",
         "employer",
-        "employee_id",
-        "amount",
         "period",
+        "amount",
+        "name",
+        "employee_id",
         "location",
-        "addressee",
-        "phone",
+        "phone",  # said aloud here, so it is read back; the number that came with a call is not
     ]
-    assert result["read_back"][3]["value"] == "₹45,000"
+    assert result["read_back"][2]["value"] == "₹45,000"
     assert result["complete"] is False
 
 
@@ -61,7 +59,7 @@ def test_unparseable_amount_is_reported_not_guessed() -> None:
     result = c.record("unpaid_wages", {"amount": "a lot of money"})
     assert result["read_back"] == []
     assert result["rejected"] == ["amount"]
-    assert result["next_field"] == "name"
+    assert result["next_field"] == "employer"
 
 
 def test_unknown_issue_is_rejected() -> None:

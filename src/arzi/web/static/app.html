@@ -31,6 +31,8 @@
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
     <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20"/></symbol>
     <symbol id="i-rupee" viewBox="0 0 24 24"><path d="M7 4h11M7 9h11M7 4h3a5 5 0 0 1 0 10H7l8 7"/></symbol>
@@ -53,9 +55,12 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="back-btn" id="backBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backLabel">Back</span></button>
-      <a class="brand" href="#" id="brand"><span class="wordmark">Arzi</span></a>
-      <nav class="top-nav" aria-label="Sections"><a class="tab-item" data-tab="speak" href="#" aria-current="page"><span data-i18n="tabSpeak">Home</span></a><a class="tab-item" data-tab="letters" href="#letters"><span data-i18n="myLetters">My letters</span></a><a class="tab-item" data-tab="calls" href="#calls"><span data-i18n="historyTab">History</span></a></nav>
+      <a class="brand" href="/" id="brand"><span class="wordmark">Arzi</span></a>
+      <nav class="top-nav" aria-label="Sections">
+        <a class="tab-item" data-tab="speak" href="app.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+        <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
+        <a class="tab-item" data-tab="calls" href="#calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
+      </nav>
       <button class="help-btn" id="guideBtn" type="button"><svg><use href="#i-help"/></svg><span data-i18n="guide">How to use</span></button>
     </div>
   </header>
@@ -64,8 +69,6 @@
     <!-- each screen's own art (OpenClipart via FreeSVG, CC0), none of it the landing page's -->
     <img class="band-art n-mic" src="img/art/app-mic.svg" alt="" width="467" height="534" decoding="async">
     <img class="band-art n-bubble" src="img/art/app-bubble.svg" alt="" width="150" height="130" decoding="async">
-    <img class="band-art n-handset" src="img/art/app-handset.svg" alt="" width="90" height="90" decoding="async">
-    <img class="band-art n-bubble-solid" src="img/art/app-bubble-solid.svg" alt="" width="5880" height="3610" decoding="async">
     <img class="band-art n-nib" src="img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
     <img class="band-art n-approved" src="img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
     <img class="band-art n-folder" src="img/art/app-folder.svg" alt="" width="960" height="720" decoding="async">
@@ -88,17 +91,6 @@
         </button>
         <p class="big-label" id="startLabel" data-i18n="speakNow">Tap to start speaking</p>
       </div>
-
-
-      <div class="resume card" id="resumeCard" hidden>
-        <span class="tile t-lilac lg resume-icon" aria-hidden="true"><svg class="icon"><use href="#d-letter"/></svg></span>
-        <div class="resume-text">
-          <strong data-i18n="unfinished">You have a letter in progress</strong>
-          <span class="muted" id="resumeSummary"></span>
-        </div>
-        <button class="round go" id="resumeBtn" aria-label="Continue"><svg><use href="#i-next"/></svg></button>
-        <button class="round stop small" id="discardBtn" aria-label="Discard"><svg><use href="#i-x"/></svg></button>
-      </div>
     </section>
 
     <!-- Call -->
@@ -115,8 +107,20 @@
         <p class="you-said" id="youSaid" aria-live="polite"></p>
       </div>
 
-      <ul class="facts" id="facts" aria-label="What Arzi understood"></ul>
-      <ol class="chat" id="chat" hidden></ol>
+      <!-- What Arzi heard: each detail as it arrives (live), and the conversation on request -->
+      <section class="heard" aria-labelledby="heardTitle">
+        <div class="heard-head">
+          <h2 class="heard-title" id="heardTitle" data-i18n="heardTitle">What Arzi heard</h2>
+          <div class="heard-actions">
+            <button class="switch" id="transcriptToggle" type="button" role="switch" aria-checked="false"><span class="switch-track" aria-hidden="true"></span><span data-i18n="transcript">Transcript</span></button>
+          </div>
+        </div>
+        <div class="heard-body">
+          <p class="heard-empty" id="heardEmpty" data-i18n="heardEmpty">Details appear here as you speak.</p>
+          <ul class="facts" id="facts" aria-label="Details"></ul>
+          <ol class="chat" id="chat" hidden aria-label="Transcript"></ol>
+        </div>
+      </section>
 
       <div class="callbar">
         <p class="status turn-line" id="status" role="status"></p>
@@ -129,22 +133,29 @@
 
     <!-- Letter -->
     <section class="screen" id="screen-letter" hidden>
+      <img class="letter-art letter-nib" src="img/art/app-nib.svg" alt="" width="60" height="60" decoding="async">
+      <img class="letter-art letter-approved" src="img/art/app-approved.svg" alt="" width="318" height="318" decoding="async">
       <div class="page-head">
         <h1 class="screen-title" data-i18n="ready">Your Arzi is ready</h1>
         <p class="page-sub" id="letterStatus" role="status"></p>
       </div>
       <div class="screen-card">
+        <div class="card-bar">
+          <!-- back: top left of the card it belongs to; screens.js and calls.js move it to the screen shown -->
+          <button class="back-btn" id="backBtn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backLabel">Back</span></button>
+        </div>
+        <div class="card-body">
         <div class="letter-big-actions">
-          <button class="giant listen" id="listenBtn"><span class="tile lg t-glass" aria-hidden="true"><svg class="icon"><use href="#d-speaker"/></svg></span><span data-i18n="hear">Listen</span></button>
-          <button class="giant download" id="pdfBtn"><span class="tile lg t-glass" aria-hidden="true"><svg class="icon"><use href="#d-download"/></svg></span><span data-i18n="save">Download</span></button>
+          <button class="giant listen" id="listenBtn"><svg class="icon" aria-hidden="true"><use href="#d-speaker"/></svg><span data-i18n="hear">Listen</span></button>
+          <button class="giant download" id="pdfBtn"><svg class="icon" aria-hidden="true"><use href="#d-download"/></svg><span data-i18n="save">Download</span></button>
         </div>
         <div class="card submit-hint" id="submitCard" hidden>
           <span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-office"/></svg></span><p id="submitHint"></p>
         </div>
         <article class="paper" id="paper" lang="en"></article>
         <div class="letter-small-actions">
-          <button class="pill" id="editBtn"><span class="tile sm t-blue" aria-hidden="true"><svg class="icon"><use href="#d-speak"/></svg></span><span data-i18n="editVoice">Change by voice</span></button>
           <button class="pill end" id="hangUpBtn" hidden><svg><use href="#i-phone-end"/></svg><span data-i18n="endCall">End call</span></button>
+        </div>
         </div>
       </div>
     </section>
@@ -155,6 +166,10 @@
         <h1 class="screen-title" data-i18n="myLetters">My letters</h1>
       </div>
       <div class="screen-card">
+        <div class="card-bar">
+          <button class="expand-btn" type="button" aria-pressed="false" aria-label="Full screen"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="card-body">
         <form class="phone-field" id="lookupForm">
           <label for="lookupInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
           <div class="lookup-row">
@@ -168,6 +183,7 @@
           <p class="empty-title" id="historyEmptyTitle"></p>
           <p class="empty-sub" id="historyEmptySub"></p>
         </div>
+        </div>
       </div>
     </section>
 
@@ -178,7 +194,12 @@
         <p class="page-sub" id="callsSub"></p>
       </div>
       <div class="screen-card">
-        <div id="callsView" aria-live="polite"></div>
+        <div class="card-bar">
+          <button class="expand-btn" type="button" aria-pressed="false" aria-label="Full screen"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+        </div>
+        <div class="card-body">
+          <div id="callsView" aria-live="polite"></div>
+        </div>
       </div>
     </section>  </main>
 
@@ -198,7 +219,7 @@
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
     <div class="tabbar-inner">
-      <a class="tab-item" data-tab="speak" href="#" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+      <a class="tab-item" data-tab="speak" href="app.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
       <a class="tab-item" data-tab="letters" href="#letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
       <a class="tab-item" data-tab="calls" href="#calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
     </div>

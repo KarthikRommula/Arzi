@@ -1,0 +1,282 @@
+"""Calls: the channel of a finished call, facts kept in English letters, and live updates."""
+
+import asyncio
+from datetime import UTC, datetime
+from decimal import Decimal
+
+import pytest
+
+from arzi.calls.live import LiveHub
+from arzi.calls.sarvam import Interaction
+from arzi.calls.service import CallService
+from arzi.calls.store import MemoryCallStore
+from arzi.core.config import Settings
+from arzi.core.exceptions import ProviderError
+
+PHONE = "+919876543210"
+
+
+def make_service(romanize: object = None) -> CallService:
+    settings = Settings(_env_file=None)
+    return CallService(settings, MemoryCallStore(), LiveHub(), romanize=romanize)  # type: ignore[arg-type]
+
+
+def interaction(provider: str, seconds: float = 4.0) -> Interaction:
+    return Interaction(
+        interaction_id=f"20261209/{provider}-1",
+        user_identifier=PHONE,
+        duration_in_seconds=seconds,
+        start_datetime=datetime(2026, 12, 9, 8, 33, tzinfo=UTC),
+        end_datetime=datetime(2026, 12, 9, 8, 34, tzinfo=UTC),
+        channel_provider=provider,
+    )
+
+
+# ---------- which channel a finished call came from ----------
+
+
+@pytest.mark.parametrize(
+    ("provider", "channel"),
+    [("realtime", "web"), ("default", "web"), ("vobiz", "phone"), ("exotel", "phone")],
+)
+def test_channel_comes_from_the_sarvam_provider(provider: str, channel: str) -> None:
+    assert interaction(provider).channel() == channel
+
+
+@pytest.mark.parametrize("provider", ["", "UNKNOWN", "unknown"])
+def test_an_unknown_provider_says_nothing_about_the_channel(provider: str) -> None:
+    assert interaction(provider).channel() is None
+
+
+async def test_a_website_call_is_not_billed_a_phone_line() -> None:
+    service = make_service()
+    await service.finish(interaction("realtime", seconds=4))
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "web"
+    assert rec.cost is not None
+    assert rec.cost.phone == Decimal(0)
+    assert rec.cost.total == Decimal("3.50")
+
+
+async def test_a_call_opened_by_a_tool_takes_the_channel_sarvam_reports() -> None:
+    service = make_service()
+    await service.handle("record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages"})
+    await service.finish(interaction("realtime", seconds=199))
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "web"
+    assert rec.cost is not None
+    assert rec.cost.total == Decimal("14.00")
+
+
+async def test_a_phone_call_still_pays_for_the_line() -> None:
+    service = make_service()
+    await service.finish(interaction("vobiz", seconds=39))
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "phone"
+    assert rec.cost is not None
+    assert rec.cost.total == Decimal("3.90")
+
+
+# ---------- the kind of complaint ----------
+
+
+async def test_the_issue_falls_back_to_what_sarvam_classified() -> None:
+    service = make_service()
+    inter = interaction("realtime", seconds=199)
+    inter.agent_variables = {"call_outcome": "letter_created", "issue_type": "unpaid_wages"}
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.issue == "unpaid_wages"
+
+
+async def test_the_issue_recorded_during_the_call_wins() -> None:
+    service = make_service()
+    await service.handle("record_facts", {"caller_phone": PHONE, "issue": "pension_delay"})
+    inter = interaction("realtime")
+    inter.agent_variables = {"issue_type": "unpaid_wages"}
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.issue == "pension_delay"
+
+
+@pytest.mark.parametrize("issue_type", ["", "not_a_kind", None])
+async def test_no_usable_classification_leaves_the_issue_empty(issue_type: str | None) -> None:
+    service = make_service()
+    inter = interaction("realtime")
+    inter.agent_variables = {"issue_type": issue_type}
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.issue is None
+
+
+async def test_other_on_a_dropped_call_means_no_complaint() -> None:
+    service = make_service()
+    inter = interaction("realtime")
+    inter.agent_variables = {"call_outcome": "dropped", "issue_type": "other"}
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.issue is None
+
+
+# ---------- a written letter is final ----------
+
+WAGES = {
+    "caller_phone": PHONE,
+    "issue": "unpaid_wages",
+    "name": "Karthik",
+    "employer": "Birla Constructions",
+    "employee_id": "RC-1",
+    "amount": "50000",
+    "period": "5",
+    "location": "Hyderabad",
+}
+
+
+async def test_a_written_letter_cannot_be_changed_in_the_call() -> None:
+    service = make_service()
+    await service.handle("record_facts", WAGES)
+    await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
+    await service.handle("create_letter", {"caller_phone": PHONE, "letter_language": "en"})
+    before = (await service.store.calls_for(PHONE))[0].letter
+    assert before is not None
+
+    reply = await service.handle(
+        "edit_letter",
+        {"caller_phone": PHONE, "kind": "set_field", "field": "amount", "value": "60000"},
+    )
+    assert reply["applied"] is False
+    assert "final" in str(reply["say"])
+    assert (await service.store.calls_for(PHONE))[0].letter == before
+
+
+async def test_reading_the_letter_does_not_offer_changes() -> None:
+    service = make_service()
+    await service.handle("record_facts", WAGES)
+    await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
+    await service.handle("create_letter", {"caller_phone": PHONE})
+    reply = await service.handle("read_letter", {"caller_phone": PHONE})
+    assert "Birla Constructions" in str(reply["say"])
+    assert "change" not in str(reply["say"]).lower()
+
+
+# ---------- the call's shape ----------
+
+
+async def test_the_phone_number_is_never_asked_or_read_back() -> None:
+    service = make_service()
+    reply = await service.handle("record_facts", dict(WAGES))
+    assert "9876543210" not in str(reply["say"])
+    assert "98765 43210" not in str(reply["say"])
+    assert reply["next_field"] is None  # nothing left to ask: the number came with the call
+    fields = (await service.store.calls_for(PHONE))[0].state.fields
+    assert fields["phone"].value == "9876543210"
+    assert fields["phone"].status != "pending_confirm"
+
+
+async def test_the_letter_is_always_in_english() -> None:
+    service = make_service()
+    await service.handle("record_facts", WAGES)
+    await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
+    await service.handle("create_letter", {"caller_phone": PHONE, "letter_language": "hi"})
+    letter = (await service.store.calls_for(PHONE))[0].letter
+    assert letter is not None
+    assert letter["language"] == "en"
+
+
+async def test_once_confirmed_arzi_writes_the_letter_without_asking_which_language() -> None:
+    service = make_service()
+    await service.handle("record_facts", WAGES)
+    reply = await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
+    say = str(reply["say"]).lower()
+    assert "hindi" not in say
+    assert "english" not in say
+
+
+async def test_the_ready_letter_closing_says_sms_and_asks_if_anything_else() -> None:
+    service = make_service()
+    await service.handle("record_facts", WAGES)
+    await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
+    reply = await service.handle("create_letter", {"caller_phone": PHONE})
+    assert reply["say"] == (
+        "Your letter is ready. I have sent the letter to your number via SMS. "
+        "Is there anything else you'd like to talk about?"
+    )
+    assert reply["where_to_submit"]  # still returned for the website, just not spoken
+
+
+# ---------- facts in English letters ----------
+
+
+async def test_names_and_places_said_in_telugu_are_kept_in_english_letters() -> None:
+    seen: list[str] = []
+
+    async def romanize(text: str) -> str:
+        seen.append(text)
+        return {"బిర్లా కన్స్ట్రక్షన్స్": "Birla Constructions", "హైదరాబాద్": "Hyderabad"}[text]
+
+    service = make_service(romanize)
+    await service.handle(
+        "record_facts",
+        {
+            "caller_phone": PHONE,
+            "issue": "unpaid_wages",
+            "employer": "బిర్లా కన్స్ట్రక్షన్స్",
+            "location": "హైదరాబాద్",
+            "amount": "50000",
+        },
+    )
+    fields = (await service.store.calls_for(PHONE))[0].state.fields
+    assert fields["employer"].value == "Birla Constructions"
+    assert fields["location"].value == "Hyderabad"
+    assert fields["amount"].value == 50000  # numbers are never sent for transliteration
+    assert sorted(seen) == sorted(["బిర్లా కన్స్ట్రక్షన్స్", "హైదరాబాద్"])
+
+
+async def test_english_values_are_not_sent_for_transliteration() -> None:
+    async def romanize(text: str) -> str:
+        raise AssertionError(f"should not be called for {text!r}")
+
+    service = make_service(romanize)
+    await service.handle(
+        "record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages", "name": "Karthik"}
+    )
+    assert (await service.store.calls_for(PHONE))[0].state.fields["name"].value == "Karthik"
+
+
+async def test_a_failed_transliteration_keeps_what_the_caller_said() -> None:
+    async def romanize(text: str) -> str:
+        raise ProviderError("transliteration failed with status 500")
+
+    service = make_service(romanize)
+    reply = await service.handle(
+        "record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages", "name": "కార్తీక్"}
+    )
+    assert "say" in reply
+    assert (await service.store.calls_for(PHONE))[0].state.fields["name"].value == "కార్తీక్"
+
+
+# ---------- live updates ----------
+
+
+async def test_a_quiet_spell_does_not_end_the_live_updates() -> None:
+    hub = LiveHub()
+    sub = hub.subscribe(PHONE)
+    try:
+        assert await sub.next(within=0.01) is None  # nothing yet: a ping, not the end
+        hub.publish(PHONE, {"n": 1})
+        assert await sub.next(within=1) == {"n": 1}
+    finally:
+        sub.close()
+    hub.publish(PHONE, {"n": 2})  # no one is watching any more: nothing to deliver
+    await asyncio.sleep(0)
+
+
+async def test_skipping_a_must_have_fact_explains_and_asks_again() -> None:
+    service = make_service()
+    await service.handle("record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages"})
+    reply = await service.handle("mark_unknown", {"caller_phone": PHONE, "field": "amount"})
+    say = str(reply["say"])
+    assert "rough" in say.lower()
+    assert "amount" in say
+    assert say.endswith("Roughly how much money do they owe you?")  # the same fact, asked again
+    assert reply["refused"] == "amount"

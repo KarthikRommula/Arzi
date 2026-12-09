@@ -107,10 +107,8 @@ export class SarvamEngine {
     this.h.setMic(this.muted ? "muted" : "listening");
   }
 
-  // During a call the person asks Arzi aloud ("read my letter", "change the amount").
+  // During a call the person asks Arzi aloud to read the letter.
   listen() { this.h.setStatus(this.h.say("askArziToRead")); }
-  editByVoice() { this.h.setStatus(this.h.say("askArziToChange")); }
-  selectParagraph() {}
 
   async finish() {
     if (this.ended) return;

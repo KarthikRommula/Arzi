@@ -72,19 +72,22 @@ def display_value(key: str, value: object) -> str:
 SUBJECTS: dict[Lang, dict[IssueType, str]] = {
     "en": {
         IssueType.UNPAID_WAGES: "Subject: Complaint regarding non-payment of wages",
+        IssueType.FIRED_WITHOUT_NOTICE: "Subject: Complaint regarding termination without notice",
+        IssueType.PF_ESI_NOT_DEPOSITED: "Subject: Complaint regarding PF/ESI contributions not "
+        "deposited",
+        IssueType.INJURY_AT_WORK: "Subject: Complaint regarding injury at work and compensation",
+        IssueType.UNDERPAID: "Subject: Complaint regarding underpayment of wages",
         IssueType.PENSION_DELAY: "Subject: Complaint regarding delay in pension payment",
-        IssueType.ELECTRICITY: "Subject: Complaint regarding electricity service",
-        IssueType.GOV_BENEFIT: "Subject: Complaint regarding a government scheme benefit",
-        IssueType.PUBLIC_SERVICE: "Subject: Complaint regarding a public service",
-        IssueType.OTHER: "Subject: Complaint and request for action",
+        IssueType.OTHER: "Subject: Complaint regarding a problem at work",
     },
     "hi": {
         IssueType.UNPAID_WAGES: "विषय: मजदूरी का भुगतान न होने के संबंध में शिकायत",
+        IssueType.FIRED_WITHOUT_NOTICE: "विषय: बिना सूचना के काम से निकाले जाने के संबंध में शिकायत",
+        IssueType.PF_ESI_NOT_DEPOSITED: "विषय: पीएफ/ईएसआई अंशदान जमा न होने के संबंध में शिकायत",
+        IssueType.INJURY_AT_WORK: "विषय: काम के दौरान चोट और मुआवज़े के संबंध में शिकायत",
+        IssueType.UNDERPAID: "विषय: कम मजदूरी दिए जाने के संबंध में शिकायत",
         IssueType.PENSION_DELAY: "विषय: पेंशन भुगतान में देरी के संबंध में शिकायत",
-        IssueType.ELECTRICITY: "विषय: बिजली सेवा के संबंध में शिकायत",
-        IssueType.GOV_BENEFIT: "विषय: सरकारी योजना का लाभ न मिलने के संबंध में शिकायत",
-        IssueType.PUBLIC_SERVICE: "विषय: सार्वजनिक सेवा के संबंध में शिकायत",
-        IssueType.OTHER: "विषय: शिकायत एवं कार्रवाई हेतु अनुरोध",
+        IssueType.OTHER: "विषय: काम से जुड़ी समस्या के संबंध में शिकायत",
     },
 }
 
@@ -92,26 +95,31 @@ REQUESTS: dict[Lang, dict[IssueType, str]] = {
     "en": {
         IssueType.UNPAID_WAGES: "I humbly request you to look into this matter and help me "
         "receive my pending wages at the earliest.",
+        IssueType.FIRED_WITHOUT_NOTICE: "I humbly request you to look into this matter and help "
+        "me receive my pending dues and the compensation I am entitled to.",
+        IssueType.PF_ESI_NOT_DEPOSITED: "I humbly request you to look into this matter and "
+        "ensure that my contributions are deposited into my account at the earliest.",
+        IssueType.INJURY_AT_WORK: "I humbly request you to look into this matter and help me "
+        "receive my medical expenses and the compensation due to me.",
+        IssueType.UNDERPAID: "I humbly request you to look into this matter and help me receive "
+        "the full wages due to me.",
         IssueType.PENSION_DELAY: "I humbly request you to look into this matter and release "
         "my pending pension at the earliest.",
-        IssueType.ELECTRICITY: "I humbly request you to look into this matter and resolve "
-        "the problem at the earliest.",
-        IssueType.GOV_BENEFIT: "I humbly request you to look into this matter and help me "
-        "receive the benefit I am entitled to.",
-        IssueType.PUBLIC_SERVICE: "I humbly request you to look into this matter and take "
-        "the necessary action at the earliest.",
         IssueType.OTHER: "I humbly request you to look into this matter and take the "
         "necessary action at the earliest.",
     },
     "hi": {
         IssueType.UNPAID_WAGES: "अतः आपसे विनम्र निवेदन है कि इस मामले की जाँच कर मुझे मेरी "
         "बकाया मजदूरी शीघ्र दिलाने की कृपा करें।",
+        IssueType.FIRED_WITHOUT_NOTICE: "अतः आपसे विनम्र निवेदन है कि मुझे मेरा बकाया और उचित "
+        "मुआवज़ा दिलाने की कृपा करें।",
+        IssueType.PF_ESI_NOT_DEPOSITED: "अतः आपसे विनम्र निवेदन है कि मेरा अंशदान शीघ्र मेरे "
+        "खाते में जमा करवाने की कृपा करें।",
+        IssueType.INJURY_AT_WORK: "अतः आपसे विनम्र निवेदन है कि मुझे इलाज का खर्च और उचित "
+        "मुआवज़ा दिलाने की कृपा करें।",
+        IssueType.UNDERPAID: "अतः आपसे विनम्र निवेदन है कि मुझे मेरी पूरी मजदूरी दिलाने की कृपा करें।",
         IssueType.PENSION_DELAY: "अतः आपसे विनम्र निवेदन है कि इस मामले की जाँच कर मेरी "
         "बकाया पेंशन शीघ्र जारी करने की कृपा करें।",
-        IssueType.ELECTRICITY: "अतः आपसे विनम्र निवेदन है कि इस समस्या का शीघ्र समाधान करने की कृपा करें।",
-        IssueType.GOV_BENEFIT: "अतः आपसे विनम्र निवेदन है कि मुझे योजना का लाभ दिलाने की कृपा करें।",
-        IssueType.PUBLIC_SERVICE: "अतः आपसे विनम्र निवेदन है कि इस मामले में शीघ्र आवश्यक "
-        "कार्रवाई करने की कृपा करें।",
         IssueType.OTHER: "अतः आपसे विनम्र निवेदन है कि इस मामले में शीघ्र आवश्यक कार्रवाई करने की कृपा करें।",
     },
 }
@@ -121,60 +129,77 @@ def _intro_en(issue: IssueType, f: dict[str, Value]) -> str:
     who = f"I, {f['name']}," if "name" in f else "I"
     where = f" a resident of {f['location']}," if "location" in f else ""
     lead = f"{who}{where} wish to bring the following matter to your kind notice."
+    employer = str(f.get("employer", "my employer"))
+    span = f" for {f['period']} months" if "period" in f else ""
     if issue is IssueType.UNPAID_WAGES:
         by = f" by my employer, {f['employer']}" if "employer" in f else " by my employer"
         work = f", where I worked as {f['work_type']}" if "work_type" in f else ""
-        span = f" for {f['period']} months" if "period" in f else ""
         return f"{lead} I have not been paid my wages{span}{by}{work}."
+    if issue is IssueType.FIRED_WITHOUT_NOTICE:
+        when = f" on {f['since']}" if "since" in f else ""
+        worked = f", after working there for {f['period']} months" if "period" in f else ""
+        return f"{lead} I was removed from my job at {employer}{when} without any notice{worked}."
+    if issue is IssueType.PF_ESI_NOT_DEPOSITED:
+        scheme = str(f.get("scheme", "PF/ESI"))
+        each = (
+            f" of ₹{format_inr(f['amount'])} every month"
+            if isinstance(f.get("amount"), int)
+            else ""
+        )
+        return (
+            f"{lead} My employer, {employer}, has deducted my {scheme} contribution{each}{span} "
+            "from my salary, but has not deposited it."
+        )
+    if issue is IssueType.INJURY_AT_WORK:
+        when = f"On {f['since']}, while" if "since" in f else "While"
+        what = f": {f['problem']}" if "problem" in f else ""
+        return (
+            f"{lead} {when} working at {employer}, I was injured{what}. I have not received "
+            "proper treatment or compensation from my employer."
+        )
+    if issue is IssueType.UNDERPAID:
+        what = f": {f['problem']}" if "problem" in f else ""
+        return f"{lead} My employer, {employer}, has paid me less than what is due{span}{what}."
     if issue is IssueType.PENSION_DELAY:
         office = f" from {f['pension_office']}" if "pension_office" in f else ""
-        span = f" for {f['period']} months" if "period" in f else ""
         return f"{lead} My pension{office} has not been paid{span}."
-    if issue is IssueType.ELECTRICITY:
-        acct = f" (consumer number {f['consumer_number']})" if "consumer_number" in f else ""
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} I am facing a problem with my electricity connection{acct}{problem}."
-    if issue is IssueType.GOV_BENEFIT:
-        scheme = f" under {f['scheme']}" if "scheme" in f else " under a government scheme"
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} I have not received the benefit due to me{scheme}{problem}."
-    if issue is IssueType.PUBLIC_SERVICE:
-        service = f" with the {f['service']} service" if "service" in f else ""
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} I am facing a problem{service}{problem}."
     against = f" against {f['against']}" if "against" in f else ""
     problem = f": {f['problem']}" if "problem" in f else ""
-    return f"{lead} I wish to make a complaint{against}{problem}."
+    return f"{lead} I wish to make a complaint about a problem at work{against}{problem}."
 
 
 def _intro_hi(issue: IssueType, f: dict[str, Value]) -> str:
     who = f"मैं, {f['name']}," if "name" in f else "मैं"
     where = f" निवासी {f['location']}," if "location" in f else ""
     lead = f"{who}{where} आपका ध्यान निम्नलिखित विषय की ओर आकर्षित करना चाहता/चाहती हूँ।"
+    employer = str(f.get("employer", "मेरे नियोक्ता"))
+    span = f" {f['period']} महीनों से" if "period" in f else ""
     if issue is IssueType.UNPAID_WAGES:
         by = f"मेरे नियोक्ता {f['employer']} ने" if "employer" in f else "मेरे नियोक्ता ने"
         work = f" (जहाँ मैं {f['work_type']} का काम करता/करती था/थी)" if "work_type" in f else ""
-        span = f" {f['period']} महीनों से" if "period" in f else ""
         return f"{lead} {by}{work}{span} मेरी मजदूरी का भुगतान नहीं किया है।"
+    if issue is IssueType.FIRED_WITHOUT_NOTICE:
+        when = f" {f['since']} को" if "since" in f else ""
+        return f"{lead} मुझे {employer} से{when} बिना किसी सूचना के काम से निकाल दिया गया।"
+    if issue is IssueType.PF_ESI_NOT_DEPOSITED:
+        scheme = str(f.get("scheme", "पीएफ/ईएसआई"))
+        return (
+            f"{lead} मेरे नियोक्ता {employer} ने{span} मेरी तनख्वाह से {scheme} अंशदान काटा, "
+            "परंतु जमा नहीं किया।"
+        )
+    if issue is IssueType.INJURY_AT_WORK:
+        when = f" {f['since']} को" if "since" in f else ""
+        what = f": {f['problem']}" if "problem" in f else ""
+        return f"{lead}{when} {employer} में काम करते समय मुझे चोट लगी{what}।"
+    if issue is IssueType.UNDERPAID:
+        what = f": {f['problem']}" if "problem" in f else ""
+        return f"{lead} मेरे नियोक्ता {employer} ने{span} मुझे देय से कम मजदूरी दी है{what}।"
     if issue is IssueType.PENSION_DELAY:
         office = f" ({f['pension_office']})" if "pension_office" in f else ""
-        span = f" {f['period']} महीनों से" if "period" in f else ""
         return f"{lead} मेरी पेंशन{office}{span} नहीं मिली है।"
-    if issue is IssueType.ELECTRICITY:
-        acct = f" (उपभोक्ता संख्या {f['consumer_number']})" if "consumer_number" in f else ""
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} मेरे बिजली कनेक्शन{acct} में समस्या है{problem}।"
-    if issue is IssueType.GOV_BENEFIT:
-        scheme = f" {f['scheme']} के अंतर्गत" if "scheme" in f else " सरकारी योजना के अंतर्गत"
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} मुझे{scheme} मिलने वाला लाभ नहीं मिला है{problem}।"
-    if issue is IssueType.PUBLIC_SERVICE:
-        service = f" {f['service']} सेवा में" if "service" in f else ""
-        problem = f": {f['problem']}" if "problem" in f else ""
-        return f"{lead} मुझे{service} समस्या का सामना करना पड़ रहा है{problem}।"
     against = f" {f['against']} के विरुद्ध" if "against" in f else ""
     problem = f": {f['problem']}" if "problem" in f else ""
-    return f"{lead} मैं{against} शिकायत दर्ज करना चाहता/चाहती हूँ{problem}।"
+    return f"{lead} मैं काम से जुड़ी समस्या के बारे में{against} शिकायत दर्ज करना चाहता/चाहती हूँ{problem}।"
 
 
 def _times(count: Value) -> str:
@@ -187,14 +212,28 @@ def _times(count: Value) -> str:
 
 def _details(lang: Lang, issue: IssueType, f: dict[str, Value]) -> str:
     sentences: list[str] = []
-    if "amount" in f and isinstance(f["amount"], int):
+    # PF/ESI says the monthly cut in its opening sentence; an injury's amount is medical costs
+    if (
+        "amount" in f
+        and isinstance(f["amount"], int)
+        and issue is not IssueType.PF_ESI_NOT_DEPOSITED
+    ):
         money = format_inr(f["amount"])
-        sentences.append(
-            f"The total amount due to me is ₹{money}."
-            if lang == "en"
-            else f"मेरी कुल बकाया राशि ₹{money} है।"
-        )
-    if "since" in f:
+        if issue is IssueType.INJURY_AT_WORK:
+            sentences.append(
+                f"My medical expenses so far are ₹{money}."
+                if lang == "en"
+                else f"अब तक मेरे इलाज का खर्च ₹{money} है।"
+            )
+        else:
+            sentences.append(
+                f"The total amount due to me is ₹{money}."
+                if lang == "en"
+                else f"मेरी कुल बकाया राशि ₹{money} है।"
+            )
+    # being let go and an accident give their date in the opening sentence
+    dated = (IssueType.FIRED_WITHOUT_NOTICE, IssueType.INJURY_AT_WORK)
+    if "since" in f and issue not in dated:
         sentences.append(
             f"This problem has continued since {f['since']}."
             if lang == "en"
@@ -223,14 +262,14 @@ def build_letter(state: IntakeState, today: date) -> Letter:
     f = known_facts(state)
 
     if lang == "en":
-        to_lines = ["To,", str(f.get("addressee", "The Concerned Officer"))]
+        to_lines = ["To,", "The Concerned Officer"]
         salutation = "Respected Sir/Madam,"
         sign = "Yours faithfully,"
         phone_label = "Phone"
         id_label = "Employee ID"
         intro = _intro_en(issue, f)
     else:
-        to_lines = ["सेवा में,", str(f.get("addressee", "संबंधित अधिकारी"))]
+        to_lines = ["सेवा में,", "संबंधित अधिकारी"]
         salutation = "महोदय/महोदया,"
         sign = "भवदीय,"
         phone_label = "फ़ोन"

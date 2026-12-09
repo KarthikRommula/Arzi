@@ -14,16 +14,13 @@ READ_BACK: dict[str, str] = {
     "period": "it has been {v}",
     "location": "you live in {v}",
     "work_type": "you worked as {v}",
-    "addressee": "the letter goes to {v}",
     "complaints_made": "you have already asked {v}",
     "phone": "the office can reach you on {v}",
     "pension_office": "your pension comes from {v}",
     "ppo_number": "your PPO number is {v}",
-    "consumer_number": "your consumer number is {v}",
     "problem": "the problem is {v}",
     "since": "it has been happening since {v}",
     "scheme": "it's about the {v} scheme",
-    "service": "it's about {v}",
     "against": "the complaint is against {v}",
 }
 
@@ -36,23 +33,112 @@ FIELD_NAMES: dict[str, str] = {
     "period": "how many months",
     "location": "where you live",
     "work_type": "the kind of work",
-    "addressee": "who the letter goes to",
     "complaints_made": "how many times you asked",
     "phone": "the phone number",
     "pension_office": "the pension office",
     "ppo_number": "the PPO number",
-    "consumer_number": "the consumer number",
     "problem": "the problem",
     "since": "since when",
     "scheme": "the scheme",
-    "service": "the service",
     "against": "who it's against",
 }
 
+# Where a fact means something else for one kind of complaint, it is read back and named in
+# those words ("they owe you" is wrong for a PF cut; "since" is the day someone was let go).
+ISSUE_READ_BACK: dict[str, dict[str, str]] = {
+    "fired_without_notice": {
+        "employer": "you worked for {v}",
+        "since": "you were asked to leave on {v}",
+        "period": "you had worked there for {v}",
+        "amount": "they still owe you {v}",
+    },
+    "pf_esi_not_deposited": {
+        "scheme": "it's about your {v}",
+        "period": "it has not been deposited for {v}",
+        "amount": "{v} was cut from your salary each month",
+    },
+    "injury_at_work": {
+        "employer": "you work for {v}",
+        "since": "it happened on {v}",
+        "problem": "{v}",
+        "amount": "your medical costs are {v}",
+    },
+    "underpaid": {
+        "problem": "about your pay: {v}",
+        "period": "this has gone on for {v}",
+        "amount": "in total they owe you {v}",
+    },
+    "other": {"problem": "the problem is {v}", "against": "it is about {v}"},
+}
+ISSUE_FIELD_NAMES: dict[str, dict[str, str]] = {
+    "pf_esi_not_deposited": {"scheme": "whether it's PF or ESI", "amount": "the monthly cut"},
+    "fired_without_notice": {"since": "the day you were asked to leave"},
+    "injury_at_work": {"since": "the day it happened", "problem": "what happened"},
+    "underpaid": {"problem": "what you're paid and what you should be paid"},
+}
+
+
+_ONES = [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+]
+_TENS = ["_", "_", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+# Indian grouping, largest first: crore (10^7), lakh (10^5), thousand, hundred.
+_UNITS = ((10_000_000, "crore"), (100_000, "lakh"), (1000, "thousand"), (100, "hundred"))
+
+
+def _below_hundred(n: int) -> str:
+    if n < 20:
+        return _ONES[n]
+    tens, ones = divmod(n, 10)
+    return _TENS[tens] + (f"-{_ONES[ones]}" if ones else "")
+
+
+def rupees_in_words(amount: int) -> str:
+    """An amount in English words in the Indian system: 150000 -> "one lakh fifty thousand".
+
+    The agent turns the reply into the caller's language itself; given digits such as
+    "₹50,000" it once said "five thousand" in Telugu. Words leave it nothing to convert.
+    """
+    if amount < 100:
+        return _below_hundred(amount)
+    parts: list[str] = []
+    rest = amount
+    for size, name in _UNITS:
+        count, rest = divmod(rest, size)
+        if count:
+            parts.append(f"{rupees_in_words(count)} {name}")
+    if rest:
+        parts.append(_below_hundred(rest))
+    return " ".join(parts)
+
 
 def spoken_value(field: str, value: object) -> str:
-    """A value as a person would say it: grouped phone digits, months and times with units."""
+    """A value as a person would say it: amounts in words, grouped phone digits, units."""
     text = str(value)
+    if field == "amount":
+        digits = "".join(ch for ch in text if ch.isdigit())
+        if digits and text.lstrip("₹").replace(",", "").isdigit():
+            return f"{rupees_in_words(int(digits))} rupees ({text})"
+        return text
     if field == "phone" and text.isdigit() and len(text) == 10:
         return f"{text[:5]} {text[5:]}"
     if field == "period" and text.isdigit():
@@ -62,14 +148,15 @@ def spoken_value(field: str, value: object) -> str:
     return text
 
 
-def read_back(items: list[dict[str, object]]) -> str:
-    """The details as two-clause sentences, then one question."""
-    clauses = [
-        READ_BACK.get(str(i["field"]), str(i["field"]) + " is {v}").format(
-            v=spoken_value(str(i["field"]), i["value"])
-        )
-        for i in items
-    ]
+def read_back(items: list[dict[str, object]], issue: object = None) -> str:
+    """The details as two-clause sentences, worded for the kind of complaint, then one question."""
+    worded = ISSUE_READ_BACK.get(str(issue), {})
+
+    def clause(field: str, value: object) -> str:
+        template = worded.get(field) or READ_BACK.get(field, field + " is {v}")
+        return template.format(v=spoken_value(field, value))
+
+    clauses = [clause(str(i["field"]), i["value"]) for i in items]
     sentences = []
     for n in range(0, len(clauses), 2):
         pair = " and ".join(clauses[n : n + 2])
@@ -84,8 +171,14 @@ def say_status(status: dict[str, object]) -> str:
     refused = status.get("refused")
     if refused == "name":
         return "I'll need your name for the letter. What's your full name?"
-    if refused:
+    if refused == "phone":
         return "The office will need a number to reach you. Which number should they call?"
+    if refused:
+        # A fact the complaint is about: explain why it is needed, then ask the same question.
+        named = ISSUE_FIELD_NAMES.get(str(status.get("issue")), {})
+        what = named.get(str(refused)) or FIELD_NAMES.get(str(refused), "that")
+        ask = str(status.get("next_question_hint") or "")
+        return f"I'll need {what} to write this letter. A rough answer is fine. {ask}".strip()
     if status.get("ask_which"):
         return "No problem. Which part should I fix?"
     rejected = status.get("rejected") or []
@@ -94,37 +187,49 @@ def say_status(status: dict[str, object]) -> str:
         return f"Sorry, I didn't quite catch {what}. Could you say it once more?"
     items = status.get("read_back") or []
     if isinstance(items, list) and items:
-        return read_back(items)
+        return read_back(items, status.get("issue"))
     hint = status.get("next_question_hint")
     if hint:
         return str(hint)
     if status.get("complete") and not status.get("letter_ready"):
-        return "Thank you, that's everything I need. Shall I write your letter now?"
+        return "Thank you, I have everything I need. I'll write your letter now."
     if not status.get("issue"):
         return "Please tell me what happened."
     return "Thank you. Is there anything else you'd like to add?"
 
 
 def say_letter_created(result: dict[str, object]) -> str:
-    """After the letter is written (or refused because details are still missing)."""
+    """After the letter is written (or refused because details are still missing): the letter is
+    ready, then one question; when the caller has nothing else, Arzi says goodbye and ends.
+
+    The SMS line is the wording the product owner asked for; no SMS is sent yet. Where to submit
+    the letter is still returned (``where_to_submit``) for the website, just not spoken.
+    """
     if not result.get("letter_ready"):
         return say_status(result)
-    where = str(result.get("where_to_submit") or "")
-    return f"Your letter is ready. {where} Would you like me to read it to you?"
+    return (
+        "Your letter is ready. I have sent the letter to your number via SMS. "
+        "Is there anything else you'd like to talk about?"
+    )
 
 
-def say_edit(result: dict[str, object]) -> str:
-    """After a change to the letter."""
-    if result.get("applied"):
-        return "Done, I've made that change. Is there anything else you'd like to change?"
-    return "Sorry, that didn't change anything. Could you tell me the new detail once more?"
+def say_letter_final() -> str:
+    """When a change is asked for after the letter is written: a written letter is final.
+
+    Every detail was read back and agreed before the letter was written; if one is still wrong,
+    a new call makes a new letter rather than editing the old one.
+    """
+    return (
+        "Your letter is final now, so I can't change it. "
+        "If something in it is wrong, please call again and I'll write a new letter with you."
+    )
 
 
 def say_letter(letter_text: str) -> str:
-    """The letter read aloud, followed by the next question."""
+    """The letter read aloud; a written letter is final, so no change is offered."""
     if not letter_text:
         return "I haven't written the letter yet. Shall I write it now?"
     return (
         f"Here's your letter. {letter_text} That's the whole letter. "
-        "Would you like to change anything?"
+        "It's saved under your phone number."
     )

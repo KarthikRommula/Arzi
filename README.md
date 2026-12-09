@@ -15,7 +15,7 @@ formal complaint: daily-wage workers, farmers, domestic workers, pensioners. The
 
 **Call Arzi:** +91 80 6427 4500 (any phone in India, any time).
 
-**Website:** https://arzi.x6v3mqbst7ws2.ap-south-1.cs.amazonlightsail.com/ (type your phone number, tap the mic).
+**Website:** https://arzi.online (type your phone number, tap the mic).
 
 Built for the Scaler × Wispr Flow **Build for Bharat** hackathon.
 
