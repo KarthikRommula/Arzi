@@ -17,7 +17,7 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 | **HTML, CSS, JavaScript** | The landing page, the app and the history pages, no framework | `src/arzi/web/static/` |
 | **Geist and Noto Sans (Google Fonts)** | Geist for all Latin text; Noto Sans for Telugu, Hindi, Tamil and Kannada | `landing.css`, `styles.css` |
 | **Bulbul demo recordings** | The landing page's demo call (10 MP3 lines, Arzi in Kavitha's voice) | `src/arzi/web/static/voice/demo/` |
-| **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/app.html`, `history.html` |
+| **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/app.html` (the letter screen and History) |
 | **AWS Lightsail container service** | Runs the server (nano, Mumbai) | Service `arzi`; rolled out by the deploy workflow |
 | **Docker** | The server's image (`python:3.14-slim`) | `Dockerfile` |
 | **Amazon ECR** | Stores the images (`arzi-web:<commit>`) | Pushed by the deploy workflow |

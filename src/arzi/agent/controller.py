@@ -29,7 +29,6 @@ class IntakeController:
     def __init__(self, state: IntakeState, today: Callable[[], date] = date.today) -> None:
         self.state = state
         self.letter: Letter | None = None
-        self.translation: dict[str, object] | None = None
         self.selected_paragraph: int | None = None
         self._today = today
 
@@ -128,7 +127,6 @@ class IntakeController:
         if letter_language in ("en", "hi"):
             self.state.letter_language = letter_language  # type: ignore[assignment]
         self.letter = build_letter(self.state, self._today())
-        self.translation = None
         return {
             "letter_ready": True,
             "paragraphs": len(self.letter.paragraphs),
@@ -146,8 +144,6 @@ class IntakeController:
         before = self.letter.text() if self.letter else ""
         self.state, self.letter = apply_edit(self.state, edit, self._today())
         applied = self.letter.text() != before
-        if applied:
-            self.translation = None
         result: dict[str, object] = {"applied": applied, "letter": self.letter.text()}
         if not applied:
             result["hint"] = "Nothing changed. Ask the user to say the new value again clearly."
@@ -176,6 +172,5 @@ class IntakeController:
         return {
             "state": self.state.model_dump(mode="json"),
             "letter": letter,
-            "translation": self.translation,
             "ui": self.ui(),
         }

@@ -1,0 +1,108 @@
+
+<svg
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:sodipodi="http://inkscape.sourceforge.net/DTD/sodipodi-0.dtd"
+    xmlns:ns1="http://sozi.baierouge.fr"
+    xmlns:cc="http://web.resource.org/cc/"
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns="http://www.w3.org/2000/svg"
+    id="svg1"
+    sodipodi:docbase="/home/danny/work/kde/koffice/templates/kugar"
+    inkscape:export-ydpi="72"
+    viewBox="0 0 60 60"
+    inkscape:export-xdpi="72"
+    version="1.0"
+    sodipodi:docname="crsc-action-template_us.svg"
+    inkscape:export-filename="/home/danny/work/kde/koffice/templates/kugar/cr48-action-template_us.png"
+    inkscape:version="0.4"
+    sodipodi:version="0.3"
+    _SVGFile__filename="oldscale/actions/aobottom.svg"
+    y="0"
+    x="0"
+  ><g
+      id="g2080"
+      transform="matrix(1 0 0 1 -.37266 -.37266)"
+    ><g
+        id="g2079"
+        transform="matrix(1 0 0 1 -1.2 -1.2)"
+      ><path
+          id="path2077"
+          sodipodi:nodetypes="cccccc"
+          style="stroke-linejoin:round;color:#0E396A;display:block;stroke:#FCFBF8;stroke-linecap:round;stroke-width:7.1;fill:none"
+          d="m11.8 54.4v-48.8h27.7l8.8 8.8v39.9h-36.5z"
+      /><path
+          id="rect1089"
+          sodipodi:nodetypes="cccccc"
+          style="stroke-linejoin:round;color:#0E396A;display:block;stroke:#0E396A;stroke-linecap:round;stroke-width:2.4;fill:#FCFBF8"
+          d="m11.8 54.4v-48.8h27.7l8.8 8.8v39.9h-36.5z"
+      /><path
+          id="path1713"
+          sodipodi:nodetypes="cccc"
+          style="stroke-linejoin:round;color:#0E396A;display:block;stroke:#0E396A;stroke-linecap:round;stroke-width:2.4;fill:#0E396A"
+          d="m39.4 14.4v-8.8l8.8 8.8h-8.8z"
+      /></g
+    ><path
+        id="path1326"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m17.2 11.2h8.6"
+    /><path
+        id="path2086"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m17.2 22.2h8.6"
+    /><path
+        id="path2088"
+        sodipodi:nodetypes="cc"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m27.2 27.2h15.6"
+    /><path
+        id="path2090"
+        sodipodi:nodetypes="cc"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m17.2 32.2h25.6"
+    /><path
+        id="path2092"
+        sodipodi:nodetypes="cc"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m17.2 42.2h17.6"
+    /><path
+        id="path2094"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m25.7 48.2h8.6"
+    /><path
+        id="path2110"
+        sodipodi:nodetypes="cc"
+        style="stroke-linejoin:round;stroke:#0E396A;stroke-linecap:round;stroke-width:2.5;fill:none"
+        d="m17.2 37.2h25.6"
+    /></g
+  ><metadata
+    ><rdf:RDF
+      ><cc:Work
+        ><dc:format
+          >image/svg+xml</dc:format
+        ><dc:type
+            rdf:resource="http://purl.org/dc/dcmitype/StillImage"
+        /><cc:license
+            rdf:resource="http://creativecommons.org/licenses/publicdomain/"
+        /><dc:publisher
+          ><cc:Agent
+              rdf:about="http://openclipart.org/"
+            ><dc:title
+              >Openclipart</dc:title
+            ></cc:Agent
+          ></dc:publisher
+        ></cc:Work
+      ><cc:License
+          rdf:about="http://creativecommons.org/licenses/publicdomain/"
+        ><cc:permits
+            rdf:resource="http://creativecommons.org/ns#Reproduction"
+        /><cc:permits
+            rdf:resource="http://creativecommons.org/ns#Distribution"
+        /><cc:permits
+            rdf:resource="http://creativecommons.org/ns#DerivativeWorks"
+        /></cc:License
+      ></rdf:RDF
+    ></metadata
+  ></svg
+>

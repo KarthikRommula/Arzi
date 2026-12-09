@@ -281,8 +281,9 @@ body.in-call .help-btn { display: none; }
 
 /* whose turn it is (or that the call ended): always just above the buttons it is about */
 .callbar {
-  position: sticky; bottom: 0; margin: auto calc(-1 * var(--gutter)) calc(-1 * var(--space-5));
-  padding: var(--space-5) var(--gutter) max(var(--space-5), env(safe-area-inset-bottom));
+  position: sticky; bottom: 0; margin: auto calc(-1 * var(--card-px, var(--gutter))) calc(-1 * var(--card-pb, var(--space-5)));
+  border-radius: 0 0 var(--card-r, 0) var(--card-r, 0);
+  padding: var(--space-5) var(--card-px, var(--gutter)) max(var(--space-5), env(safe-area-inset-bottom));
   display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
   background: linear-gradient(rgba(252, 251, 248, 0), var(--color-bg) 20px);
 }
@@ -308,15 +309,6 @@ body.in-call .help-btn { display: none; }
 .giant.playing { animation: listen 1.4s ease-in-out infinite; }
 .submit-hint { display: flex; gap: var(--space-3); align-items: flex-start; margin-top: var(--space-4); font-size: var(--text-body); }
 .submit-hint svg { color: var(--color-talk); }
-/* letter / translation: a segmented control, the same shape as the language track */
-.tabs { display: inline-flex; gap: var(--space-1); margin-top: var(--space-5); padding: var(--space-1); border-radius: var(--radius-md); background: var(--color-bg-soft); align-self: start; }
-.tab {
-  font-size: var(--text-body); font-weight: var(--weight-medium); min-height: 40px; padding: 0 var(--space-4);
-  border-radius: var(--radius-control); border: 0; background: transparent; color: var(--color-ink-2);
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
-}
-.tab:hover { color: var(--color-ink); }
-.tab.active { background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-raised); }
 /* the letter: a white sheet with the card shadow */
 .paper {
   margin: var(--space-5) 0; padding: var(--space-5) var(--space-4); background: var(--color-surface); border: 1px solid transparent;
@@ -390,7 +382,7 @@ body.in-call .help-btn { display: none; }
 }
 .sheet-body {
   width: 100%; max-width: var(--page); background: var(--color-bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  padding: var(--space-5) var(--gutter) max(var(--space-5), env(safe-area-inset-bottom)); position: relative;
+  padding: var(--space-5) var(--card-px, var(--gutter)) max(var(--space-5), env(safe-area-inset-bottom)); position: relative;
   animation: rise-in var(--dur-enter) var(--ease) both;
 }
 .guide .sheet-body { min-height: 70dvh; display: grid; grid-template-rows: 1fr auto auto; gap: var(--space-5); }
@@ -469,6 +461,80 @@ body.in-call .help-btn { display: none; }
   main { padding-top: var(--space-6); }
 }
 
+/* ---------- the landing page's design system with the app's own colours: each screen's band takes
+   one of the landing page's "How it works" panels (its gradient and faint motif) and the art that
+   fits the screen; the title sits on the band in ink; the content floats in a card (the landing
+   .feature-card). Home: confirm (green, go). Call: speak (sky, Arzi talking). Letter and
+   My letters: petition (lilac, ruled lines). History: history (peach, lattice). Phones: a shorter
+   band, no art. ---------- */
+.app-band {
+  position: relative; isolation: isolate; height: 280px; margin: var(--space-2) var(--space-2) 0;
+  border-radius: var(--radius-xl); background: linear-gradient(160deg, #e3f4dc 0%, #f6f3e2 55%, #fde3cc 100%); overflow: hidden; pointer-events: none;
+}
+.app-band::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-radial-gradient(circle at 88% 12%, transparent 0 22px, rgba(7, 140, 80, 0.10) 22px 24px); }
+.app-band[data-screen="talk"] { background: linear-gradient(160deg, #c1defe 0%, #e3e6fb 55%, #f3e6fb 100%); }
+.app-band[data-screen="talk"]::before { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22360%22%20height%3D%22220%22%20viewBox%3D%220%200%20360%20220%22%3E%3Cg%20fill%3D%22%238fa8f2%22%20fill-opacity%3D%22.38%22%3E%3Crect%20x%3D%228%22%20y%3D%2280.0%22%20width%3D%2212%22%20height%3D%2260%22%20rx%3D%226%22/%3E%3Crect%20x%3D%2230%22%20y%3D%2250.0%22%20width%3D%2212%22%20height%3D%22120%22%20rx%3D%226%22/%3E%3Crect%20x%3D%2252%22%20y%3D%2265.0%22%20width%3D%2212%22%20height%3D%2290%22%20rx%3D%226%22/%3E%3Crect%20x%3D%2274%22%20y%3D%2230.0%22%20width%3D%2212%22%20height%3D%22160%22%20rx%3D%226%22/%3E%3Crect%20x%3D%2296%22%20y%3D%2275.0%22%20width%3D%2212%22%20height%3D%2270%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22118%22%20y%3D%2245.0%22%20width%3D%2212%22%20height%3D%22130%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22140%22%20y%3D%2220.0%22%20width%3D%2212%22%20height%3D%22180%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22162%22%20y%3D%2260.0%22%20width%3D%2212%22%20height%3D%22100%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22184%22%20y%3D%2240.0%22%20width%3D%2212%22%20height%3D%22140%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22206%22%20y%3D%2270.0%22%20width%3D%2212%22%20height%3D%2280%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22228%22%20y%3D%2225.0%22%20width%3D%2212%22%20height%3D%22170%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22250%22%20y%3D%2255.0%22%20width%3D%2212%22%20height%3D%22110%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22272%22%20y%3D%2280.0%22%20width%3D%2212%22%20height%3D%2260%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22294%22%20y%3D%2235.0%22%20width%3D%2212%22%20height%3D%22150%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22316%22%20y%3D%2265.0%22%20width%3D%2212%22%20height%3D%2290%22%20rx%3D%226%22/%3E%3Crect%20x%3D%22338%22%20y%3D%2250.0%22%20width%3D%2212%22%20height%3D%22120%22%20rx%3D%226%22/%3E%3C/g%3E%3C/svg%3E") center / 92% auto no-repeat; }
+.app-band[data-screen="letter"], .app-band[data-screen="history"] { background: linear-gradient(160deg, #ebe3fd 0%, #f1ecfd 50%, #dfeafe 100%); }
+.app-band[data-screen="letter"]::before, .app-band[data-screen="history"]::before { background: repeating-linear-gradient(transparent 0 27px, rgba(106, 75, 196, 0.12) 27px 28px); }
+.app-band[data-screen="calls"] { background: linear-gradient(160deg, #fde8d6 0%, #fdf1e7 50%, #f9e2ee 100%); }
+.app-band[data-screen="calls"]::before { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2248%22%20height%3D%2248%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23c25a12%22%20stroke-opacity%3D%22.16%22%20stroke-width%3D%221.5%22%3E%3Cpath%20d%3D%22M24%204l20%2020-20%2020L4%2024z%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%220%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%220%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%2248%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2248%22%20r%3D%227%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px repeat; }
+/* the voice bars are drawn for a small panel; across the wide band they repeat smaller and softer */
+.app-band[data-screen="talk"]::before { background-size: 360px auto; background-repeat: repeat-x; background-position: center; opacity: .5; }
+main { position: relative; z-index: 1; margin-top: -248px; }
+/* the title, on the band, in ink */
+.screen > .page-head { margin: var(--space-4) 0 var(--space-5); text-align: center; color: var(--color-ink); }
+.screen > .page-head .screen-title { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); line-height: 1.1; letter-spacing: -1px; }
+/* the status line: a white chip, like the landing page's chips */
+.screen > .page-head .page-sub, .screen > .page-head .page-sub.done {
+  justify-self: center; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
+  background: var(--color-surface); color: var(--color-ink-2); box-shadow: var(--shadow-raised);
+}
+.screen > .page-head .page-sub.done { color: var(--color-go-strong); }
+.screen > .page-head .page-sub:empty { display: none; }
+/* the content, in the floating card */
+#screen-home, #screen-talk, .screen-card {
+  background: var(--color-bg); border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+  padding: var(--space-5) var(--space-4);
+}
+#screen-home, #screen-talk { margin-top: var(--space-4); }
+#screen-talk { --card-px: var(--space-4); --card-pb: var(--space-5); --card-r: var(--radius-xl); }
+@media (min-width: 900px) {
+  .app-band { height: 460px; margin: var(--space-3) var(--space-2) 0; border-radius: var(--radius-card); }
+  main { margin-top: -420px; }
+  #screen-home, #screen-talk, .screen-card { border-radius: var(--radius-card); padding: var(--space-6); }
+  #screen-talk { --card-px: var(--space-6); --card-pb: var(--space-6); --card-r: var(--radius-card); }
+}
+/* the art: each screen has its own pair, one either side of the card (desktop), tilted in mirror.
+   Home: a microphone and a speech bubble. The call: a handset and Arzi's reply. The letter: a pen
+   nib and an "Approved" seal. My letters: a folder and pages. History: an hourglass and a clock. */
+.band-art { display: none; position: absolute; height: auto; filter: drop-shadow(0 8px 16px rgba(7, 26, 49, .16)); }
+.n-mic { width: auto; height: 150px; } .n-bubble { width: 150px; } .n-handset { width: 120px; }
+.n-bubble-solid { width: 150px; } .n-nib { width: 110px; } .n-approved { width: 150px; }
+.n-folder { width: 150px; } .n-pages { width: 190px; } .n-hourglass { width: auto; height: 160px; } .n-clock { width: 150px; }
+@media (min-width: 1100px) {
+  [data-screen="home"] .n-mic, [data-screen="talk"] .n-handset, [data-screen="letter"] .n-nib,
+  [data-screen="history"] .n-folder, [data-screen="calls"] .n-hourglass {
+    display: block; left: 8%; top: var(--space-8); rotate: -6deg;
+  }
+  [data-screen="home"] .n-bubble, [data-screen="talk"] .n-bubble-solid, [data-screen="letter"] .n-approved,
+  [data-screen="history"] .n-pages, [data-screen="calls"] .n-clock {
+    display: block; right: 8%; top: calc(var(--space-8) + var(--space-5)); rotate: 6deg;
+  }
+}
+/* ---------- History (calls.js): one call's transcript and its letter tools ---------- */
+/* the call, line by line: Arzi on the left in cobalt's soft tint, the caller on the right in green's */
+.transcript { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.transcript li { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); font-size: var(--text-body); line-height: 1.45; }
+.transcript li.agent { background: var(--color-talk-soft); justify-self: start; }
+.transcript li.user { background: var(--color-go-soft); justify-self: end; }
+.transcript li .en { display: block; margin-top: var(--space-1); font-size: var(--text-sm); color: var(--color-muted); }
+#screen-calls .paper { margin: var(--space-3) 0; }
+.letter-tools { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+/* printing one letter from History: only the copy in #printArea goes to paper */
+@media print {
+  body.printing-letter > *:not(#printArea) { display: none !important; }
+  body.printing-letter #printArea { position: static; width: auto; }
+}
 /* ---------- small phones and preferences ---------- */
 @media (max-width: 420px) {
   .stats.six { grid-template-columns: repeat(2, 1fr); }
@@ -477,6 +543,9 @@ body.in-call .help-btn { display: none; }
   :root { --gutter: 12px; --text-title: 1.5rem; }
   .lang-chips .glyph { font-size: var(--text-headline); }
   .facts li { font-size: var(--text-body); }
+  /* room for a whole 10-digit number beside the lookup button at 320px */
+  .screen-card { padding-inline: var(--space-3); }
+  .phone-field input { padding-right: var(--space-2); letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media (prefers-contrast: more) { :root { --color-muted: #2b2f38; --color-line: #8a90a0; } }

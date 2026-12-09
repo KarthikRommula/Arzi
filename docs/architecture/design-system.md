@@ -1,7 +1,7 @@
 # Arzi design system
 
-One system for every Arzi screen: the landing page (`index.html`), the app (`app.html`) and the
-call history (`history.html`). The landing page is the reference; where the app differs today,
+One system for every Arzi screen: the landing page (`index.html`) and the app (`app.html`,
+whose History tab is the call history). The landing page is the reference; where the app differs today,
 the [migration](#moving-the-app-onto-the-system) section says how it moves over.
 
 The rules exist for one reason: **Arzi is used by people who may read little, speak several
@@ -207,6 +207,14 @@ breathing mic, pulse) loops at 1s or slower. **Everything stops under
   people standing together, and the places their petitions go (offices, post boxes), plus Indian
   landmarks in the closing card. Draw every figure for Arzi; reference images guide the subject
   and mood only, never the drawing itself.
+- **Line drawings:** the hero's pieces are white ink line (2.2 outlines, 1.1-1.8 details, round
+  caps and joins) with a faint fill for form and white hatching (`pt-shade`) for shade. Every
+  subject is Arzi's own: the village, the woman speaking, the petition, the office. People come
+  from [Open Peeps](https://openpeeps.com) by Pablo Stanley (CC0) (`img/peeps/`). The story's
+  main person keeps the illustrator's look: navy ink (`--navy`) on magnolia paper, so a figure
+  with solid hair or clothes never turns into a white blob. Objects come from public-domain (CC0) line art such as
+  OpenClipart/FreeSVG, turned white (`img/art/`). Use only free, properly drawn pieces that belong
+  to Arzi's story; leave a subject out rather than fake it.
 - **Build:** inline SVG or SVG files (crisp at any size, a few KB, recolour with CSS). Raster
   images only as WebP, never upscaled past their pixels.
 - **Accessibility:** decorative art sits in a container with `aria-hidden="true"` (or
@@ -243,12 +251,28 @@ breathing mic, pulse) loops at 1s or slower. **Everything stops under
 
 ## Moving the app onto the system
 
-**Done for the app and history (2026-12-09).** `tokens.css` holds every token; `app.html` and
-`history.html` load it before `styles.css`. `styles.css` was rewritten so each rule appears
-once (the old second "landing system" layer is folded in), on the canonical token names, with
-sizes in `rem` and radii, spacing, weights and durations on the scales. `history.css` uses the
-same tokens. The language picker is now one Tab stop with arrow-key selection, like the landing
+**Done for the app (2026-12-09).** `tokens.css` holds every token; `app.html` loads it before
+`styles.css`. `styles.css` was rewritten so each rule appears once (the old second "landing
+system" layer is folded in), on the canonical token names, with sizes in `rem` and radii,
+spacing, weights and durations on the scales; History's rules live there too. The language picker is now one Tab stop with arrow-key selection, like the landing
 page's language tabs.
+
+**History is a screen of the app (2026-12-09).** `#calls`, `#calls/+91…` and `#calls/call=…` (`calls.js`);
+`/history.html` forwards old links there.
+
+**The app's bands (2026-12-09).** `.app-band` sits behind the top of every app screen (460px and
+`--radius-card` on desktop, 280px and `--radius-xl` on phones). `app.js` sets `data-screen` on it, and
+each screen takes one of the landing page's panels (section 8, panel art): Home `.art-confirm`,
+the call `.art-speak` (its voice bars repeated smaller), the letter and My letters `.art-petition`,
+History `.art-history`, each with its motif and its own pair of drawings, never the landing
+page's (`img/art/app-*.svg`, OpenClipart via FreeSVG, CC0, recoloured in Arzi tones): a microphone
+and a speech bubble, a handset and a reply bubble, a pen nib and an "Approved" seal, a folder and
+pages, an hourglass and a clock. `main` overlaps the band, so a screen's
+`.page-head` lands on it: the title in `--color-ink` (12.6:1 or better on every band), the status
+line in a white chip (`--color-ink-2`, 9.6:1). The content floats in `.screen-card` (Home and the
+call are cards themselves) with the landing feature card's `--color-bg`, radius and
+`--shadow-card`; edge-to-edge pieces such as the call bar follow it through `--card-px`,
+`--card-pb` and `--card-r`.
 
 Still open:
 

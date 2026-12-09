@@ -4,6 +4,7 @@
 import { t, label, GUIDE, spoken } from "./i18n.js";
 import { SarvamEngine, CallInProgress, BadNumber } from "./sarvam.js";
 import { speak, stopSpeaking, tone, enableServerTts } from "./sound.js";
+import { showCalls } from "./calls.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -24,12 +25,11 @@ const app = {
   lang: "en", // set in init() from the last choice (chip or call) or the browser language
   langChosen: false, // true once a chip or a call has chosen the language
   config: null,
-  current: store.get("arzi.current", null), // { state, letter, translation, ui, turns[] }
+  current: store.get("arzi.current", null), // { state, letter, ui, turns[] }
   phone: store.get("arzi.phone", ""),
   engine: null,
   screen: "home",
   selected: null,
-  view: "letter",
   orb: "idle",
 };
 
@@ -41,7 +41,7 @@ function fmtValue(key, value) {
   return String(value);
 }
 function freshCurrent() {
-  return { state: { language: app.lang }, letter: null, translation: null, ui: {}, turns: [] };
+  return { state: { language: app.lang }, letter: null, ui: {}, turns: [] };
 }
 function setStatus(text, el = $("status")) { el.textContent = text || ""; }
 
@@ -156,11 +156,12 @@ function renderNotice() {
 }
 
 // ---------- screens ----------
-// Tabs: Speak (home, and the call), My letters (the list and a letter), All calls (its own page).
-const TAB_OF = { home: "speak", talk: "speak", history: "letters", letter: "letters" };
+// Tabs: Speak (home, and the call), My letters (the list and a letter), History (every call, calls.js).
+const TAB_OF = { home: "speak", talk: "speak", history: "letters", letter: "letters", calls: "calls" };
 function show(name) {
   app.screen = name;
   for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== `screen-${name}`;
+  document.querySelector(".app-band")?.setAttribute("data-screen", name); // each screen's own panel colour and art
   // Back only when there is a level above: a letter. The call is a focused mode with no tabs.
   const back = name === "letter";
   $("backBtn").hidden = !back;
@@ -262,7 +263,6 @@ function onUpdate(update) {
     if (update.state.language) setLanguage(update.state.language);
   }
   if ("letter" in update) app.current.letter = update.letter;
-  if ("translation" in update) app.current.translation = update.translation;
   if (update.ui) app.current.ui = update.ui;
   save();
   if (app.screen === "talk") renderUi();
@@ -381,13 +381,11 @@ function inCall() {
 }
 
 // ---------- letter ----------
-function letterBlocks(letter, translation) {
-  const useTr = app.view === "translation" && translation;
-  const paragraphs = useTr ? translation.paragraphs.map((text, i) => ({ id: "t" + i, text })) : letter.paragraphs;
+function letterBlocks(letter) {
   return {
     to: letter.to_lines.join("\n"), date: letter.date,
-    subject: useTr ? translation.subject : letter.subject, salutation: letter.salutation,
-    paragraphs, closing: letter.closing.join("\n"),
+    subject: letter.subject, salutation: letter.salutation,
+    paragraphs: letter.paragraphs, closing: letter.closing.join("\n"),
   };
 }
 function renderLetter() {
@@ -395,11 +393,8 @@ function renderLetter() {
   const paper = $("paper");
   $("hangUpBtn").hidden = !inCall(); // only while the call is still on
   if (!letter) { paper.textContent = ""; return; }
-  const tr = app.current.translation;
-  $("letterTabs").hidden = !tr;
-  for (const tab of document.querySelectorAll(".tab")) tab.classList.toggle("active", tab.dataset.view === app.view);
-  const b = letterBlocks(letter, tr);
-  paper.lang = app.view === "translation" && tr ? tr.language : letter.language;
+  const b = letterBlocks(letter);
+  paper.lang = letter.language;
   paper.innerHTML = "";
   const block = (text, cls = "") => {
     const p = document.createElement("p"); p.className = "block " + cls; p.textContent = text; paper.appendChild(p);
@@ -429,7 +424,7 @@ function renderLetter() {
 function letterPlainText() {
   const letter = app.current?.letter;
   if (!letter) return "";
-  const b = letterBlocks(letter, app.current.translation);
+  const b = letterBlocks(letter);
   return [b.to, b.date, b.subject, b.salutation, ...b.paragraphs.map((p) => p.text), b.closing].join("\n\n");
 }
 async function listenToLetter() {
@@ -449,7 +444,7 @@ function buildPrintable() {
   const div = document.createElement("div");
   div.className = "print-letter";
   div.lang = $("paper").lang;
-  const b = letterBlocks(app.current.letter, app.current.translation);
+  const b = letterBlocks(app.current.letter);
   for (const [text, cls] of [[b.to], [b.date], [b.subject, "subject"], [b.salutation], ...b.paragraphs.map((p) => [p.text]), [b.closing]]) {
     const p = document.createElement("p"); p.className = "block " + (cls || ""); p.textContent = text; div.appendChild(p);
   }
@@ -527,9 +522,9 @@ async function openStoredLetter(callId) {
   if (!call.letter) return;
   app.current = {
     state: { language: app.lang }, letter: { ...call.letter, where_to_submit: call.where_to_submit },
-    translation: null, ui: {}, turns: [], done: true,
+    ui: {}, turns: [], done: true,
   };
-  app.view = "letter"; app.selected = null;
+  app.selected = null;
   setStatus("", $("letterStatus")); // an old letter: no call, so no turn line
   show("letter");
 }
@@ -589,6 +584,8 @@ function closeGuide() { guide.token++; stopSpeaking(); $("guide").hidden = true;
 function wire() {
   $("brand").addEventListener("click", (e) => { e.preventDefault(); goTab("#"); });
   $("backBtn").addEventListener("click", () => {
+    // inside History the button walks back up its own levels (calls.js sets where to)
+    if (app.screen === "calls") { location.hash = $("backBtn").dataset.href || "#calls"; return; }
     stopSpeaking();
     if (app.screen === "letter" && app.engine?.live && app.engine.connected) show("talk");
     else if (location.hash === "#letters") show("history");
@@ -611,9 +608,6 @@ function wire() {
 
   $("micBtn").addEventListener("click", () => app.engine?.micTapped());
   $("endBtn").addEventListener("click", async () => { tone("no"); await app.engine?.stop(); show(app.current?.letter ? "letter" : "home"); });
-  for (const tab of document.querySelectorAll(".tab")) {
-    tab.addEventListener("click", () => { app.view = tab.dataset.view; app.selected = null; renderLetter(); });
-  }
   $("listenBtn").addEventListener("click", listenToLetter);
   $("pdfBtn").addEventListener("click", downloadPdf);
   // Changing the letter is a conversation: back to the call (reconnecting with saved progress).
@@ -643,10 +637,11 @@ async function init() {
   route();
 }
 
-/** The address picks the tab: "#letters" is My letters, anything else is Speak. */
+/** The address picks the tab: "#letters" is My letters, "#calls…" is History, anything else is Speak. */
 function route() {
   if (inCall()) return; // the call keeps the screen; tabs are hidden during it
   stopSpeaking();
+  if (location.hash.startsWith("#calls")) { show("calls"); showCalls(location.hash.slice(6)); return; }
   show(location.hash === "#letters" ? "history" : "home");
 }
 function goTab(hash) {

@@ -136,7 +136,9 @@ button { font: inherit; color: inherit; }
 .hero h1 { max-width: 760px; margin: 0 auto; font-size: var(--text-ui-huge); line-height: var(--leading-ui-huge); letter-spacing: var(--tracking-ui-tighter); position: relative; z-index: 3; }
 /* the story, scattered round the headline and the card in white mist: three depths (d1 far,
    d2 middle, d3 near). Side figures sit in the middle of the margin beside the 1150px card. */
-.hero-scatter { position: absolute; inset: 0; z-index: 0; pointer-events: none; --gut: calc((100% - 1150px) / 2); }
+.hero-scatter { position: absolute; inset: 0; pointer-events: none; --gut: calc((100% - 1150px) / 2); --c: calc(var(--gut) / 2); }
+/* free line art, recoloured as ink on paper in Arzi's tones (like the woman), with her soft shadow */
+.ink { height: auto; filter: drop-shadow(0 6px 14px rgba(7, 26, 49, .2)); }
 .bit { position: absolute; display: block; fill: #fff; stroke: none; overflow: visible; }
 .bit.d1 { opacity: .16; } .bit.d2 { opacity: .28; } .bit.d3 { opacity: .45; }
 .b-trail { left: 0; top: 0; width: 100%; height: 380px; fill: none; stroke: #fff; opacity: .5; }
@@ -144,44 +146,47 @@ button { font: inherit; color: inherit; }
 .b-hills { left: 0; bottom: 0; width: 100%; height: 90px; opacity: .12; }
 /* loose on purpose: every piece has its own tilt, size and height; some tuck behind the card or
    run off the band's edge, a few scraps of paper blow about. --r is the tilt, --t/--dl the drift. */
-.b-village { left: 1%; top: 192px; width: 236px; aspect-ratio: 240 / 164; rotate: -1.5deg; }
-.b-woman { left: 17.5%; top: 244px; width: 84px; aspect-ratio: 84 / 114; rotate: -4deg; --t: 9s; --dl: -2s; }
-.b-letter { left: 76.5%; top: 48px; width: 46px; aspect-ratio: 56 / 82; rotate: -12deg; --t: 6s; --by: -9px; --bx: 3px; }
-.b-office { right: -1%; top: 128px; width: 240px; aspect-ratio: 260 / 270; rotate: 1deg; }
+.b-tower { left: 5%; top: 214px; height: 150px; width: auto; opacity: .9; rotate: -2deg; --t: 12s; --dl: -3s; }
+.b-woman { left: 17.5%; top: 274px; height: 140px; width: auto; opacity: 1; rotate: -2deg; filter: drop-shadow(0 8px 18px rgba(7, 26, 49, .22)); --t: 9s; --dl: -2s; }
+.b-letter { left: 76.5%; top: 46px; width: 58px; aspect-ratio: 1; rotate: -12deg; --t: 6s; --by: -9px; --bx: 3px; }
+.b-office { right: 2%; top: 120px; width: 236px; aspect-ratio: 270 / 280; }
+/* the three line drawings carry thin ink, so they take more white than the solid shapes */
+.b-office.d2 { opacity: .64; }
 
 /* beside the card: sized to the margin, then nudged off-centre */
-.b-migrants, .b-shout, .b-desk { --w: min(144px, calc(var(--gut) - 12px)); width: var(--w); }
-.b-migrants { left: calc((var(--gut) - var(--w)) / 2 - 14px); top: 40%; aspect-ratio: 132 / 130; rotate: -3deg; --t: 11s; --dl: -3s; --bx: 3px; }
-.b-shout { left: calc(var(--gut) - var(--w) + 22px); top: 63%; width: calc(var(--w) * .86); aspect-ratio: 150 / 110; rotate: 4deg; --t: 8s; --dl: -5s; }
-.b-desk { right: calc((var(--gut) - var(--w)) / 2 - 18px); top: 53%; aspect-ratio: 150 / 120; rotate: 2.5deg; --t: 10s; --dl: -1s; }
-.b-postbox { right: calc(var(--gut) - 30px); top: 33%; width: 34px; aspect-ratio: 44 / 72; rotate: -6deg; --t: 7s; }
+/* beside the card: a bullhorn for their voice, and the letter on its way */
+.b-bullhorn { width: 96px; aspect-ratio: 1826 / 1744; left: calc(var(--c) - 52px); top: 63%; rotate: 7deg; --t: 11s; --dl: -5s; }
+.b-envelope { width: 104px; aspect-ratio: 203 / 84; right: calc(var(--c) - 54px); top: 60%; rotate: 6deg; --t: 10s; --dl: -3s; }
 
 /* below the card: the crowd, the factory running off the foot, a small family far off */
-.b-together { left: 9%; bottom: 6px; width: 140px; aspect-ratio: 172 / 136; rotate: -2deg; --t: 12s; --dl: -6s; }
-.b-factory { right: 13%; bottom: -8px; width: 122px; aspect-ratio: 172 / 142; rotate: 1.5deg; }
-.b-echo { right: 31%; bottom: 10px; width: 60px; aspect-ratio: 132 / 130; rotate: 2deg; --t: 13s; --dl: -4s; }
-.b-scrap { width: 20px; aspect-ratio: 56 / 82; --by: -12px; --bx: 5px; }
+.b-factory { right: 12%; bottom: -10px; width: 176px; aspect-ratio: 230 / 190; rotate: 1.5deg; }
+.b-scrap { width: 22px; aspect-ratio: 1; opacity: .85; --by: -12px; --bx: 5px; }
+/* the loose pages turn to other tones of the palette */
+.b-scrap.s1 { filter: hue-rotate(150deg) drop-shadow(0 4px 10px rgba(7, 26, 49, .18)); }
+.b-scrap.s2 { filter: hue-rotate(260deg) drop-shadow(0 4px 10px rgba(7, 26, 49, .18)); }
+.b-scrap.s3 { filter: hue-rotate(60deg) drop-shadow(0 4px 10px rgba(7, 26, 49, .18)); }
 .b-scrap.s1 { left: 5%; top: 33%; rotate: 18deg; --t: 7s; }
 .b-scrap.s2 { right: 3%; top: 80%; width: 24px; rotate: -24deg; --t: 9s; --dl: -3s; }
 .b-scrap.s3 { left: 33%; bottom: 34px; width: 16px; rotate: 36deg; --t: 6s; --dl: -2s; }
 .b-scrap.s4 { left: 11%; top: 132px; width: 16px; rotate: -14deg; --t: 8s; --dl: -5s; }
 /* the foot of the band is pale pink, so its figures need a little more white to show */
-.b-factory.d1 { opacity: .34; } .b-together.d2 { opacity: .42; } .b-echo.d1 { opacity: .3; } .b-hills { opacity: .2; }
+/* the detailed scenes read stronger so their patterns show */
+.b-factory.d1 { opacity: .5; } .b-hills { opacity: .2; }
 /* a slow drift, each piece on its own clock; nothing moves when reduced motion is asked for */
 @media (prefers-reduced-motion: no-preference) {
   .hero-scatter .bit:not(.b-trail):not(.b-hills) { animation: bob var(--t, 10s) ease-in-out var(--dl, 0s) infinite; }
 }
 @keyframes bob { 50% { translate: var(--bx, 0px) var(--by, -5px); } }.hero-band > :not(.hero-scatter) { position: relative; }
 /* narrower screens: no room beside the card, so the side figures step out; the top shrinks */
-@media (max-width: 1365px) { .b-migrants, .b-shout, .b-desk, .b-postbox, .b-scrap.s1, .b-scrap.s2 { display: none; } }
+@media (max-width: 1365px) { .b-bullhorn, .b-envelope, .b-scrap.s1, .b-scrap.s2 { display: none; } }
 @media (max-width: 1180px) {
-  .b-village { width: 170px; top: 236px; } .b-office { width: 170px; top: 190px; }
-  .b-woman { left: 15%; top: 282px; width: 52px; } .b-trail, .b-letter { display: none; }
+  .b-tower { height: 112px; top: 262px; } .b-office { width: 170px; top: 190px; }
+  .b-woman { left: 14%; top: 296px; height: 96px; } .b-trail, .b-letter { display: none; }
 }
 /* phones: the village and the office stand below the card, the rest rests */
 @media (max-width: 760px) {
-  .b-woman, .b-together, .b-factory, .b-echo, .b-scrap { display: none; }
-  .b-village { top: auto; bottom: 10px; left: 4%; width: 120px; }
+  .b-woman, .b-factory, .b-scrap { display: none; }
+  .b-tower { top: auto; bottom: 10px; left: 8%; height: 92px; }
   .b-office { top: auto; bottom: 8px; right: 4%; width: 104px; }
 }
 /* which channel each action uses: the same voice agent, streamed on the web or over a phone call */

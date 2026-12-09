@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **Tidy-ups.** The README no longer shows the old logo, and the unused `logo.svg`,
+  `logo-192.png` and `logo-512.png` are gone (the brand is the wordmark; the app icons are
+  `icon-192.png` and `icon-512.png`). The letter screen's hidden "Letter / Translation" switch is
+  gone, with its words in all five languages and the always-empty `translation` field the server
+  sent. On screens 360px wide or less, the cards and the phone field use smaller side padding, so
+  a whole 10-digit number fits beside the My letters button at 320px.
+- **The deploy workflow runs on Node 24:** `actions/checkout@v7`, `astral-sh/setup-uv@v10.4.2`
+  (setup-uv no longer publishes major tags) and `aws-actions/configure-aws-credentials@v6`, which
+  ends GitHub's Node 20 deprecation warnings.
+- **History is part of the app.** It is the app's third tab (`/app.html#calls`): every caller,
+  one caller's calls, one call, with the app's own back button between the levels. `/history.html`
+  forwards old links, deep links included; `history.js` and `history.css` are folded into
+  `calls.js` and `styles.css`.
+- **The app uses the landing page's design system, in its own colours and art.** Each screen's
+  band takes one of the landing page's "How it works" panels (its gradient and faint motif) and
+  its own pair of drawings, none of them the landing page's: Home is green with stamp rings (a
+  microphone and a speech bubble), the call is sky blue with voice bars (a handset and Arzi's
+  reply), the letter is lilac with ruled lines (a pen nib and an "Approved" seal), My letters is
+  lilac (a folder and pages), and History is peach with a lattice (an hourglass and a clock). The
+  drawings are OpenClipart via FreeSVG (CC0), recoloured in Arzi tones. Titles sit on the band in
+  ink, status lines in a white chip, and the content floats in the landing feature card's colour,
+  corners and shadow. Phones get a shorter band and no art.
 - **The app is on the design system.** The app and history pages now share the landing page's
   look through one token file, `tokens.css`, and a rewritten `styles.css` where every rule appears
   once. Text that was too faint now passes WCAG AA: the green Download button, the mic label, the
@@ -25,13 +47,14 @@
   a recorded demo call: Ramesh asks for unpaid wages and switches between Telugu, Hindi,
   Tamil, Kannada and English; five language tabs show each language's part and follow the call
   as it plays. Around the headline and the card, drawn figures tell the
-  story (white silhouettes in three layers of mist, smooth curves, one stroke style): a village
-  with a phone tower and a woman speaking into a basic phone (top left), a dotted trail from her
-  voice over the headline to a sealed petition and a government office (top right); beside the
-  card, the wrongs people bring to Arzi: a migrant family walking with headloads and a boss
-  shouting at a worker (left), two men standing over a woman at her desk and a post box (right);
-  below it, people standing shoulder to shoulder with a fist raised, and a factory. All drawn
-  originally for Arzi. Figures step out as the screen narrows; on phones the village and
+  story in line drawings placed loosely, each with its own tilt and a slow drift: a mobile tower
+  (OpenClipart via FreeSVG, CC0) and a woman with her phone (Open Peeps by Pablo Stanley, CC0, in
+  Arzi's navy ink on off-white) top left; a dotted trail from her phone over the headline to the
+  petition page and on to the roof of a government office, drawn upright and mirrored about its
+  centre (six evenly spaced fluted columns, a wheel emblem, three steps) top right; a bullhorn
+  (left) and an envelope (right) beside the card, loose pages drifting about, and a factory below
+  it. The petition, bullhorn and envelope are OpenClipart drawings via FreeSVG (CC0), recoloured
+  as ink on paper in Arzi tones (navy, orange, teal). On phones the tower and
   the office stand below the card.
   The hero goes straight from the headline to the language tabs; the way in is
   "Try Arzi" in the header. Then "How it works"

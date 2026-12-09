@@ -69,6 +69,9 @@
   --radius-md: 16px;         /* inner cards, stats, tracks */
   --radius-lg: 20px;         /* cards, rows, the letter */
   --radius-xl: 32px;         /* sheets, big pictograms */
+  /* the hero gradient, shared by the landing page's band and the app's: cobalt to lavender with a
+     peach glow bottom-right and a pink glow bottom-left */
+  --grad-hero: radial-gradient(120% 70% at 85% 105%, #fcc9a8 0%, transparent 55%), radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%), linear-gradient(180deg, #1e5ea7 0%, #3f78cf 30%, #7f8fe6 58%, #b9a8f0 78%, #eac3e6 100%);
   --radius-card: 48px;       /* landing bands */
   --radius-full: 999px;
 

@@ -1,15 +1,9 @@
-// All calls: Users -> one user's calls -> one call (metrics, transcript, letter).
-// Routes live in the hash: #  |  #+919876543210  |  #call=c_3f9a1b2c4d5e
-import { t } from "./i18n.js";
+// History, a screen of the app: every caller -> one caller's calls -> one call (metrics, letter,
+// transcript). Routes live under #calls:  #calls  |  #calls/+919876543210  |  #calls/call=c_3f9a1b2c4d5e
+// app.js shows the screen and calls showCalls() with the part after #calls.
 
 const $ = (id) => document.getElementById(id);
-// the tab labels follow the language chosen in the app
-try {
-  const lang = JSON.parse(localStorage.getItem("arzi.lang") || '"en"');
-  const keys = { speak: "tabSpeak", letters: "myLetters", calls: "historyTab" };
-  for (const a of document.querySelectorAll(".tab-item")) a.querySelector("span").textContent = t(lang, keys[a.dataset.tab]);
-} catch { /* keep English */ }
-const view = $("view");
+const view = () => $("callsView");
 
 const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
 const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
@@ -53,44 +47,44 @@ const outcomeTag = (c) => c.in_progress
 function stat(label, value) {
   return el("div", { class: "stat" }, el("dt", {}, label), el("dd", {}, value));
 }
-// The back link names where it goes ("‹ All calls"); on the top level the logo takes its place.
+// The app's back button names where it goes ("‹ History"); on the top level the wordmark takes its place.
 function setBack(href, label) {
-  const back = $("histBack");
+  const back = $("backBtn");
   back.hidden = !href;
-  $("histBrand").hidden = !!href;
+  $("brand").hidden = !!href;
+  back.dataset.href = href || "";
   if (href) {
-    back.setAttribute("href", href);
-    $("histBackLabel").textContent = label;
+    $("backLabel").textContent = label;
     back.setAttribute("aria-label", `Back to ${label}`);
   }
 }
 
 async function showUsers() {
   setBack(null);
-  $("title").textContent = "History";
-  $("subtitle").textContent = "Every caller, newest first";
+  $("callsTitle").textContent = "History";
+  $("callsSub").textContent = "Every caller, newest first";
   const users = await getJson("/api/users");
   const calls = users.reduce((n, u) => n + u.calls, 0);
   const total = users.reduce((n, u) => n + Number(u.total_cost), 0);
   const stats = el("dl", { class: "stats" },
     stat("Callers", String(users.length)), stat("Calls", String(calls)), stat("Spent", rupees(total)));
-  if (!users.length) { view.replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
-  view.replaceChildren(stats, el("ul", { class: "rows" }, users.map((u) =>
-    row(`#${encodeURIComponent(u.phone)}`, maskless(u.phone),
+  if (!users.length) { view().replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
+  view().replaceChildren(stats, el("ul", { class: "rows ledger" }, users.map((u) =>
+    row(`#calls/${encodeURIComponent(u.phone)}`, maskless(u.phone),
       `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`, rupees(u.total_cost)))));
 }
 
 async function showUser(phone) {
-  setBack("#", "History");
-  $("title").textContent = maskless(phone);
+  setBack("#calls", "History");
+  $("callsTitle").textContent = maskless(phone);
   const calls = await getJson(`/api/users/${encodeURIComponent(phone)}/calls`);
   const total = calls.reduce((n, c) => n + Number(c.cost?.total || 0), 0);
-  $("subtitle").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
-  if (!calls.length) { view.replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
-  view.replaceChildren(el("ul", { class: "rows" }, calls.map((c) => {
+  $("callsSub").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
+  if (!calls.length) { view().replaceChildren(el("p", { class: "empty" }, "No calls yet.")); return; }
+  view().replaceChildren(el("ul", { class: "rows ledger" }, calls.map((c) => {
     const sub = [c.channel === "phone" ? "Phone" : "Website", length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ");
     const end = el("span", { class: "row-end-stack" }, c.cost ? rupees(c.cost.total) : "–", outcomeTag(c));
-    return row(`#call=${c.call_id}`, when(c.started_at), sub, end);
+    return row(`#calls/call=${c.call_id}`, when(c.started_at), sub, end);
   })));
 }
 
@@ -110,6 +104,12 @@ function printable(paper) {
   $("printArea").replaceChildren(copy);
   return copy;
 }
+function printLetter(paper) {
+  printable(paper);
+  document.body.classList.add("printing-letter");
+  addEventListener("afterprint", () => document.body.classList.remove("printing-letter"), { once: true });
+  window.print();
+}
 async function savePdf(paper, callId) {
   const copy = printable(paper);
   await document.fonts.ready;
@@ -121,9 +121,9 @@ async function savePdf(paper, callId) {
 
 async function showCall(callId) {
   const c = await getJson(`/api/calls/${encodeURIComponent(callId)}`);
-  setBack(`#${encodeURIComponent(c.phone)}`, maskless(c.phone));
-  $("title").textContent = when(c.started_at);
-  $("subtitle").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${maskless(c.phone)}`;
+  setBack(`#calls/${encodeURIComponent(c.phone)}`, maskless(c.phone));
+  $("callsTitle").textContent = when(c.started_at);
+  $("callsSub").textContent = `${c.channel === "phone" ? "Phone call" : "Website call"} · ${maskless(c.phone)}`;
   const cost = c.cost;
   const metrics = el("dl", { class: "stats six" },
     stat("Length", length(c.seconds) || "–"),
@@ -144,28 +144,24 @@ async function showCall(callId) {
       c.where_to_submit ? el("p", { class: "note" }, c.where_to_submit) : null,
       paper,
       el("div", { class: "letter-tools" },
-        el("button", { class: "pill", onclick: () => { printable(paper); window.print(); } }, "Print"),
+        el("button", { class: "pill", onclick: () => printLetter(paper) }, "Print"),
         el("button", { class: "pill", onclick: () => savePdf(paper, c.call_id) }, "Save PDF")));
   }
-  view.replaceChildren(metrics, costNote,
+  view().replaceChildren(metrics, costNote,
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Letter"), letterPart),
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Transcript"), transcript));
 }
 
-async function route() {
-  const hash = decodeURIComponent(location.hash.slice(1));
+/** Show one level of History. `rest` is the address after "#calls": "", "/+91…" or "/call=…". */
+export async function showCalls(rest = "") {
+  const hash = decodeURIComponent(rest.replace(/^\//, ""));
   try {
     if (hash.startsWith("call=")) await showCall(hash.slice(5));
     else if (hash.startsWith("+")) await showUser(hash);
     else await showUsers();
   } catch (err) {
     console.warn(err);
-    view.replaceChildren(el("p", { class: "empty" }, "Could not load this page. Please try again."));
+    view().replaceChildren(el("p", { class: "empty" }, "Could not load this page. Please try again."));
   }
   window.scrollTo({ top: 0 });
 }
-window.addEventListener("hashchange", route);
-route();
-
-// the header gains a soft shadow once the page scrolls
-addEventListener("scroll", () => document.querySelector(".topbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });
