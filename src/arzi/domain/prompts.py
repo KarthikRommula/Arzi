@@ -64,10 +64,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
 # let go, or the day of an accident), so some questions are worded per kind of complaint.
 ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
     "en": {
-        IssueType.UNPAID_WAGES: {
-            "employer": "Which company do you work for, and how long has your salary not "
-            "been paid?",
-        },
         IssueType.FIRED_WITHOUT_NOTICE: {
             "employer": "Which company did you work for?",
             "since": "When were you asked to leave the job?",
@@ -94,9 +90,6 @@ ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
         },
     },
     "hi": {
-        IssueType.UNPAID_WAGES: {
-            "employer": "आप किस कंपनी में काम करते हैं, और कितने समय से तनख्वाह नहीं मिली?",
-        },
         IssueType.FIRED_WITHOUT_NOTICE: {
             "employer": "आप किस कंपनी में काम करते थे?",
             "since": "आपको काम से कब निकाला गया?",
@@ -123,9 +116,6 @@ ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
         },
     },
     "te": {
-        IssueType.UNPAID_WAGES: {
-            "employer": "మీరు ఏ కంపెనీలో పని చేస్తున్నారు, ఎంత కాలంగా జీతం రావడం లేదు?",
-        },
         IssueType.FIRED_WITHOUT_NOTICE: {
             "employer": "మీరు ఏ కంపెనీలో పని చేశారు?",
             "since": "మిమ్మల్ని పని నుండి ఎప్పుడు తీసేశారు?",

@@ -17,3 +17,11 @@ def test_unknown_language_falls_back_to_english() -> None:
 
 def test_every_issue_has_a_where_to_submit_hint() -> None:
     assert set(WHERE_TO_SUBMIT) == set(IssueType)
+
+
+def test_unpaid_wages_asks_one_thing_per_question() -> None:
+    """The company and the months unpaid are two questions, never one sentence with two asks."""
+    for lang in ("en", "hi", "te"):
+        employer = question_for("employer", lang, IssueType.UNPAID_WAGES)
+        assert employer == question_for("employer", lang)
+        assert employer != question_for("period", lang, IssueType.UNPAID_WAGES)

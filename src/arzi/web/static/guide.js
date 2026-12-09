@@ -24,7 +24,10 @@ async function showGuideStep(i) {
   $("guideDots").innerHTML = lines.map((_, n) => `<i class="${n === guide.step ? "on" : ""}"></i>`).join("");
   $("guideNav").hidden = false;
   $("guidePrev").style.visibility = guide.step === 0 ? "hidden" : "visible";
-  await speak(lines[guide.step], guide.lang);
+  const voice = $("guideVoice");
+  voice.hidden = false; // until the voice starts (it shows only if that takes over half a second)
+  await speak(lines[guide.step], guide.lang, { onStart: () => { if (token === guide.token) voice.hidden = true; } });
+  if (token === guide.token) voice.hidden = true;
   if (token !== guide.token || $("guide").hidden) return;
   if (guide.step < lines.length - 1) setTimeout(() => { if (token === guide.token && !$("guide").hidden) showGuideStep(guide.step + 1); }, 1200);
 }
@@ -32,6 +35,7 @@ async function showGuideStep(i) {
 function showGuideLanguages() {
   guide.step = -1;
   guide.token++;
+  $("guideVoice").hidden = true;
   $("guideNav").hidden = true;
   $("guideText").textContent = "";
   const scene = $("guideScene");
@@ -53,7 +57,7 @@ function openGuide() {
   // A chosen chip already says the language; otherwise ask with three big buttons.
   if (app.langChosen && GUIDE[app.lang]) { guide.lang = app.lang; showGuideStep(0); } else showGuideLanguages();
 }
-function closeGuide() { guide.token++; stopSpeaking(); $("guide").hidden = true; }
+function closeGuide() { guide.token++; stopSpeaking(); $("guide").hidden = true; $("guideVoice").hidden = true; }
 
 /** The guide's buttons; the last step's Next starts a call. */
 export function wireGuide() {

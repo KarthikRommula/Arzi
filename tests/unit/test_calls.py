@@ -22,7 +22,10 @@ def make_service(romanize: object = None) -> CallService:
 
 
 def interaction(provider: str, seconds: float = 4.0) -> Interaction:
+    """A finished call as Sarvam reports it, with its own charge: 4.50 agent, no phone line."""
     return Interaction(
+        usage_cost=Decimal("4.5"),
+        telephony_cost=Decimal("0.0"),
         interaction_id=f"20261209/{provider}-1",
         user_identifier=PHONE,
         duration_in_seconds=seconds,
@@ -69,7 +72,7 @@ async def test_a_website_call_is_not_billed_a_phone_line() -> None:
     assert rec.channel == "web"
     assert rec.cost is not None
     assert rec.cost.phone == Decimal(0)
-    assert rec.cost.total == Decimal("3.50")
+    assert rec.cost.total == Decimal("4.50")
 
 
 async def test_a_phone_call_without_the_agent_number_is_filed_under_the_line_number() -> None:
@@ -98,20 +101,24 @@ def test_no_usable_number_means_no_caller() -> None:
 async def test_a_call_opened_by_a_tool_takes_the_channel_sarvam_reports() -> None:
     service = make_service()
     await service.handle("record_facts", {"caller_phone": PHONE, "issue": "unpaid_wages"})
-    await service.finish(interaction("realtime", seconds=199))
+    await service.finish(
+        interaction("realtime", seconds=199).model_copy(update={"usage_cost": Decimal("18.0")})
+    )
     (rec,) = await service.store.calls_for(PHONE)
     assert rec.channel == "web"
     assert rec.cost is not None
-    assert rec.cost.total == Decimal("14.00")
+    assert rec.cost.total == Decimal("18.0")
 
 
 async def test_a_phone_call_still_pays_for_the_line() -> None:
     service = make_service()
-    await service.finish(interaction("vobiz", seconds=39))
+    await service.finish(
+        interaction("vobiz", seconds=39).model_copy(update={"telephony_cost": Decimal("0.4")})
+    )
     (rec,) = await service.store.calls_for(PHONE)
     assert rec.channel == "phone"
     assert rec.cost is not None
-    assert rec.cost.total == Decimal("3.90")
+    assert rec.cost.total == Decimal("4.90")
 
 
 # ---------- the kind of complaint ----------
@@ -327,3 +334,60 @@ async def test_a_console_test_call_files_details_under_the_caller_phone_variable
     await service.handle("record_facts", {**body, "issue": "unpaid_wages"})
     (rec,) = await service.store.calls_for(PHONE)
     assert rec.issue == "unpaid_wages"
+
+
+# ---------- the cost: Sarvam's own figures, else the published prices ----------
+
+
+async def test_the_cost_is_what_sarvam_charged() -> None:
+    """A real web call: Sarvam says 4.50 for 38.8 s and nothing for the line."""
+    service = make_service()
+    inter = interaction("realtime", seconds=38.8).model_copy(
+        update={"usage_cost": Decimal("4.5"), "telephony_cost": Decimal("0.0")}
+    )
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.cost is not None
+    assert (rec.cost.agent, rec.cost.phone, rec.cost.total) == (
+        Decimal("4.5"),
+        Decimal(0),
+        Decimal("4.5"),
+    )
+
+
+async def test_sarvams_phone_line_charge_is_kept() -> None:
+    service = make_service()
+    inter = interaction("vobiz", seconds=38.8).model_copy(
+        update={"usage_cost": Decimal("4.5"), "telephony_cost": Decimal("0.4")}
+    )
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.cost is not None
+    assert (rec.cost.agent, rec.cost.phone, rec.cost.total) == (
+        Decimal("4.5"),
+        Decimal("0.4"),
+        Decimal("4.9"),
+    )
+
+
+async def test_a_console_test_call_is_free_as_sarvam_says() -> None:
+    service = make_service()
+    inter = interaction("default", seconds=62.5).model_copy(
+        update={"is_debug_call": 1, "usage_cost": Decimal("0.0"), "telephony_cost": Decimal("0.0")}
+    )
+    await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.channel == "test"
+    assert rec.cost is not None
+    assert rec.cost.total == Decimal(0)
+
+
+async def test_a_call_sarvam_gave_no_charge_for_has_no_cost() -> None:
+    """Arzi has no price list: without Sarvam's figure the cost is unknown, never guessed."""
+    service = make_service()
+    inter = interaction("realtime", seconds=61).model_copy(
+        update={"usage_cost": None, "telephony_cost": None}
+    )
+    assert await service.finish(inter)
+    (rec,) = await service.store.calls_for(PHONE)
+    assert rec.cost is None

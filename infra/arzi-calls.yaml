@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: Arzi call history - one DynamoDB table and a user the website may use for it only
+Description: Arzi call history - one DynamoDB table, and a user the website may use for it and to read Arzi costs
 
 Parameters:
   TableName:
@@ -29,6 +29,8 @@ Resources:
       SSESpecification: { SSEEnabled: true }
       Tags:
         - { Key: app, Value: arzi }
+        # the cost-allocation tag the Admin portal filters AWS costs by (Lightsail and ECR carry it too)
+        - { Key: project, Value: arzi }
 
   # Lightsail containers cannot take an IAM role, so the website uses this user's access key
   # (created once in the console and stored only in the Lightsail service environment).
@@ -51,6 +53,16 @@ Resources:
                 Resource:
                   - !GetAtt CallsTable.Arn
                   - !Sub "${CallsTable.Arn}/index/*"
+        # the Admin portal reads Arzi's AWS bill (resources tagged project=arzi). Read only; Cost
+        # Explorer has no resource-level permissions, so the resource is "*".
+        - PolicyName: arzi-cost-read
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ce:GetCostAndUsage
+                Resource: "*"
 
 Outputs:
   TableName:

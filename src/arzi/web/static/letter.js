@@ -2,6 +2,7 @@
 import { t } from "./i18n.js";
 import { speak, stopSpeaking, tone } from "./sound.js";
 import { $, app, setStatus, inCall } from "./state.js";
+import { busy } from "./loader.js";
 
 function letterBlocks(letter) {
   return {
@@ -41,12 +42,18 @@ function letterPlainText() {
 }
 export async function listenToLetter() {
   const btn = $("listenBtn");
+  if (btn.getAttribute("aria-busy") === "true" || !app.current?.letter) return;
   if (btn.classList.contains("playing")) { stopSpeaking(); btn.classList.remove("playing"); return; }
   tone("tap");
   if (inCall()) { app.engine.listen(); return; } // the agent reads it in the user's language
-  // After the call: read the letter itself aloud (server voice if the browser has none).
+  // After the call: read the letter itself aloud. The voice is made first (a second or two):
+  // the button shows the ring until it starts, then the playing pulse until it ends.
+  let started;
+  const begun = new Promise((resolve) => { started = resolve; });
+  const done = speak(letterPlainText(), $("paper").lang, { onStart: started, live: true });
+  await busy(btn, () => Promise.race([begun, done]));
   btn.classList.add("playing");
-  await speak(letterPlainText(), $("paper").lang);
+  await done;
   btn.classList.remove("playing");
 }
 
@@ -68,14 +75,18 @@ function pdfName() {
   return `arzi-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.pdf`;
 }
 export async function downloadPdf() {
+  const btn = $("pdfBtn");
+  if (btn.getAttribute("aria-busy") === "true" || !app.current?.letter) return;
   tone("tap");
-  await document.fonts.ready;
-  await window.html2pdf().set({
-    margin: 0, filename: pdfName(), image: { type: "jpeg", quality: 0.95 },
-    html2canvas: { scale: 2, useCORS: true },
-    jsPDF: { unit: "px", format: [794, 1123], orientation: "portrait" },
-    pagebreak: { mode: ["css", "legacy"] },
-  }).from(buildPrintable()).save();
+  await busy(btn, async () => { // making the PDF takes a moment on a phone
+    await document.fonts.ready;
+    await window.html2pdf().set({
+      margin: 0, filename: pdfName(), image: { type: "jpeg", quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: "px", format: [794, 1123], orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"] },
+    }).from(buildPrintable()).save();
+  });
   tone("done");
   setStatus(t(app.lang, "saved"), $("letterStatus"));
   $("submitCard").hidden = !app.current.letter.where_to_submit;

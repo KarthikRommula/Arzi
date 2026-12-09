@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap">
   <link rel="stylesheet" href="landing.css">
+  <link rel="stylesheet" href="loader.css">
   <script src="landing.js" defer></script>
 </head>
 <body>
@@ -146,7 +147,7 @@
           <div class="panel" role="tabpanel" id="panel-call" aria-labelledby="tab-en">
             <div class="panel-copy">
               <span class="chip"></span>See How Arzi Works
-              <h2>Tell it in your own language</h2>
+              <h2>Speak in your native language</h2>
               <p>Ramesh asks for his unpaid wages and changes language every time he speaks. Arzi follows him, line by line. Pick a language above to see its part of the call.</p>
               <a class="link-arrow" href="/app">Try it now<svg class="icon"><use href="#i-arrow"/></svg></a>
             </div>
@@ -154,7 +155,7 @@
               <span class="art-motif" aria-hidden="true"></span>
               <div class="sample">
                 <div class="sample-head">
-                  <button class="play" id="playBtn" type="button" aria-pressed="false" hidden><svg class="icon play-icon"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
+                  <button class="play" id="playBtn" type="button" aria-pressed="false" hidden><span class="loader" aria-hidden="true"></span><svg class="icon play-icon"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
                 </div>
                 <ol class="call-lines" id="callLines">
                   <li data-lang="en" class="arzi" data-audio="01-arzi-en.mp3"><b>Arzi · English</b>Hello, I’m Arzi. Tell me what happened, in any language.</li>

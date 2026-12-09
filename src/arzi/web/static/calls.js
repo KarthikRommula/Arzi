@@ -3,6 +3,7 @@
 // /app/history/calls/c_3f9a1b2c4d5e. A caller is named by an opaque id, never the phone number.
 // screens.js shows the screen and calls showCalls() with the part after /app/history.
 import { $, placeBack } from "./state.js";
+import { busy, loadError, loadingBlock } from "./loader.js";
 
 const view = () => $("callsView");
 
@@ -32,7 +33,6 @@ const el = (tag, attrs = {}, ...children) => {
   return node;
 };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const rupees = (v) => "₹" + Number(v || 0).toFixed(2);
 // the speech engine marks pauses and interruptions ("<um>", "<interruption>"): show only the words
 const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
@@ -81,13 +81,12 @@ async function showUsers() {
   $("callsSub").textContent = "Every caller, newest first";
   const users = await getJson("/api/users");
   const calls = users.reduce((n, u) => n + u.calls, 0);
-  const total = users.reduce((n, u) => n + Number(u.total_cost), 0);
-  const stats = el("dl", { class: "stats" },
-    stat("Callers", String(users.length)), stat("Calls", String(calls)), stat("Spent", rupees(total)));
+  const stats = el("dl", { class: "stats two" },
+    stat("Callers", String(users.length)), stat("Calls", String(calls)));
   if (!users.length) { view().replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
   view().replaceChildren(stats, el("ul", { class: "rows ledger" }, users.map((u) =>
     row(callerPath(u.caller_id), maskless(u.phone),
-      `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`, rupees(u.total_cost)))));
+      `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`))));
 }
 
 /** The channel filter above a caller's calls: All, Web, Telephony, Test, each with its count. It
@@ -112,8 +111,7 @@ async function showUser(callerId) {
   const calls = chosen ? all.filter((c) => c.channel === FILTER[chosen]) : all;
   const filter = channelFilter(callerId, all, chosen);
   $("callsTitle").textContent = maskless(phone);
-  const total = calls.reduce((n, c) => n + Number(c.cost?.total || 0), 0);
-  $("callsSub").textContent = `${plural(calls.length, "call")} · ${rupees(total)}`;
+  $("callsSub").textContent = plural(calls.length, "call");
   if (!calls.length) {
     const none = chosen ? `No ${CHANNEL[FILTER[chosen]].toLowerCase()} calls.` : "No calls yet.";
     view().replaceChildren(filter, el("p", { class: "empty" }, none));
@@ -121,8 +119,7 @@ async function showUser(callerId) {
   }
   view().replaceChildren(filter, el("ul", { class: "rows ledger" }, calls.map((c) => {
     const sub = [channelTag(c), " ", [length(c.seconds), ISSUE[c.issue]].filter(Boolean).join(" · ")];
-    const end = el("span", { class: "row-end-stack" }, c.cost ? rupees(c.cost.total) : "–", outcomeTag(c));
-    return row(callPath(c.call_id), when(c.started_at), sub, end);
+    return row(callPath(c.call_id), when(c.started_at), sub, outcomeTag(c));
   })));
 }
 
@@ -162,16 +159,14 @@ async function showCall(callId) {
   setBack(c.caller_id ? callerPath(c.caller_id) : HISTORY, c.caller_id ? maskless(c.phone) : "History");
   $("callsTitle").textContent = when(c.started_at);
   $("callsSub").textContent = `${CHANNEL[c.channel] || "Unknown"} call · ${maskless(c.phone)}`;
-  const cost = c.cost;
-  const metrics = el("dl", { class: "stats six" },
+  const metrics = el("dl", { class: "stats five" },
     stat("Length", length(c.seconds) || "–"),
-    stat("Cost", cost ? rupees(cost.total) : "–"),
     stat("Outcome", c.ended_at ? OUTCOME[c.outcome] || "Dropped" : "In progress"),
     stat("Issue", ISSUE[c.issue] || "–"),
     stat("Language", LANGUAGE[c.language] || c.language || "–"),
     stat("Ended", c.ended_at ? when(c.ended_at) : "–"),
   );
-  const costNote = cost ? el("p", { class: "note" }, `Agent ${rupees(cost.agent)} + phone line ${rupees(cost.phone)} · call ${c.call_id}`) : el("p", { class: "note" }, `Call ${c.call_id}`);
+  const idNote = el("p", { class: "note" }, `Call ${c.call_id}`);
   const transcript = c.transcript?.length
     ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, spoken(t.text), t.text_en ? el("span", { class: "en", lang: "en" }, spoken(t.text_en)) : null)))
     : el("p", { class: "empty" }, c.ended_at ? "No transcript." : "The transcript appears when the call ends.");
@@ -183,17 +178,20 @@ async function showCall(callId) {
       paper,
       el("div", { class: "letter-tools" },
         el("button", { class: "pill", onclick: () => printLetter(paper) }, "Print"),
-        el("button", { class: "pill", onclick: () => savePdf(paper, c.call_id) }, "Save PDF")));
+        el("button", { class: "pill", onclick: (e) => busy(e.currentTarget, () => savePdf(paper, c.call_id)) }, "Save PDF")));
   }
-  view().replaceChildren(metrics, costNote,
+  view().replaceChildren(metrics, idNote,
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Letter"), letterPart),
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Transcript"), transcript));
 }
 
 /** Show one level of History. `rest` is the address after /app/history: "", "/callers/u_…" or
  * "/calls/c_…"; anything else is not a page. */
+const loads = { n: 0 };
 export async function showCalls(rest = "") {
   const [kind = "", id = "", extra] = rest.split("/").filter(Boolean).map(decodeURIComponent);
+  const mine = ++loads.n;
+  view().replaceChildren(loadingBlock("Loading")); // in the card's body, where the page will be
   try {
     if (kind === "calls" && id && !extra) await showCall(id);
     else if (kind === "callers" && id && !extra) await showUser(id);
@@ -201,7 +199,8 @@ export async function showCalls(rest = "") {
     else throw new Error(`no such page: ${rest}`);
   } catch (err) {
     console.warn(err);
-    view().replaceChildren(el("p", { class: "empty" }, "Could not load this page. Please try again."));
+    if (mine !== loads.n) return; // the user has already moved on
+    view().replaceChildren(loadError("Could not load this page. Check the connection.", "Try again", () => showCalls(rest)));
   }
   window.scrollTo({ top: 0 });
 }

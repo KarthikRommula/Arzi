@@ -1,7 +1,8 @@
 """The voice agent's tool logic, tested without a voice platform or a model."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 
+from arzi.agent import controller
 from arzi.agent.controller import IntakeController
 from arzi.domain.edits import Edit
 from arzi.domain.intake import IntakeState
@@ -160,3 +161,15 @@ def test_payload_is_json_ready() -> None:
     assert payload["state"]["issue"] == "unpaid_wages"
     assert payload["letter"] is None
     assert payload["ui"]["confirm"] == ["name"]
+
+
+def test_letter_date_is_indias_date_not_the_servers(monkeypatch):
+    """19:30 UTC on 9 December is already 10 December in India; the letter uses India's date."""
+
+    class FakeNow(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 9, 19, 30, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(controller, "datetime", FakeNow)
+    assert controller._india_today().isoformat() == "2026-12-10"

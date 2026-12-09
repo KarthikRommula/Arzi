@@ -1,17 +1,25 @@
 """The app's long-lived pieces, built once from settings and shared by every route."""
 
+import logging
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
 
+from arzi.calls.analytics import INDIA
 from arzi.calls.live import LiveHub
+from arzi.calls.models import UsageKind
 from arzi.calls.sarvam import SarvamAnalytics
 from arzi.calls.service import CallService, Romanize
 from arzi.calls.store import CallStore, create_local_table, make_store
 from arzi.calls.sync import CallSync
 from arzi.core.config import Settings
-from arzi.services.sarvam_text import romanize
+from arzi.services.aws_costs import AwsCostReader
+from arzi.services.sarvam_text import romanize, script_language
+from arzi.services.sms_costs import SmsCostReader
 from arzi.web.ratelimit import RateLimiter
+
+logger = logging.getLogger(__name__)
 
 
 class Services:
@@ -22,25 +30,41 @@ class Services:
         # Behind Docker's proxy many local users can share one IP, so keep these generous.
         self.tts_limiter = RateLimiter(max_events=80, window_s=3600)
         self.web_call_limiter = RateLimiter(max_events=30, window_s=3600)
+        # Admin sign-in attempts per address: enough for typos, too few to guess a password.
+        self.admin_login_limiter = RateLimiter(max_events=10, window_s=900)
+        self.aws_costs = AwsCostReader(settings)
+        self.sms_costs = SmsCostReader(settings)
         self.tts_cache = settings.data_dir / "tts"
         if store is None and settings.dynamodb_endpoint:
             create_local_table(settings)
         self.store = store or make_store(settings)
         self.hub = LiveHub()
-        self.calls = CallService(settings, self.store, self.hub, romanize=self._romanizer(settings))
+        self.calls = CallService(settings, self.store, self.hub, romanize=self._romanizer())
         self.analytics = SarvamAnalytics(settings)
         self.sync = CallSync(self.calls, self.analytics)
 
-    @staticmethod
-    def _romanizer(settings: Settings) -> Romanize | None:
-        """Details in English letters through Sarvam, when a Sarvam API key is set."""
+    def _romanizer(self) -> Romanize | None:
+        """Details in English letters through Sarvam, when a Sarvam API key is set. Text that
+        reaches Sarvam is counted for the Admin portal's receipt (all-Latin text never does)."""
+        settings = self.settings
         if not settings.sarvam_api_key or not settings.sarvam_api_key.get_secret_value():
             return None
 
         async def to_latin(text: str) -> str:
-            return await romanize(text, settings)
+            latin = await romanize(text, settings)
+            if script_language(text) is not None:
+                await self.count_usage("transliterate", len(text))
+            return latin
 
         return to_latin
+
+    async def count_usage(self, kind: UsageKind, chars: int) -> None:
+        """Count characters sent to a Sarvam model API today (India's day). A failure to count
+        is logged and never fails the request that used the API."""
+        try:
+            await self.store.add_usage(datetime.now(INDIA).date(), kind, chars)
+        except Exception as exc:  # the store is down: lose one count, keep serving
+            logger.warning("could not count %s usage: %s", kind, exc)
 
     def live_status(self) -> tuple[bool, str | None]:
         """Whether the website can start a call with the agent, and why not if it cannot."""

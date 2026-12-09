@@ -29,6 +29,11 @@ Copy `.env.example` to `.env` and fill in:
 | `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID` | The Sarvam workspace (visible in the dashboard's Voice Agents addresses) |
 | `SARVAM_APP_ID` | The Arzi agent's id |
 | `SARVAM_AGENTS_API_KEY` | Voice Agents dashboard → Settings → API Key. Signs website calls and reads finished calls (a different key from `SARVAM_API_KEY`) |
+| `ARZI_AWS_COSTS`, `ARZI_USD_INR` | Optional: show Arzi's AWS bill (Cost Explorer, resources tagged `project=arzi`) on the Admin portal, in rupees at `ARZI_USD_INR` (default 95.00; set today's rate). On in the cloud |
+| `FAST2SMS_API_KEY` | Fast2SMS Dev API key: the "letter is ready" SMS test script, and the Admin portal's SMS line (read from Fast2SMS's logs). In the cloud it comes from the GitHub secret of the same name; without it the receipt has no SMS line. |
+| `ARZI_SPENDING_SINCE` | Optional: the first day counted on the Admin portal (default 2026-12-01, before AWS's first charge). The portal shows everything spent since then, with no period filter. |
+| `ARZI_NUMBER_RENT_MONTH`, `ARZI_NUMBER_SINCE`, `ARZI_DOMAIN_YEAR`, `ARZI_DOMAIN_SINCE`, `ARZI_PRICE_TTS_1K_CHARS`, `ARZI_PRICE_TRANSLITERATE_1K_CHARS` | Optional: the Admin portal's fixed fees, each in full on its charge day (₹59 every 30 days from 2026-12-08, as Sarvam renews numbers; ₹109.19 on 7 Dec each year) and Sarvam API prices outside calls (₹2.00 per 1,000 characters). |
+| `ARZI_ADMIN_PASSWORD` | A long password you choose, for the Admin portal at `/admin`. Without it the portal stays closed. In the cloud it comes from the GitHub secret `ARZI_ADMIN_PASSWORD` |
 
 Never commit `.env` or paste its values anywhere.
 

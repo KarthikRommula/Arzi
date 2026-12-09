@@ -3,6 +3,15 @@
 import { t } from "./i18n.js";
 import { $, app, icon, setStatus, cleanPhone, rememberPhone } from "./state.js";
 import { show } from "./screens.js";
+import { loadError, loadingBlock } from "./loader.js";
+
+// a loading or error state in the list's own place
+function listState(node) {
+  const li = document.createElement("li");
+  li.className = "list-state";
+  li.append(node);
+  $("historyList").replaceChildren(li);
+}
 
 export async function renderHistory() {
   const list = $("historyList");
@@ -19,11 +28,16 @@ export async function renderHistory() {
   $("historyEmptyTitle").textContent = t(app.lang, "noHistory");
   $("historyEmptySub").textContent = t(app.lang, "emptyLetters");
   rememberPhone(digits);
-  let calls = [];
+  list.className = "rows";
+  listState(loadingBlock(t(app.lang, "loading"), { quiet: true }));
+  let calls;
   try {
     const res = await fetch(`/api/users/${encodeURIComponent("+91" + digits)}/calls`);
     if (res.ok) calls = await res.json();
-  } catch { /* offline: show nothing */ }
+    else if (res.status === 404) calls = []; // a number with no calls yet
+  } catch { /* offline: say so below */ }
+  if (!calls) { listState(loadError(t(app.lang, "loadFailed"), t(app.lang, "tryAgain"), renderHistory)); return; }
+  list.replaceChildren();
   const withLetters = calls.filter((c) => c.subject);
   $("historyEmpty").hidden = withLetters.length > 0;
   list.className = "rows";
@@ -52,6 +66,10 @@ export async function renderHistory() {
 /** Open one letter by its call id (its address is /app/letters/<call id>). A call without a
  * letter, or one that cannot be found, falls back to the My letters list. */
 export async function openStoredLetter(callId) {
+  // the letter screen opens at once with the ring on the paper; the letter fills it when it comes
+  app.current = null;
+  show("letter");
+  $("paper").replaceChildren(loadingBlock(t(app.lang, "loading"), { quiet: true }));
   let call = null;
   try {
     const res = await fetch(`/api/calls/${encodeURIComponent(callId)}`);

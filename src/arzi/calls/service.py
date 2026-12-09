@@ -26,7 +26,7 @@ from arzi.agent.tools import (
     UnknownIn,
 )
 from arzi.calls.live import LiveHub
-from arzi.calls.models import CallRecord, Channel, Outcome, call_cost
+from arzi.calls.models import CallRecord, Channel, Outcome, billed_cost
 from arzi.calls.phone import local_digits, normalize_caller
 from arzi.calls.sarvam import Interaction
 from arzi.calls.store import CallStore
@@ -272,7 +272,7 @@ class CallService:
             seconds = round(inter.duration_in_seconds or 0)
             rec.ended_at = Interaction.utc(inter.end_datetime) or self._now()
             rec.seconds = seconds
-            rec.cost = call_cost(seconds, rec.channel, self._settings)
+            rec.cost = billed_cost(inter.usage_cost, inter.telephony_cost)
             rec.interaction_id = inter.interaction_id
             rec.transcript = inter.transcript()
             rec.language = LANGUAGE_CODES.get((inter.language_name or "").lower(), rec.language)
@@ -281,7 +281,8 @@ class CallService:
             closed = await self._store.close_call(rec)
             self._open.pop(phone, None)
         if closed:
-            logger.info("call %s closed: %ss, ₹%s", rec.call_id, seconds, rec.cost.total)
+            cost = f"₹{rec.cost.total}" if rec.cost is not None else "no cost reported"
+            logger.info("call %s closed: %ss, %s", rec.call_id, seconds, cost)
             self._hub.publish(phone, {**_controller_for(rec).payload(), "ended": True})
         return closed
 

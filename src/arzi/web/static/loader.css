@@ -1,0 +1,48 @@
+/* Arzi's one loading indicator, on every page (landing, app, Admin portal).
+
+   A thin ring with one turning arc, drawn in the colour of the text around it (currentColor), so
+   it reads on light surfaces, the midnight card and coloured buttons alike, with no new colour.
+   It appears only when a wait passes half a second (--dur-slow): quick answers never flash it.
+   Under reduced motion it stands still and shows at once; the words beside it, or a status a
+   screen reader hears, say what is happening.
+
+   .loader            the ring (1.25em, inline)
+   .loading-block     a wait for content: the ring centred where the content will be, with a label
+   [aria-busy="true"] on a button: a press that is working (a second press does nothing); after
+                      half a second it also gets data-ring and its icon gives way to the ring */
+
+.loader {
+  display: inline-block; flex: none; box-sizing: border-box;
+  width: 1.25em; height: 1.25em; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: loader-turn 1s linear infinite, loader-in var(--dur-base, 200ms) var(--ease, ease) var(--dur-slow, 500ms) both;
+}
+@keyframes loader-turn { to { transform: rotate(360deg); } }
+@keyframes loader-in { from { opacity: 0; } to { opacity: 1; } }
+
+.loading-block {
+  display: grid; justify-items: center; align-content: center; gap: 12px;
+  min-height: 160px; padding: 24px; text-align: center; color: var(--color-muted, #5f6d77);
+  animation: loader-in var(--dur-base, 200ms) var(--ease, ease) var(--dur-slow, 500ms) both;
+}
+.loading-block .loader { width: 28px; height: 28px; border-width: 3px; color: var(--color-ink, #071a31); animation: loader-turn 1s linear infinite; }
+.loading-block .loading-label { font-size: var(--text-sm, 0.875rem); }
+.loading-block .loading-label.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* a wait that failed: what went wrong, and a way to try again */
+.load-error { display: grid; justify-items: center; gap: 12px; min-height: 160px; align-content: center; padding: 24px; text-align: center; color: var(--color-ink-2, #3d464e); }
+.load-error p { margin: 0; }
+.load-error.compact { min-height: 0; grid-auto-flow: column; justify-content: space-between; align-items: center; text-align: left; padding: 12px 16px 12px 24px; }
+@media (max-width: 640px) { .load-error.compact { grid-auto-flow: row; justify-content: stretch; text-align: center; } }
+
+/* a button at work: it keeps its size, cannot be pressed twice, and its icon becomes the ring */
+button[aria-busy="true"] { cursor: progress; }
+button[data-ring] > svg { display: none; }
+button[data-ring] > .loader { margin: 0; animation: loader-turn 1s linear infinite; }
+button:not([data-ring]) > .loader { display: none; }
+button[data-ring]:not(:has(> svg)) > .loader { margin-right: 0.5em; vertical-align: -0.2em; } /* a words-only button: ring, then the words */
+
+@media (prefers-reduced-motion: reduce) {
+  .loader, .loading-block, .loading-block .loader { animation: none !important; opacity: 1; }
+}

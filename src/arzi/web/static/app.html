@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Arzi – Your Voice, Your Rights</title>
+  <title>Arzi</title>
   <meta name="description" content="Speak your problem in your language. Arzi writes the formal complaint for you.">
   <meta name="theme-color" content="#fcfbf8">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/loader.css">
 </head>
 <body>
   <!-- reusable pictograms -->
@@ -209,6 +210,7 @@
       <button class="icon-btn guide-close" id="guideClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
       <div class="guide-scene" id="guideScene"></div>
       <p class="guide-text" id="guideText"></p>
+      <div class="guide-voice" aria-hidden="true"><span class="loader" id="guideVoice" hidden></span></div>
       <div class="guide-nav" id="guideNav">
         <button class="round light" id="guidePrev" aria-label="Back"><svg><use href="#i-back"/></svg></button>
         <div class="guide-dots" id="guideDots"></div>

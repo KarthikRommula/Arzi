@@ -20,7 +20,7 @@ from arzi.core.config import Settings, get_settings
 from arzi.core.exceptions import KeyNotSetError, ProviderError
 from arzi.core.logging import setup_logging
 from arzi.services.sarvam_voice import synthesize
-from arzi.web import routes_agent, routes_history
+from arzi.web import routes_admin, routes_agent, routes_history
 from arzi.web.deps import Services, Svc, client_ip
 
 logger = logging.getLogger(__name__)
@@ -61,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.services = services
     app.include_router(routes_agent.router)
     app.include_router(routes_history.router)
+    app.include_router(routes_admin.router)
 
     @app.middleware("http")
     async def _revalidate_pages(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -69,7 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response = await call_next(request)
         path = request.url.path
         if (
-            path in ("/", "/app")
+            path in ("/", "/app", "/admin")
             or path.startswith("/app/")
             or path.endswith((".html", ".js", ".css"))
         ):
@@ -112,6 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not s.tts_limiter.allow(client_ip(request)):
             raise HTTPException(status_code=429, detail="too many requests")
         audio = await synthesize(body.text, body.lang, s.settings)
+        await s.count_usage("tts", len(body.text))  # a cached replay above costs nothing
         try:
             s.tts_cache.mkdir(parents=True, exist_ok=True)
             cached.write_bytes(audio)

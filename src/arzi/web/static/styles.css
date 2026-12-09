@@ -391,6 +391,8 @@ body.full main { z-index: 30; } /* above the sticky header */
   transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur-base) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .giant svg { width: 36px; height: 36px; stroke-width: 2.2; }
+.giant > .loader { width: 36px; height: 36px; border-width: 3px; } /* the ring takes the icon's place while it works */
+.list-state { list-style: none; }
 .giant:hover { box-shadow: var(--shadow-lift), var(--shadow-card); }
 .giant:active { transform: scale(0.98); }
 /* The original colours in lighter shades: Listen in Arzi's talking blue, Download in go green.
@@ -466,6 +468,8 @@ body.full main { z-index: 30; } /* above the sticky header */
 
 /* small figures: two to three across, the same on every page */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin: 0 0 var(--space-5); }
+.stats.two { grid-template-columns: repeat(2, 1fr); }
+.stats.five .stat:last-child { grid-column: span 2; } /* 3 + 2 across: the last one takes the rest of the row */
 .stat { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-bg-soft); min-width: 0; }
 .stat dt { font-size: var(--text-sm); color: var(--color-muted); font-weight: var(--weight-medium); }
 .stat dd { margin: 2px 0 0; font-size: var(--text-body); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -515,6 +519,9 @@ body.full main { z-index: 30; } /* above the sticky header */
 .lang-pick button:hover, .lang-pick button:active { background: var(--color-go-soft); border-color: var(--color-go); }
 .guide-text { font-size: var(--text-headline); font-weight: var(--weight-medium); text-align: center; line-height: 1.45; max-width: 26em; justify-self: center; }
 .guide-nav { display: flex; justify-content: space-between; align-items: center; }
+/* the voice is downloading: a small ring in cobalt (Arzi is about to talk), in a slot that keeps its height */
+.guide-voice { height: 24px; display: grid; place-items: center; color: var(--color-talk); }
+.guide-voice .loader { width: 24px; height: 24px; }
 .guide-nav .round { width: 56px; height: 56px; box-shadow: none; }
 .guide-nav .round svg { width: 26px; height: 26px; }
 .guide-dots { display: flex; gap: var(--space-2); align-items: center; }
@@ -690,7 +697,7 @@ body.card-open main { z-index: 30; } /* above the sticky header and the tab bar 
 }
 /* ---------- small phones and preferences ---------- */
 @media (max-width: 420px) {
-  .stats.six { grid-template-columns: repeat(2, 1fr); }
+  .stats.five { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 360px) {
   :root { --gutter: 12px; --text-title: 1.5rem; }

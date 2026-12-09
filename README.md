@@ -1,4 +1,4 @@
-# Arzi – Your Voice, Your Rights
+# Arzi
 
 > *"I may not know how to write a complaint, but I know how to explain what happened."*
 
@@ -38,10 +38,11 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   not say and confirm.
 - **Every call is filed under the caller's phone number** in DynamoDB. Finished calls (length,
   transcript in the caller's language and English) are read from Sarvam's analytics API, and the
-  cost of each call is worked out from Sarvam's published prices.
+  cost of each call is what Sarvam charged for it (its `usage_cost` and `telephony_cost`).
 - **The website** starts a call with the typed phone number, shows the letter as it is written,
   lists a number's letters under **My letters**, and shows every user, call, transcript, letter
-  and cost under **History** (`/app/history`; no login).
+  and cost under **History** (`/app/history`; no login). The **Admin portal** (`/admin`, behind
+  `ARZI_ADMIN_PASSWORD`) shows the totals, costs and stack for demos.
 
 Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).
 
@@ -90,4 +91,4 @@ runs the checks, builds the image, and rolls out a new Lightsail deployment. See
   silence prompts.
 - **Rate limits.** Each visitor gets at most 30 website calls and 80 guide phrases per hour.
 - **Guide audio is cached.** Each guide phrase is synthesised once, then replayed for free.
-- **Every call's cost is recorded** (₹3.50 per agent minute, plus ₹0.20 per 30 s on the phone).
+- **Every call's cost is recorded exactly as Sarvam charged it** (`usage_cost` and `telephony_cost` from its analytics; console test calls are free). Arzi has no price list or formula of its own: a call Sarvam gave no figure for has no cost.

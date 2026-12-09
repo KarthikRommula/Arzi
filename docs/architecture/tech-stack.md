@@ -18,6 +18,10 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 | **Geist and Noto Sans (Google Fonts)** | Geist for all Latin text; Noto Sans for Telugu, Hindi, Tamil and Kannada | `landing.css`, `styles.css` |
 | **Bulbul demo recordings** | The landing page's demo call (10 MP3 lines, Arzi in Kavitha's voice) | `src/arzi/web/static/voice/demo/` |
 | **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/app.html` (the letter screen and History) |
+| **ApexCharts 8.10** | The Admin portal's charts (plain JavaScript, from jsDelivr with an integrity hash) | `src/arzi/web/static/admin.html`, `admin.js` |
+| **Recorded voice** | The guide, language names and spoken error lines as MP3 files (Sarvam Bulbul, recorded once); only a letter is spoken live (never these phrases) | `src/arzi/web/static/voice/ui`, `scripts/generate_ui_voice.py`, `sound.js` |
+| **Fast2SMS** | The "letter is ready" SMS; the Admin portal reads what each SMS cost from its SMS Logs API (3-day windows, cached) | `src/arzi/services/sms_costs.py`, `scripts/test_fast2sms.py` |
+| **AWS Cost Explorer** | The Admin portal reads Arzi's AWS bill (resources tagged `project=arzi`), read-only, cached six hours | `src/arzi/services/aws_costs.py` |
 | **AWS Lightsail container service** | Runs the server (nano, Mumbai) | Service `arzi`; rolled out by the deploy workflow |
 | **Docker** | The server's image (`python:3.14-slim`) | `Dockerfile` |
 | **Amazon ECR** | Stores the images (`arzi-web:<commit>`) | Pushed by the deploy workflow |

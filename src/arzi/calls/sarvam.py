@@ -8,6 +8,7 @@ plant data: the webhook only asks the server to read the list now.
 
 import logging
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 
 import aiohttp
 from pydantic import BaseModel, Field
@@ -31,6 +32,10 @@ class Interaction(BaseModel):
     user_identifier: str | None = None
     user_contact: str | None = None
     duration_in_seconds: float | None = 0
+    # What Sarvam itself charged for the call, in rupees: the agent's time (``usage_cost``) and
+    # the phone line (``telephony_cost``). Both are 0.0 for the console's free test calls.
+    usage_cost: Decimal | None = None
+    telephony_cost: Decimal | None = None
     start_datetime: datetime | None = None
     end_datetime: datetime | None = None
     language_name: str | None = None

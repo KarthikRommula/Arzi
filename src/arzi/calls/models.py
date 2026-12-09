@@ -1,14 +1,12 @@
 """What is stored about each call and each caller."""
 
-import math
 import secrets
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from arzi.core.config import Settings
 from arzi.domain.intake import IntakeState
 
 # Where a call came from: "web" (the website, in a browser), "phone" (telephony: the phone line)
@@ -18,19 +16,20 @@ Outcome = Literal["letter_created", "details_collected", "dropped"]
 
 
 class CallCost(BaseModel):
-    """Rupees, worked out from the call length and Sarvam's published prices."""
+    """Rupees, exactly as Sarvam charged the call."""
 
     agent: Decimal = Decimal("0")
     phone: Decimal = Decimal("0")
     total: Decimal = Decimal("0")
 
 
-def call_cost(seconds: int, channel: Channel, settings: Settings) -> CallCost:
-    """Agent time is billed per started minute; a phone line per started 30 seconds."""
-    seconds = max(0, seconds)
-    agent = settings.price_agent_minute * math.ceil(seconds / 60)
-    phone = settings.price_phone_30s * math.ceil(seconds / 30) if channel == "phone" else Decimal(0)
-    return CallCost(agent=agent, phone=phone, total=agent + phone)
+def billed_cost(usage: Decimal | None, telephony: Decimal | None) -> CallCost | None:
+    """What Sarvam charged for the call: ``usage`` is the agent's time, ``telephony`` the phone
+    line. Arzi has no price list of its own: a call Sarvam gave no figure for has no cost."""
+    if usage is None:
+        return None
+    phone = telephony or Decimal(0)
+    return CallCost(agent=usage, phone=phone, total=usage + phone)
 
 
 class TranscriptLine(BaseModel):
@@ -85,3 +84,14 @@ class UserSummary(BaseModel):
     last_call_at: datetime
     calls: int = 0
     total_cost: Decimal = Decimal("0")
+
+
+UsageKind = Literal["tts", "transliterate"]
+
+
+class DayUsage(BaseModel):
+    """The characters one day sent to Sarvam's model APIs outside a call (India's day)."""
+
+    day: date
+    tts: int = 0  # Bulbul speech: the website's guide and Listen
+    transliterate: int = 0  # names and places in English letters

@@ -35,6 +35,16 @@
   --color-think: #a15c00;         /* amber: Arzi is thinking */
   --color-think-soft: #fff4e0;
 
+  /* ---------- charts (the admin dashboard). Channels are identities, not states, so they use
+     their own hues, never the meaning colours. Validated as a set (dataviz six checks, light
+     surface, all pairs): colour-blind separation dE >= 13.5, normal-vision dE >= 23.7, each >= 3:1. */
+  --chart-web: #0d9488;      /* teal: Web (the website) */
+  --chart-phone: #6a4bc4;    /* lilac: Telephony (the phone line) */
+  --chart-test: #b85410;     /* orange: Test (the Sarvam console); white text on it 4.9:1 */
+  --chart-bar: #0e396a;      /* navy: single-series bars */
+  --chart-other: #9a5b3c;    /* clay: "Other" spend (the domain, SMS); 5.36:1 on white */
+  --chart-grid: #e4e6e9;     /* hairline gridlines and tracks */
+
   /* ---------- icon tiles (background / icon) ---------- */
   --tile-blue: #d5e8fe;   --tile-blue-ink: #1e5ea7;
   --tile-green: #dcf1e2;  --tile-green-ink: #078c50;

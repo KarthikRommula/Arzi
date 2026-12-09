@@ -1,7 +1,7 @@
 [project]
 name = "arzi"
 version = "0.1.0"
-description = "Arzi - Your Voice, Your Rights. Speak your problem, get a formal complaint."
+description = "Arzi: speak your problem, get a formal complaint."
 authors = [
     { name = "KarthikRommula", email = "karthikrommula.work@gmail.com" }
 ]

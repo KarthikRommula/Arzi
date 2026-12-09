@@ -147,7 +147,7 @@ versions only. "Revert to this version" exists.
 
 | Item | Pay as you go |
 |---|---|
-| Agent minute (all models included, 60-s pulses) | ₹3.50 |
+| Agent minute (all models included, 60-s pulses) | ₹4.50 (seen in Sarvam's `usage_cost`; console test calls are ₹0) |
 | Phone (Sarvam Vobiz) | ₹0.20 per 30 s |
 | Number | ₹59/month (offer), ₹159 standard |
 | Transfer to phone / SIP | ₹0.40 / ₹0.35 per 30 s |

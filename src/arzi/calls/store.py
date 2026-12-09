@@ -2,18 +2,20 @@
 
 DynamoDB layout (one table): partition key ``phone``; sort key ``USER`` for the caller's summary
 or ``CALL#<started ISO time>#<call id>`` for each call. A ``call_id-index`` finds a call by id.
+Sarvam API use outside calls is counted per day under ``USAGE`` / ``DAY#<date>``.
 """
 
 import asyncio
 import logging
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Protocol
 
-from arzi.calls.models import CallRecord, UserSummary, new_caller_id
+from arzi.calls.models import CallRecord, DayUsage, UsageKind, UserSummary, new_caller_id
 from arzi.core.config import Settings
 
 logger = logging.getLogger(__name__)
+USAGE_PK = "USAGE"  # the partition that holds the daily usage counts, apart from callers
 
 
 class CallStore(Protocol):
@@ -39,11 +41,20 @@ class CallStore(Protocol):
     async def users(self) -> list[UserSummary]:
         """Every caller, the most recent caller first."""
 
+    async def all_calls(self) -> list[CallRecord]:
+        """Every call of every caller (for the admin dashboard's figures)."""
+
     async def caller_id_for(self, phone: str) -> str | None:
         """The caller's opaque id (used in History's addresses), or None for an unknown number."""
 
     async def phone_for(self, caller_id: str) -> str | None:
         """The phone number behind a caller id, or None when no caller has it."""
+
+    async def add_usage(self, day: date, kind: UsageKind, chars: int) -> None:
+        """Count ``chars`` characters sent to a Sarvam model API on ``day``."""
+
+    async def usage(self, start: date, end: date) -> list[DayUsage]:
+        """The days from ``start`` up to (not including) ``end`` that used any, in date order."""
 
 
 def _sort_key(rec: CallRecord) -> str:
@@ -56,6 +67,7 @@ class MemoryCallStore:
     def __init__(self) -> None:
         self._calls: dict[str, CallRecord] = {}
         self._users: dict[str, UserSummary] = {}
+        self._usage: dict[date, DayUsage] = {}
 
     async def add_call(self, rec: CallRecord) -> None:
         self._calls[rec.call_id] = rec.model_copy(deep=True)
@@ -103,12 +115,22 @@ class MemoryCallStore:
             reverse=True,
         )
 
+    async def all_calls(self) -> list[CallRecord]:
+        return [r.model_copy(deep=True) for r in self._calls.values()]
+
     async def caller_id_for(self, phone: str) -> str | None:
         user = self._users.get(phone)
         return user.caller_id if user else None
 
     async def phone_for(self, caller_id: str) -> str | None:
         return next((u.phone for u in self._users.values() if u.caller_id == caller_id), None)
+
+    async def add_usage(self, day: date, kind: UsageKind, chars: int) -> None:
+        row = self._usage.setdefault(day, DayUsage(day=day))
+        setattr(row, kind, getattr(row, kind) + chars)
+
+    async def usage(self, start: date, end: date) -> list[DayUsage]:
+        return [u.model_copy() for d, u in sorted(self._usage.items()) if start <= d < end]
 
 
 class DynamoCallStore:
@@ -249,6 +271,20 @@ class DynamoCallStore:
             kwargs["ExclusiveStartKey"] = last
         return sorted(users, key=lambda u: u.last_call_at, reverse=True)
 
+    async def all_calls(self) -> list[CallRecord]:
+        """One paginated scan of the call items (not one query per caller)."""
+        from boto3.dynamodb.conditions import Attr
+
+        kwargs: dict[str, Any] = {"FilterExpression": Attr("sk").begins_with("CALL#")}
+        records: list[CallRecord] = []
+        while True:
+            resp = await asyncio.to_thread(self._table.scan, **kwargs)
+            records.extend(self._record(i) for i in resp.get("Items", []))
+            last = resp.get("LastEvaluatedKey")
+            if not last:
+                return records
+            kwargs["ExclusiveStartKey"] = last
+
     async def _give_caller_id(self, phone: str) -> str | None:
         """A caller stored before caller ids existed gets one now (once: a stored id is kept)."""
         from botocore.exceptions import ClientError
@@ -291,6 +327,41 @@ class DynamoCallStore:
             if not last:
                 return None
             kwargs["ExclusiveStartKey"] = last
+
+    async def add_usage(self, day: date, kind: UsageKind, chars: int) -> None:
+        await asyncio.to_thread(
+            self._table.update_item,
+            Key={"phone": USAGE_PK, "sk": f"DAY#{day.isoformat()}"},
+            UpdateExpression="ADD #kind :n",  # atomic: two servers counting at once both count
+            ExpressionAttributeNames={"#kind": kind},
+            ExpressionAttributeValues={":n": chars},
+        )
+
+    async def usage(self, start: date, end: date) -> list[DayUsage]:
+        from boto3.dynamodb.conditions import Key
+
+        if end <= start:
+            return []
+        last = end - timedelta(days=1)
+        kwargs: dict[str, Any] = {
+            "KeyConditionExpression": Key("phone").eq(USAGE_PK)
+            & Key("sk").between(f"DAY#{start.isoformat()}", f"DAY#{last.isoformat()}")
+        }
+        days: list[DayUsage] = []
+        while True:
+            resp = await asyncio.to_thread(self._table.query, **kwargs)
+            days.extend(
+                DayUsage(
+                    day=date.fromisoformat(str(i["sk"]).removeprefix("DAY#")),
+                    tts=int(i.get("tts", 0)),
+                    transliterate=int(i.get("transliterate", 0)),
+                )
+                for i in resp.get("Items", [])
+            )
+            more = resp.get("LastEvaluatedKey")
+            if not more:
+                return days
+            kwargs["ExclusiveStartKey"] = more
 
 
 def create_local_table(settings: Settings) -> None:

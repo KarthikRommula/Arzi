@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import boto3
 import pytest
@@ -64,3 +64,18 @@ async def test_unknown_numbers_and_ids_find_nothing(store: DynamoCallStore) -> N
     assert await store.caller_id_for(PHONE) is None
     assert await store.phone_for("u_000000000000") is None
     assert await store.users() == []  # looking did not create a caller
+
+
+async def test_sarvam_api_use_adds_up_per_day_apart_from_callers(store: DynamoCallStore) -> None:
+    d1, d2, d3 = date(2026, 12, 9), date(2026, 12, 10), date(2026, 12, 11)
+    await store.add_usage(d1, "tts", 120)
+    await store.add_usage(d1, "tts", 30)
+    await store.add_usage(d1, "transliterate", 18)
+    await store.add_usage(d2, "transliterate", 7)
+
+    await store.add_usage(d3, "tts", 999)  # outside the range asked for
+    days = await store.usage(d1, d3)
+    assert [(u.day, u.tts, u.transliterate) for u in days] == [(d1, 150, 18), (d2, 0, 7)]
+    assert await store.usage(d2, d2) == []
+    assert await store.users() == []  # the counts are not callers
+    assert await store.all_calls() == []  # nor calls

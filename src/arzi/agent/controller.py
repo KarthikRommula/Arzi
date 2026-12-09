@@ -5,7 +5,7 @@ model to phrase (never sentences), and ``payload()`` is what the page renders.
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 from arzi.domain.edits import Edit, apply_edit
 from arzi.domain.intake import (
@@ -22,11 +22,18 @@ from arzi.domain.issues import IssueType, fields_for
 from arzi.domain.letter import Letter, build_letter, display_value
 from arzi.domain.prompts import WHERE_TO_SUBMIT, question_for
 
+_INDIA = timezone(timedelta(hours=5, minutes=30))
+
+
+def _india_today() -> date:
+    """The letter's date is today's date in India, not the server's (UTC) date."""
+    return datetime.now(_INDIA).date()
+
 
 class IntakeController:
     """Owns the intake state and the letter for one live session."""
 
-    def __init__(self, state: IntakeState, today: Callable[[], date] = date.today) -> None:
+    def __init__(self, state: IntakeState, today: Callable[[], date] = _india_today) -> None:
         self.state = state
         self.letter: Letter | None = None
         self.selected_paragraph: int | None = None

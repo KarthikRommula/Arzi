@@ -1,5 +1,7 @@
 """HTTP API: the app must start and show its main screen with no keys at all."""
 
+import asyncio
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -104,3 +106,7 @@ def test_tts_uses_the_sarvam_voice_and_caches_each_phrase(
         assert r.headers["content-type"] == "audio/wav"
         assert r.content == b"RIFFbulbul"
     assert calls == ["నమస్తే"]
+    # Sarvam heard it once, so its characters are counted once (for the Admin portal's receipt)
+    store = client.app.state.services.store  # type: ignore[attr-defined]
+    (today,) = asyncio.run(store.usage(date(2000, 1, 1), date(2100, 1, 1)))
+    assert (today.tts, today.transliterate) == (len("నమస్తే"), 0)

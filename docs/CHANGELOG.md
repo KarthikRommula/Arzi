@@ -2,6 +2,106 @@
 
 ## Unreleased
 
+- **Call costs come only from Sarvam; the formula is gone.** Sarvam's analytics report what
+  each call cost (`usage_cost` for the agent, `telephony_cost` for the phone line), and they
+  showed our own figure was wrong: the agent minute is ₹4.50, not ₹3.50 (a 199 s web call is
+  ₹18.00, not ₹14.00). Arzi now stores Sarvam's numbers and nothing else: `call_cost`, the
+  settings `ARZI_PRICE_AGENT_MINUTE` and `ARZI_PRICE_PHONE_30S`, and the analytics `prices` are
+  removed. Console test calls are ₹0 at Sarvam, so they cost nothing here. A call Sarvam gave no
+  figure for has no cost (it is left out of the totals, never guessed). The Admin receipt's
+  agent and phone lines show calls and talk time "as Sarvam charged" instead of "minutes ×
+  price". Calls stored before this keep their old ₹3.50-based cost until they are read again.
+- **Letters carry India's date.** The date was the server's UTC date, so a letter made between
+  midnight and 5:30 am in India was dated the day before.
+- **Unpaid wages asks one thing per question.** "Which company…, and how long has your salary
+  not been paid?" is now two questions (company, then months) in English, Hindi and Telugu.
+
+- **The Admin portal's receipt is the whole bill.** Besides the calls and AWS it now carries:
+  the Sarvam phone number's rent (₹59, taken in full from the Sarvam credits every 30 days from
+  8 Dec 2026, as Sarvam renews numbers) and the arzi.online domain (₹109.19, paid in full on 7 Dec each year),
+  each counted in the period that holds its charge day, with the day shown ("charged 7 Dec", or
+  "next on 7 Jan") (`ARZI_NUMBER_RENT_MONTH`, `ARZI_NUMBER_SINCE`, `ARZI_DOMAIN_YEAR`,
+  `ARZI_DOMAIN_SINCE`); Sarvam's model APIs used
+  outside calls, the website's voice (Bulbul) and Transliterate, counted per day by the server
+  as it sends the characters (a cached replay is free and not counted) and priced at ₹2.00 per
+  1,000 characters (`ARZI_PRICE_TTS_1K_CHARS`, `ARZI_PRICE_TRANSLITERATE_1K_CHARS`; kept in the
+  calls table under `USAGE` / `DAY#<date>`); and the SMS, read live from Fast2SMS's own logs (what
+  each SMS took from the wallet, sent and delivered counts) with the `FAST2SMS_API_KEY` already
+  used by the test script (GitHub secret of the same name in the cloud), read in 3-day windows
+  and cached. The receipt groups Sarvam, AWS and Other (domain, SMS); the total card splits
+  Sarvam · AWS · Other; spend per day stacks Sarvam, AWS and Other. Unit costs and the
+  projection stay the calls' Sarvam usage. `GET /api/admin/analytics` adds `extras`,
+  `previous_extras`, `sms` and `previous_sms`. System lists Fast2SMS.
+- **Admin portal layout, every tab and filter.** On Costs the spend chart sits beside the
+  receipt under the unit costs and projection, so no filter leaves an empty column (AWS alone
+  used to); the unit costs drop their repeated small print; totals on chart bars show only
+  when each bar has room; at 400px and below the header keeps the wordmark, the number and
+  Sign out on one row; the receipt's padding narrows on phones; talk time under a minute reads
+  "56s".
+- **Loading states across the site.** One loader (`loader.css`, `loader.js`): a thin ring in the
+  colour of the text around it, shown only when a wait passes half a second, still under
+  reduced motion. A press reacts at once (the button is busy and cannot be pressed twice) and
+  its icon becomes the ring if the work takes longer: Listen (until the voice starts), Download
+  and Save PDF, Sign in, the Admin portal's refresh, the landing page's Play. Content waits show
+  the ring where the content will be: History's levels, My letters, a stored letter (the
+  letter screen opens at once), the Admin portal's first figures and the portal while it
+  checks the session. The guide shows a small ring while its voice loads. A failed load says so
+  with Try again (My letters used to show "no letters" when it was offline; the Admin portal
+  stayed silent); a failed refresh keeps the old figures under a one-row notice. New strings in
+  all five languages: loading, could not load, try again.
+- **The Admin portal shows what was spent, in total.** No period picker (7, 30, 90 days or all
+  time), no "vs previous period" lines, no balances or top-ups: every figure is everything spent
+  since 1 Dec 2026 (`ARZI_SPENDING_SINCE`, the first day anything cost money, so AWS from before
+  the first call counts). `GET /api/admin/analytics` takes no period; a leftover `?days=` in an
+  old link is ignored. The calls, AWS and SMS reads now run at the same time.
+- **No costs in History.** The caller list, a caller's calls and a single call no longer show any
+  rupee figure (the "Spent" total, each row's cost, the call's Cost and its agent + phone-line note);
+  costs live only on the Admin portal. A call shows its length, outcome, issue, language and end time.
+- **No silent gaps in the total.** A finished call Sarvam has given no cost for yet (the API-key
+  endpoint does not return it) is left out of the totals, never guessed, and the receipt's AI agent
+  line now says so: "2 calls waiting for Sarvam's cost". GET /api/admin/analytics has
+  `analytics.uncosted`.
+- **Fixed phrases are recordings, not live calls.** The guide's four steps, the language names
+  on the chips and the two spoken error lines ("voice assistant not available", "type your
+  number first"), in all five languages (35 phrases, 1.2 MB of MP3), are now played from
+  `static/voice/ui` instead of being spoken through Sarvam each time. Faster (one small file, no
+  wait, no loading ring), free after the one-off recording (₹5.70), and they no longer vanish
+  with the container's disk on each deploy. `sound.js` plays a recording when the phrase has
+  one (named by a hash of "<lang>|<text>", listed in `index.json`) and never falls back to a
+  live call for these phrases (with no recording it stays silent and says so in the console);
+  reading a letter aloud (different every time) asks for live speech and is unchanged. `scripts/export_voice_phrases.mjs`
+  and `scripts/generate_ui_voice.py` (dry run by default, `--apply` records the missing) rebuild
+  them; a test fails when a phrase changes without a new recording.
+- **Landing heading:** "Tell it in your own language" is now "Speak in your native language".
+- **No tagline.** "Your Voice, Your Rights" is gone from the app's title, the home-screen name,
+  the README and the package description.
+- **Arzi Admin portal at `/admin`, behind a password.** For investor demos, laid out like an admin
+  console with a quiet chrome (magnolia and linen, hairlines, Lucide icons in ink only) and every
+  figure shown once: a sidebar of three sections, each with its own address, with Arzi's phone
+  line (compact) and Sign out at its foot; a refresh button. **Overview**
+  (`/admin`): total spend (Sarvam plus AWS, split beneath) on a midnight card, then calls,
+  letters written and talk time; calls per day stacked by channel (with a table view); a
+  breakdown of channels, how calls ended, complaint kinds and languages as ranked lists.
+  **Costs** (`/admin/costs`): a source filter (All, Sarvam, AWS; `?source=`); the spend as an
+  itemised paper receipt (Sarvam's agent minutes and phone-line pulses at its prices; AWS by
+  service) whose lines always add up to its total; cost per letter, per call and per talk minute
+  (Sarvam usage); a projection (labelled as not actuals); spend per day stacked Sarvam and AWS.
+  **System** (`/admin/system`): the stack as a table. **AWS costs** come from Cost Explorer for
+  resources tagged `project=arzi` (Lightsail, ECR, and DynamoDB, which the stack now tags too),
+  day by day, cached six hours (Cost Explorer charges $0.01 a read), in rupees at `ARZI_USD_INR`
+  (default 95.00, shown beside the figure); `ARZI_AWS_COSTS` turns it on (on in the cloud); the
+  `arzi-web` user gains a read-only `ce:GetCostAndUsage` policy (`infra/arzi-calls.yaml`). Charts
+  are ApexCharts (pinned 8.10.0 with an integrity hash). Test calls are left out of every figure;
+  only totals are shown, never a caller's number, transcript or letter. Signing in sets a
+  12-hour HttpOnly, SameSite=Strict cookie scoped to `/api/admin`, signed with the password;
+  ten tries per 15 minutes per address. The password is `ARZI_ADMIN_PASSWORD` (GitHub secret of
+  the same name in the cloud); without it the portal stays closed. New API:
+  `GET /api/admin/session`, `POST /api/admin/login`, `POST /api/admin/logout`,
+  `GET /api/admin/analytics` (everything so far, with the AWS bill).
+- **The demo call starts from the language you pick.** On the landing page, picking a language
+  (tap, the arrows beside the picker, or arrow keys) moves the recorded call to that language's
+  first line: Play starts there (the button says "Play", not "Resume"), and if the call is
+  already playing it jumps there. English starts from the beginning.
 - **Every call is tagged with its channel: Web, Telephony or Test.** Web is the website,
   Telephony the phone line, and Test the Sarvam console's test agent (Sarvam marks those calls
   `is_debug_call`; they were counted as website calls). Only Telephony pays the phone-line fee.

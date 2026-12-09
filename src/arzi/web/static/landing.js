@@ -25,15 +25,18 @@
     if (focus) tab.focus();
   }
   const current = () => tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-  document.getElementById("tabPrev")?.addEventListener("click", () => select(tabs[(current() - 1 + tabs.length) % tabs.length]));
-  document.getElementById("tabNext")?.addEventListener("click", () => select(tabs[(current() + 1) % tabs.length]));
+  // A language the visitor picks (not the demo moving on by itself) is where Play starts.
+  let onPick = null;
+  const pick = (tab, opts) => { select(tab, opts); onPick?.(tab.dataset.lang); };
+  document.getElementById("tabPrev")?.addEventListener("click", () => pick(tabs[(current() - 1 + tabs.length) % tabs.length]));
+  document.getElementById("tabNext")?.addEventListener("click", () => pick(tabs[(current() + 1) % tabs.length]));
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab));
+    tab.addEventListener("click", () => pick(tab));
     tab.addEventListener("keydown", (e) => {
       const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (next === undefined) return;
       e.preventDefault();
-      select(tabs[(next + tabs.length) % tabs.length], { focus: true });
+      pick(tabs[(next + tabs.length) % tabs.length], { focus: true });
     });
   });
   if (tabs.length) select(tabs[0], { scroll: false });
@@ -73,11 +76,26 @@
     btn.setAttribute("aria-pressed", String(on));
     label.textContent = text;
   }
+  // While a line's audio downloads the button is busy; past half a second its icon becomes the
+  // ring (loader.css), and goes back the moment the voice starts.
+  let ringTimer = 0;
+  function loading(on) {
+    clearTimeout(ringTimer);
+    if (on) {
+      btn.setAttribute("aria-busy", "true");
+      ringTimer = setTimeout(() => btn.setAttribute("data-ring", ""), 500);
+    } else {
+      btn.removeAttribute("aria-busy");
+      btn.removeAttribute("data-ring");
+    }
+  }
   function playLine(i) {
     return new Promise((resolve) => {
       audio = new Audio(`voice/demo/${lines[i].dataset.audio}`);
-      audio.onended = audio.onerror = () => resolve();
-      audio.play().catch(resolve);
+      loading(true);
+      audio.addEventListener("playing", () => loading(false), { once: true });
+      audio.onended = audio.onerror = () => { loading(false); resolve(); };
+      audio.play().catch(() => { loading(false); resolve(); });
     });
   }
   async function run() {
@@ -93,10 +111,23 @@
     mark(-1);
     setPlaying(false, "Play again");
   }
+  // Picking a language moves the demo to that language's first line: while it plays it jumps
+  // there; while it is paused or stopped, Play starts there.
+  onPick = (lang) => {
+    const i = lines.findIndex((l) => l.dataset.lang === lang);
+    if (i < 0) return;
+    const playing = btn.getAttribute("aria-pressed") === "true";
+    token++;
+    audio?.pause(); loading(false);
+    next = i;
+    if (playing) { run(); return; }
+    lines.forEach((l) => l.classList.remove("now"));
+    label.textContent = "Play";
+  };
   btn.addEventListener("click", () => {
     if (btn.getAttribute("aria-pressed") === "true") {
       token++;
-      audio?.pause();
+      audio?.pause(); loading(false);
       setPlaying(false, "Resume");
     } else {
       setPlaying(true, "Pause");

@@ -5,6 +5,7 @@ on Sarvam's hosted platform; this app answers its tools, keeps every call, and s
 website. Without DynamoDB settings, calls are kept in memory.
 """
 
+from datetime import date
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -63,13 +64,40 @@ class Settings(BaseSettings):
     aws_region: str = Field(default="ap-south-1", validation_alias="AWS_REGION")
     use_dynamodb: bool = Field(default=False, validation_alias="ARZI_USE_DYNAMODB")
 
-    # Sarvam's published prices (rupees), so every call's cost can be explained.
-    price_agent_minute: Decimal = Field(
-        default=Decimal("3.50"), validation_alias="ARZI_PRICE_AGENT_MINUTE"
+    # Sarvam's model APIs used outside a call, per 1,000 characters (pay as you go, before GST).
+    price_tts_1k_chars: Decimal = Field(
+        default=Decimal("2.00"), ge=0, validation_alias="ARZI_PRICE_TTS_1K_CHARS"
     )
-    price_phone_30s: Decimal = Field(
-        default=Decimal("0.20"), validation_alias="ARZI_PRICE_PHONE_30S"
+    price_transliterate_1k_chars: Decimal = Field(
+        default=Decimal("2.00"), ge=0, validation_alias="ARZI_PRICE_TRANSLITERATE_1K_CHARS"
     )
+    # Fast2SMS (the "your letter is ready" SMS): its Dev API key also reads what each SMS cost,
+    # for the Admin portal's receipt. Without it the receipt has no SMS line.
+    fast2sms_api_key: SecretStr | None = None
+    # Fixed fees, each taken in full on its charge day (the Admin portal counts it in the period
+    # that holds that day): the Sarvam phone number's rent every month from the day it was
+    # rented, and the arzi.online domain every year from the day it was bought.
+    number_rent_month: Decimal = Field(
+        default=Decimal("59.00"), ge=0, validation_alias="ARZI_NUMBER_RENT_MONTH"
+    )
+    # Where "everything spent so far" starts: the first day Arzi had any cost (AWS began on 4 Dec).
+    spending_since: date = Field(default=date(2026, 12, 1), validation_alias="ARZI_SPENDING_SINCE")
+    number_since: date = Field(default=date(2026, 12, 8), validation_alias="ARZI_NUMBER_SINCE")
+    domain_since: date = Field(default=date(2026, 12, 7), validation_alias="ARZI_DOMAIN_SINCE")
+    domain_year: Decimal = Field(
+        default=Decimal("109.19"), ge=0, validation_alias="ARZI_DOMAIN_YEAR"
+    )
+    # The admin dashboard (/admin) opens with this password; without one it stays closed.
+    admin_password: SecretStr | None = Field(default=None, validation_alias="ARZI_ADMIN_PASSWORD")
+    # Arzi's AWS bill on the Admin portal: read from Cost Explorer for resources carrying the
+    # cost-allocation tag below, and shown in rupees at ARZI_USD_INR (set it to today's rate).
+    aws_costs: bool = Field(default=False, validation_alias="ARZI_AWS_COSTS")
+    aws_cost_tag_key: str = Field(default="project", validation_alias="ARZI_AWS_COST_TAG_KEY")
+    aws_cost_tag_value: str = Field(default="arzi", validation_alias="ARZI_AWS_COST_TAG_VALUE")
+    usd_inr: Decimal = Field(default=Decimal("95.00"), gt=0, validation_alias="ARZI_USD_INR")
+    # Arzi's public phone line, shown on the dashboard (a public number, not a secret).
+    helpline: str = Field(default="+918064274500", validation_alias="ARZI_HELPLINE")
+
     # An open call older than this is treated as finished.
     open_call_minutes: int = 30
 
@@ -77,6 +105,11 @@ class Settings(BaseSettings):
     def sarvam_ready(self) -> bool:
         """True when the Sarvam key is present."""
         return bool(self.sarvam_api_key and self.sarvam_api_key.get_secret_value())
+
+    @property
+    def admin_ready(self) -> bool:
+        """True when an admin password is set, so the dashboard can be opened."""
+        return bool(self.admin_password and self.admin_password.get_secret_value())
 
     @property
     def web_call_ready(self) -> bool:
