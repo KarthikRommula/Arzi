@@ -16,6 +16,9 @@ text each key is, for reading.
                                                           # ₹2 per 1,000 characters, once)
     uv run python scripts/generate_ui_voice.py --apply --force   # record every phrase again
 
+Recording costs Sarvam credits, so with a database configured (ARZI_USE_DYNAMODB) the characters are
+added to today's speech count and appear in the Admin portal's "Website voice" line.
+
 Re-run it whenever a guide step, an error line or a language name changes. Needs ``node`` (to read
 the texts) and ``ffmpeg`` (WAV to MP3) on the PATH, and SARVAM_API_KEY from ``.env``.
 """
@@ -28,11 +31,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from arzi.calls.analytics import INDIA  # noqa: E402
+from arzi.calls.store import make_store  # noqa: E402
 from arzi.core.config import Settings  # noqa: E402
 from arzi.services.sarvam_voice import synthesize  # noqa: E402
 from arzi.web.app import LANGUAGES  # noqa: E402
@@ -85,6 +91,20 @@ def to_mp3(wav: bytes, target: Path) -> None:
         )
 
 
+async def count_spend(settings: Settings, chars: int) -> None:
+    """Add the characters just recorded to today's speech count, so the Admin portal's
+    "Website voice" line includes what recording cost (Sarvam charges per character)."""
+    if not (settings.use_dynamodb or settings.dynamodb_endpoint):
+        print(
+            f"{chars} characters recorded but NOT counted: no database is configured here "
+            "(set ARZI_USE_DYNAMODB=true and the AWS profile to count them)."
+        )
+        return
+    await make_store(settings).add_usage(datetime.now(INDIA).date(), "tts", chars)
+    rupees = chars * PRICE_PER_1K / 1000
+    print(f"Counted {chars} characters in today's speech use (about ₹{rupees:.2f}).")
+
+
 async def main() -> int:
     p = argparse.ArgumentParser(description="Record the website's fixed spoken phrases.")
     p.add_argument(
@@ -122,6 +142,8 @@ async def main() -> int:
         to_mp3(wav, OUT / f"{phrase_key(lang, text)}.mp3")
         print(f"  recorded [{lang}] {text[:50]}")
 
+    if todo:
+        await count_spend(settings, chars)
     keys = {phrase_key(lang, text): {"lang": lang, "text": text} for lang, text in phrases}
     on_disk = sorted(k for k in keys if (OUT / f"{k}.mp3").exists())
     (OUT / "index.json").write_text(json.dumps(on_disk), encoding="utf-8")

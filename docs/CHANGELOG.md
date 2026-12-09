@@ -71,7 +71,9 @@
   live call for these phrases (with no recording it stays silent and says so in the console);
   reading a letter aloud (different every time) asks for live speech and is unchanged. `scripts/export_voice_phrases.mjs`
   and `scripts/generate_ui_voice.py` (dry run by default, `--apply` records the missing) rebuild
-  them; a test fails when a phrase changes without a new recording.
+  them; a test fails when a phrase changes without a new recording. A recording run adds its
+  characters to the day's speech count (with a database configured), so what recording cost shows
+  in the Admin portal's "Website voice" line.
 - **Landing heading:** "Tell it in your own language" is now "Speak in your native language".
 - **No tagline.** "Your Voice, Your Rights" is gone from the app's title, the home-screen name,
   the README and the package description.
