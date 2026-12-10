@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from pydantic import ValidationError
 
 from arzi.agent.controller import IntakeController
-from arzi.agent.say import say_letter, say_letter_created, say_letter_final, say_status
+from arzi.agent.say import say_letter, say_letter_created, say_letter_edited, say_status
 from arzi.agent.tools import (
     TOOLS,
     ConfirmIn,
@@ -32,6 +32,7 @@ from arzi.calls.sarvam import Interaction
 from arzi.calls.store import CallStore
 from arzi.core.config import Settings
 from arzi.core.exceptions import ArziError
+from arzi.domain.edits import Edit
 from arzi.domain.intake import IntakeState
 from arzi.domain.issues import ALL_FIELDS, IssueType
 from arzi.domain.letter import Letter
@@ -66,6 +67,23 @@ class CallInProgressError(ArziError):
 class OpenCall:
     record: CallRecord
     controller: IntakeController
+
+
+def _edit_from(args: EditIn, facts: dict[str, str]) -> Edit:
+    """The agent's change request as an ``Edit``. No kind means a detail change, as the agent
+    often leaves it out. A new value in another script arrives here already in English letters."""
+    kind = args.kind or ("add_sentence" if args.text else "set_field")
+    if kind not in ("set_field", "add_sentence", "remove_paragraph"):
+        kind = "set_field"  # the letter is always English: it is never switched to Hindi
+    value = facts.get(args.field or "", args.value)
+    index = None if args.paragraph_number is None else args.paragraph_number - 1
+    return Edit(
+        kind=kind,  # type: ignore[arg-type]
+        field=args.field,
+        value=value,
+        paragraph_index=index,
+        text=args.text,
+    )
 
 
 def _controller_for(rec: CallRecord) -> IntakeController:
@@ -141,7 +159,11 @@ class CallService:
             logger.warning("tool %s without a usable caller number", tool)
             raise BadCallerError(tool)
         # Outside the lock: it is a network call, and it needs nothing from the open call.
-        facts = await self._in_latin(args.facts()) if isinstance(args, RecordFactsIn) else {}
+        facts: dict[str, str] = {}
+        if isinstance(args, RecordFactsIn):
+            facts = await self._in_latin(args.facts())
+        elif isinstance(args, EditIn) and args.field and args.value:
+            facts = await self._in_latin({args.field: args.value})
         async with self._locks[phone]:
             oc = await self._find_open(phone) or await self._open_new(phone, "phone")
             result = self._run(oc.controller, tool, args, facts)
@@ -193,11 +215,12 @@ class CallService:
             result = c.create_letter("en")  # the letter is always in English
             return {**result, "say": say_letter_created(result)}
         if isinstance(args, EditIn):
-            # A written letter is final: every detail was read back and agreed before it was
-            # written. The tool still answers (an agent version that offers it may call it).
+            # A written letter can be changed for as long as its call is open: the change goes
+            # into this same letter, and the next call starts a new one.
             if c.letter is None:
                 return {"applied": False, "say": say_letter("")}
-            return {"applied": False, "say": say_letter_final()}
+            result = c.edit(_edit_from(args, facts))
+            return {**result, "say": say_letter_edited(bool(result["applied"]))}
         text = c.letter.text() if c.letter else ""
         return {"letter_ready": c.letter is not None, "say": say_letter(text)}
 

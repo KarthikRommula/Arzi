@@ -213,16 +213,12 @@ def say_letter_created(result: dict[str, object]) -> str:
     )
 
 
-def say_letter_final() -> str:
-    """When a change is asked for after the letter is written: a written letter is final.
-
-    Every detail was read back and agreed before the letter was written; if one is still wrong,
-    a new call makes a new letter rather than editing the old one.
-    """
-    return (
-        "Your letter is final now, so I can't change it. "
-        "If something in it is wrong, please call again and I'll write a new letter with you."
-    )
+def say_letter_edited(applied: bool) -> str:
+    """After a change to the written letter: it is made (and the same letter now has it), or it
+    did not take and the caller is asked to say the new value once more."""
+    if applied:
+        return "Done, I have changed that in your letter. Is there anything else?"
+    return "Sorry, I could not make that change. Could you say the new detail once more?"
 
 
 def say_letter(letter_text: str) -> str:

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **A written letter can be changed during the same call, and the agent waits longer.** Asking
+  to change a detail (a name, an amount) after the letter is written used to be refused as
+  "final". The agent now has `edit_letter` switched on, and `CallService` applies it to the same
+  letter (a value in another script is saved in English letters); the next call still writes a
+  new letter. The agent also waits longer before deciding the caller has finished speaking
+  (`silence_duration_frames` 6 to 12) and its prompt says never to cut in.
+
 - **Call costs come only from Sarvam; the formula is gone.** Sarvam's analytics report what
   each call cost (`usage_cost` for the agent, `telephony_cost` for the phone line), and they
   showed our own figure was wrong: the agent minute is ₹4.50, not ₹3.50 (a 199 s web call is

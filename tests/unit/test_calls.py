@@ -162,7 +162,7 @@ async def test_other_on_a_dropped_call_means_no_complaint() -> None:
     assert rec.issue is None
 
 
-# ---------- a written letter is final ----------
+# ---------- changing a written letter, in the same call ----------
 
 WAGES = {
     "caller_phone": PHONE,
@@ -176,28 +176,70 @@ WAGES = {
 }
 
 
-async def test_a_written_letter_cannot_be_changed_in_the_call() -> None:
-    service = make_service()
+async def written_letter(service: CallService) -> None:
     await service.handle("record_facts", WAGES)
     await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
     await service.handle("create_letter", {"caller_phone": PHONE, "letter_language": "en"})
-    before = (await service.store.calls_for(PHONE))[0].letter
-    assert before is not None
 
+
+async def test_a_detail_can_be_changed_in_the_letter_during_the_same_call() -> None:
+    service = make_service()
+    await written_letter(service)
     reply = await service.handle(
         "edit_letter",
-        {"caller_phone": PHONE, "kind": "set_field", "field": "amount", "value": "60000"},
+        {"caller_phone": PHONE, "kind": "set_field", "field": "name", "value": "John Ibrahim"},
+    )
+    assert reply["applied"] is True
+    (rec,) = await service.store.calls_for(PHONE)  # the same letter, not a second call
+    assert rec.letter is not None
+    assert "John Ibrahim" in str(rec.letter)
+    assert "Karthik" not in str(rec.letter)
+
+
+async def test_a_change_without_a_kind_is_a_detail_change() -> None:
+    service = make_service()
+    await written_letter(service)
+    reply = await service.handle(
+        "edit_letter", {"caller_phone": PHONE, "field": "amount", "value": "60000"}
+    )
+    assert reply["applied"] is True
+    assert "60,000" in str((await service.store.calls_for(PHONE))[0].letter)
+
+
+async def test_a_change_that_does_nothing_asks_again() -> None:
+    service = make_service()
+    await written_letter(service)
+    reply = await service.handle(
+        "edit_letter", {"caller_phone": PHONE, "field": "no_such_detail", "value": "x"}
     )
     assert reply["applied"] is False
-    assert "final" in str(reply["say"])
-    assert (await service.store.calls_for(PHONE))[0].letter == before
+    assert "once more" in str(reply["say"]).lower()
+
+
+async def test_a_change_before_the_letter_exists_offers_to_write_it() -> None:
+    service = make_service()
+    reply = await service.handle(
+        "edit_letter", {"caller_phone": PHONE, "field": "name", "value": "John"}
+    )
+    assert reply["applied"] is False
+    assert "haven't written" in str(reply["say"])
+
+
+async def test_a_changed_name_in_another_script_is_kept_in_english_letters() -> None:
+    async def romanize(text: str) -> str:
+        return "Ramesh"
+
+    service = make_service(romanize)
+    await written_letter(service)
+    await service.handle("edit_letter", {"caller_phone": PHONE, "field": "name", "value": "రమేష్"})
+    letter = str((await service.store.calls_for(PHONE))[0].letter)
+    assert "Ramesh" in letter
+    assert "రమేష్" not in letter
 
 
 async def test_reading_the_letter_does_not_offer_changes() -> None:
     service = make_service()
-    await service.handle("record_facts", WAGES)
-    await service.handle("confirm_details", {"caller_phone": PHONE, "correct": "true"})
-    await service.handle("create_letter", {"caller_phone": PHONE})
+    await written_letter(service)
     reply = await service.handle("read_letter", {"caller_phone": PHONE})
     assert "Birla Constructions" in str(reply["say"])
     assert "change" not in str(reply["say"]).lower()
