@@ -79,13 +79,12 @@ class Interaction(BaseModel):
         english = self.translate_transcript
         for i, msg in enumerate(self.original_transcript):
             role = "agent" if msg.get("role") in ("agent", "assistant", "bot") else "user"
-            en = english[i].get("text") if i < len(english) else None
+            text = str(msg.get("text") or "").strip()
+            en = str(english[i].get("text") or "").strip() if i < len(english) else ""
+            # Sarvam's original line can carry stray newlines the English copy lacks; the same
+            # words are not a translation, so they are shown once.
             lines.append(
-                TranscriptLine(
-                    role=role,
-                    text=str(msg.get("text") or ""),
-                    text_en=str(en) if en and en != msg.get("text") else None,
-                )
+                TranscriptLine(role=role, text=text, text_en=en if en and en != text else None)
             )
         return lines
 

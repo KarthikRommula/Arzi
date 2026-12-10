@@ -34,7 +34,7 @@ const el = (tag, attrs = {}, ...children) => {
 };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 // the speech engine marks pauses and interruptions ("<um>", "<interruption>"): show only the words
-const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").replace(/([,.]\s*)(?=[,.])/g, "").replace(/^[\s,.;]+/, "").trim();
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 const length = (s) => (s == null ? "" : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
 const maskless = (phone) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
@@ -168,7 +168,7 @@ async function showCall(callId) {
   );
   const idNote = el("p", { class: "note" }, `Call ${c.call_id}`);
   const transcript = c.transcript?.length
-    ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, spoken(t.text), t.text_en ? el("span", { class: "en", lang: "en" }, spoken(t.text_en)) : null)))
+    ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, spoken(t.text), t.text_en && t.text_en.trim() !== (t.text || "").trim() ? el("span", { class: "en", lang: "en" }, spoken(t.text_en)) : null)))
     : el("p", { class: "empty" }, c.ended_at ? "No transcript." : "The transcript appears when the call ends.");
   let letterPart = el("p", { class: "empty" }, "No letter in this call.");
   if (c.letter) {

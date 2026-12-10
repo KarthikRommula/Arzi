@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Transcripts: no doubled lines, no stray commas.** A line whose original text only differed
+  from its English copy by trailing newlines (the agent's farewell) was shown twice, as if
+  translated; text is now compared trimmed, in `Interaction.transcript()` and on the History
+  page, so calls already saved read right too. Removing the speech engine's `<um>` marker also
+  left a leading or doubled comma (`, nothing, thanks`); the History and talk pages now clean
+  those up.
+
 - **A written letter can be changed during the same call, and the agent waits longer.** Asking
   to change a detail (a name, an amount) after the letter is written used to be refused as
   "final". The agent now has `edit_letter` switched on, and `CallService` applies it to the same

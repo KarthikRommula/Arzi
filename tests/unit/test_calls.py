@@ -121,6 +121,27 @@ async def test_a_phone_call_still_pays_for_the_line() -> None:
     assert rec.cost.total == Decimal("4.90")
 
 
+# ---------- the transcript ----------
+
+
+def test_the_same_words_with_stray_newlines_are_shown_once() -> None:
+    inter = interaction("realtime").model_copy(
+        update={
+            "original_transcript": [
+                {"role": "agent", "text": "Goodbye!\n\n"},
+                {"role": "user", "text": "నమస్తే"},
+            ],
+            "translate_transcript": [
+                {"role": "agent", "text": "Goodbye!"},
+                {"role": "user", "text": "Hello"},
+            ],
+        }
+    )
+    farewell, greeting = inter.transcript()
+    assert (farewell.text, farewell.text_en) == ("Goodbye!", None)
+    assert (greeting.text, greeting.text_en) == ("నమస్తే", "Hello")
+
+
 # ---------- the kind of complaint ----------
 
 

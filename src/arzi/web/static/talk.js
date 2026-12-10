@@ -32,7 +32,7 @@ function setOrb(mode) {
 
 /** What was said, without the speech engine's markers ("<um>", "<interruption>"). */
 function spokenText(text) {
-  return String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").replace(/([,.]\s*)(?=[,.])/g, "").replace(/^[\s,.;]+/, "").trim();
 }
 
 /** What sits under the orb: a long line (the read-back, the letter-ready line) shows only its
