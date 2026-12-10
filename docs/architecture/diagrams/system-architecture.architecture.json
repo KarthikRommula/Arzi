@@ -8,96 +8,123 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "261160f751170b6a976ba40a185620818d0ab15b"
+      "revision": "7e8ce0328f49fd0b2e3a07c1eaf6829aab9a0dda"
     }
   },
   "components": [
     {
       "id": "caller", "type": "external", "label": "Phone caller", "sublabel": "dials the 080 number",
       "pos": [40, 40], "size": [130, 64],
-      "sources": [{ "path": "sarvam/prompt.txt", "line": 4, "end_line": 5 }]
+      "sources": [{ "path": "sarvam/suno/prompt.txt", "line": 4, "end_line": 5 }]
     },
     {
-      "id": "agent", "type": "cloud", "label": "Sarvam agent Arzi", "sublabel": "hears, thinks, speaks",
+      "id": "agent", "type": "cloud", "label": "Sarvam agent Suno", "sublabel": "hears, thinks, speaks",
       "tag": "Sarvam", "pos": [230, 40], "size": [160, 64],
-      "sources": [{ "path": "sarvam/prompt.txt", "line": 16, "end_line": 22 }]
+      "sources": [{ "path": "sarvam/suno/prompt.txt", "line": 16, "end_line": 29 }]
     },
     {
-      "id": "tools", "type": "security", "label": "Agent tools API", "sublabel": "/api/agent/* from Sarvam only",
+      "id": "tools", "type": "security", "label": "Agent tools API", "sublabel": "7 tools, from Sarvam only",
       "tag": "Lightsail", "pos": [560, 40], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/web/routes_agent.py", "line": 46, "end_line": 68 },
-        { "path": "src/arzi/agent/tools.py", "line": 106, "end_line": 113 }
+        { "path": "src/arzi/web/routes_agent.py", "line": 44, "end_line": 66 },
+        { "path": "src/arzi/agent/tools.py", "line": 167, "end_line": 175 }
       ]
     },
     {
       "id": "calls", "type": "backend", "label": "Call service", "sublabel": "one open call per number",
       "tag": "Lightsail", "pos": [860, 40], "size": [150, 64],
       "sources": [
-        { "path": "src/arzi/calls/service.py", "line": 123, "end_line": 140 },
-        { "path": "src/arzi/calls/service.py", "line": 180, "end_line": 187 },
-        { "path": "src/arzi/calls/models.py", "line": 26, "end_line": 31 }
+        { "path": "src/arzi/calls/service.py", "line": 163, "end_line": 193 },
+        { "path": "src/arzi/calls/service.py", "line": 296, "end_line": 304 },
+        { "path": "src/arzi/calls/models.py", "line": 26, "end_line": 32 }
       ]
     },
     {
       "id": "intake", "type": "backend", "label": "Intake + letter", "sublabel": "facts, read-back, letter",
       "tag": "Lightsail", "pos": [1110, 40], "size": [140, 64],
       "sources": [
-        { "path": "src/arzi/agent/controller.py", "line": 93, "end_line": 106 },
-        { "path": "src/arzi/domain/intake.py", "line": 61, "end_line": 85 },
-        { "path": "src/arzi/domain/letter.py", "line": 219 }
+        { "path": "src/arzi/agent/controller.py", "line": 101, "end_line": 113 },
+        { "path": "src/arzi/domain/intake.py", "line": 61, "end_line": 82 },
+        { "path": "src/arzi/domain/letter.py", "line": 258 }
       ]
     },
     {
       "id": "website", "type": "frontend", "label": "Website", "sublabel": "phone number, mic, live letter",
       "pos": [230, 230], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/web/static/index.html", "line": 56, "end_line": 61 },
-        { "path": "src/arzi/web/static/sarvam.js", "line": 26, "end_line": 55 },
-        { "path": "src/arzi/web/static/history.js", "line": 53, "end_line": 75 }
+        { "path": "src/arzi/web/static/app.html", "line": 87, "end_line": 95 },
+        { "path": "src/arzi/web/static/sarvam.js", "line": 26, "end_line": 60 },
+        { "path": "src/arzi/web/static/calls.js", "line": 81, "end_line": 93 }
       ]
     },
     {
       "id": "webapi", "type": "backend", "label": "Website API", "sublabel": "start call, live stream, history",
       "tag": "Lightsail", "pos": [560, 230], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/web/routes_agent.py", "line": 82, "end_line": 146 },
-        { "path": "src/arzi/web/routes_agent.py", "line": 155, "end_line": 177 },
-        { "path": "src/arzi/web/routes_history.py", "line": 33, "end_line": 56 }
+        { "path": "src/arzi/web/routes_agent.py", "line": 80, "end_line": 137 },
+        { "path": "src/arzi/web/routes_agent.py", "line": 153, "end_line": 173 },
+        { "path": "src/arzi/web/routes_history.py", "line": 52, "end_line": 68 }
       ]
     },
     {
-      "id": "dynamo", "type": "database", "label": "DynamoDB arzi-calls", "sublabel": "users and calls by phone",
+      "id": "dynamo", "type": "database", "label": "DynamoDB arzi-calls", "sublabel": "calls, users, complaints",
       "pos": [860, 230], "size": [150, 64],
       "sources": [
-        { "path": "src/arzi/calls/store.py", "line": 101, "end_line": 160 },
+        { "path": "src/arzi/calls/store.py", "line": 136, "end_line": 208 },
+        { "path": "src/arzi/company/store.py", "line": 76, "end_line": 130 },
         { "path": "infra/arzi-calls.yaml", "line": 10, "end_line": 33 }
       ]
     },
     {
       "id": "sync", "type": "backend", "label": "Finished-call reader", "sublabel": "every 60 s or on webhook",
-      "tag": "Lightsail", "pos": [1110, 230], "size": [140, 64],
+      "tag": "Lightsail", "pos": [860, 420], "size": [150, 64],
       "sources": [
-        { "path": "src/arzi/calls/sync.py", "line": 18, "end_line": 40 },
-        { "path": "src/arzi/calls/service.py", "line": 224, "end_line": 257 }
+        { "path": "src/arzi/calls/sync.py", "line": 31, "end_line": 51 },
+        { "path": "src/arzi/calls/service.py", "line": 344, "end_line": 391 }
       ]
     },
     {
       "id": "analytics", "type": "cloud", "label": "Sarvam analytics API", "sublabel": "length, transcript, outcome",
-      "tag": "Sarvam", "pos": [1110, 420], "size": [140, 64],
-      "sources": [{ "path": "src/arzi/calls/sarvam.py", "line": 88, "end_line": 117 }]
+      "tag": "Sarvam", "pos": [1360, 420], "size": [150, 64],
+      "sources": [{ "path": "src/arzi/calls/sarvam.py", "line": 115, "end_line": 149 }]
     },
     {
       "id": "models", "type": "cloud", "label": "Sarvam Bulbul TTS", "sublabel": "the guide's voice",
-      "tag": "Sarvam", "pos": [560, 420], "size": [160, 64],
+      "tag": "Sarvam", "pos": [230, 420], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/services/sarvam_voice.py", "line": 43, "end_line": 72 },
-        { "path": "src/arzi/web/app.py", "line": 84, "end_line": 108 }
+        { "path": "src/arzi/services/sarvam_voice.py", "line": 41, "end_line": 70 },
+        { "path": "src/arzi/web/app.py", "line": 102, "end_line": 127 }
+      ]
+    },
+    {
+      "id": "desk", "type": "backend", "label": "Company portal", "sublabel": "/company, complaints",
+      "tag": "Lightsail", "pos": [1110, 230], "size": [140, 64],
+      "sources": [
+        { "path": "src/arzi/web/routes_company.py", "line": 137, "end_line": 150 },
+        { "path": "src/arzi/company/desk.py", "line": 143, "end_line": 160 },
+        { "path": "src/arzi/company/runner.py", "line": 29, "end_line": 48 }
+      ]
+    },
+    {
+      "id": "reviewer", "type": "cloud", "label": "Sarvam 105B", "sublabel": "reviewer Dharma",
+      "tag": "Sarvam", "pos": [1360, 40], "size": [150, 64],
+      "sources": [
+        { "path": "src/arzi/company/reviewer.py", "line": 120, "end_line": 144 },
+        { "path": "src/arzi/services/sarvam_chat.py", "line": 15, "end_line": 45 }
+      ]
+    },
+    {
+      "id": "sandesh", "type": "cloud", "label": "Sarvam agent Sandesh", "sublabel": "calls back, off for now",
+      "tag": "Sarvam", "pos": [1360, 230], "size": [150, 64],
+      "sources": [
+        { "path": "sarvam/sandesh/prompt.txt", "line": 1, "end_line": 8 },
+        { "path": "src/arzi/company/caller.py", "line": 52, "end_line": 90 },
+        { "path": "src/arzi/company/desk.py", "line": 359, "end_line": 371 }
       ]
     }
   ],
   "boundaries": [
-    { "kind": "region", "label": "AWS ap-south-1 (Mumbai): Lightsail container arzi + DynamoDB", "wraps": ["tools", "calls", "intake", "webapi", "dynamo", "sync"], "pad": 20 }
+    { "kind": "region", "label": "AWS ap-south-1 (Mumbai): Lightsail container arzi + DynamoDB", "wraps": ["tools", "calls", "intake", "webapi", "dynamo", "sync", "desk"], "pad": 20 }
   ],
   "connections": [
     { "from": "caller", "to": "agent", "label": "phone call", "variant": "emphasis" },
@@ -105,6 +132,10 @@
     { "from": "tools", "to": "calls", "label": "run tool", "variant": "emphasis" },
     { "from": "calls", "to": "intake", "label": "facts, letter", "variant": "emphasis" },
     { "from": "calls", "to": "dynamo", "label": "write-through" },
+    { "from": "calls", "to": "desk", "label": "complaint, status" },
+    { "from": "desk", "to": "dynamo", "label": "complaints" },
+    { "from": "desk", "to": "reviewer", "label": "review" },
+    { "from": "desk", "to": "sandesh", "label": "approved call", "variant": "dashed" },
     { "from": "website", "to": "agent", "label": "voice, Web SDK", "variant": "emphasis" },
     { "from": "website", "to": "webapi", "label": "start, live, history" },
     { "from": "webapi", "to": "calls", "label": "web call" },
@@ -117,17 +148,19 @@
     { "dot": "rose", "title": "Who can reach what", "items": [
       "Agent tools accept only Sarvam's published addresses (no key)",
       "The website's Sarvam session is signed on the server; the key never reaches the browser",
-      "Call history has no login, by the team's decision"
+      "Call history and the company portal have no login, by the team's decision; phone numbers are masked",
+      "Sandesh stays switched off in production for now; staff approve each call back"
     ] },
     { "dot": "emerald", "title": "One call record per call", "items": [
       "Every call is filed under the caller's +91 number",
-      "Facts and the letter are saved on every tool call; length and transcript come from Sarvam's analytics",
-      "Cost: Rs 3.50 per started minute, plus Rs 0.20 per started 30 s on the phone"
+      "Facts and the letter are saved as the call goes; length and transcript come from Sarvam's analytics",
+      "A helpline letter also becomes a numbered complaint in the same table, shown only in the portal",
+      "Cost: what Sarvam charged for the call"
     ] },
     { "dot": "cyan", "title": "Deploys", "items": [
       "GitHub Actions builds the image, pushes it to ECR and rolls out Lightsail",
       "The table and the deploy role come from infra/ (set up once)",
-      "The agent's prompt lives in sarvam/prompt.txt; the agent itself is edited on Sarvam"
+      "The agents' words live in sarvam/suno and sarvam/sandesh; the agents are edited on Sarvam, where Suno's app is named Arzi"
     ] }
   ]
 }

@@ -8,7 +8,7 @@
     "locale": "en",
     "repository": {
       "url": "https://github.com/KarthikRommula/Arzi.git",
-      "revision": "261160f751170b6a976ba40a185620818d0ab15b"
+      "revision": "7e8ce0328f49fd0b2e3a07c1eaf6829aab9a0dda"
     }
   },
   "components": [
@@ -20,14 +20,17 @@
     {
       "id": "voice", "type": "cloud", "label": "Sarvam Voice Agents", "sublabel": "STT, LLM, Bulbul v4 voice",
       "tag": "hosted", "pos": [250, 40], "size": [170, 64],
-      "sources": [{ "path": "sarvam/prompt.txt", "line": 1, "end_line": 32 }]
+      "sources": [
+        { "path": "sarvam/suno/prompt.txt", "line": 1, "end_line": 36 },
+        { "path": "sarvam/sandesh/prompt.txt", "line": 1, "end_line": 8 }
+      ]
     },
     {
       "id": "fastapi", "type": "backend", "label": "FastAPI + uvicorn", "sublabel": "Python 3.14, Pydantic v2",
       "pos": [580, 40], "size": [160, 64],
       "sources": [
         { "path": "pyproject.toml", "line": 8, "end_line": 16 },
-        { "path": "src/arzi/web/app.py", "line": 52, "end_line": 66 },
+        { "path": "src/arzi/web/app.py", "line": 50, "end_line": 69 },
         { "path": "Dockerfile", "line": 2, "end_line": 27 }
       ]
     },
@@ -35,7 +38,8 @@
       "id": "boto", "type": "database", "label": "DynamoDB via boto3", "sublabel": "on-demand table arzi-calls",
       "pos": [880, 40], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/calls/store.py", "line": 101, "end_line": 131 },
+        { "path": "src/arzi/calls/store.py", "line": 136, "end_line": 164 },
+        { "path": "src/arzi/company/store.py", "line": 76, "end_line": 87 },
         { "path": "infra/arzi-calls.yaml", "line": 10, "end_line": 33 }
       ]
     },
@@ -43,24 +47,35 @@
       "id": "browser", "type": "frontend", "label": "Website: HTML, CSS, JS", "sublabel": "Sarvam Web SDK, html2pdf",
       "pos": [250, 230], "size": [170, 64],
       "sources": [
-        { "path": "src/arzi/web/static/sarvam.js", "line": 4, "end_line": 55 },
-        { "path": "src/arzi/web/static/index.html", "line": 165 }
+        { "path": "src/arzi/web/static/sarvam.js", "line": 4, "end_line": 60 },
+        { "path": "src/arzi/web/static/app.html", "line": 236 },
+        { "path": "src/arzi/web/static/company.html", "line": 63 }
       ]
     },
     {
       "id": "aiohttp", "type": "backend", "label": "aiohttp client", "sublabel": "outbound HTTPS",
       "pos": [580, 230], "size": [160, 64],
       "sources": [
-        { "path": "src/arzi/calls/sarvam.py", "line": 88, "end_line": 117 },
-        { "path": "src/arzi/services/sarvam_voice.py", "line": 43, "end_line": 55 }
+        { "path": "src/arzi/calls/sarvam.py", "line": 115, "end_line": 149 },
+        { "path": "src/arzi/services/sarvam_voice.py", "line": 41, "end_line": 53 },
+        { "path": "src/arzi/company/caller.py", "line": 79, "end_line": 90 }
       ]
     },
     {
-      "id": "rest", "type": "cloud", "label": "Sarvam REST APIs", "sublabel": "TTS, analytics, sessions",
+      "id": "rest", "type": "cloud", "label": "Sarvam REST APIs", "sublabel": "TTS, analytics, outbound calls",
       "tag": "hosted", "pos": [880, 230], "size": [160, 64],
       "sources": [
         { "path": "src/arzi/services/sarvam_voice.py", "line": 14 },
-        { "path": "src/arzi/web/routes_agent.py", "line": 33 }
+        { "path": "src/arzi/web/routes_agent.py", "line": 31 },
+        { "path": "src/arzi/company/caller.py", "line": 56, "end_line": 59 }
+      ]
+    },
+    {
+      "id": "chat", "type": "cloud", "label": "Sarvam 105B", "sublabel": "complaint review, JSON schema",
+      "tag": "hosted", "pos": [880, 420], "size": [160, 64],
+      "sources": [
+        { "path": "src/arzi/services/sarvam_chat.py", "line": 11, "end_line": 45 },
+        { "path": "src/arzi/company/reviewer.py", "line": 120, "end_line": 138 }
       ]
     }
   ],
@@ -74,9 +89,15 @@
     { "from": "browser", "to": "voice", "label": "WebSocket audio" },
     { "from": "browser", "to": "fastapi", "label": "fetch, SSE" },
     { "from": "fastapi", "to": "aiohttp", "label": "async calls" },
-    { "from": "aiohttp", "to": "rest", "label": "HTTPS, API key" }
+    { "from": "aiohttp", "to": "rest", "label": "HTTPS, API key" },
+    { "from": "aiohttp", "to": "chat", "label": "chat completions" }
   ],
   "cards": [
+    { "dot": "rose", "title": "Agents", "items": [
+      "Suno answers the phone and the website; its app on Sarvam is named Arzi",
+      "Sandesh calls employees back through Sarvam's instant outbound API, switched off in production for now",
+      "Dharma reviews complaints: Sarvam 105B, called from the server"
+    ] },
     { "dot": "cyan", "title": "Build and quality", "items": [
       "uv for the environment and the lockfile",
       "Ruff format and lint; pytest with moto and httpx2",
