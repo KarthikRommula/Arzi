@@ -58,13 +58,15 @@ jobs:
           IMAGE: ${{ steps.image.outputs.image }}
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_AGENTS_API_KEY: ${{ secrets.SARVAM_AGENTS_API_KEY }}
-          ARZI_ADMIN_PASSWORD: ${{ secrets.ARZI_ADMIN_PASSWORD }}
           FAST2SMS_API_KEY: ${{ secrets.FAST2SMS_API_KEY }}
           WEB_AWS_ACCESS_KEY_ID: ${{ secrets.ARZI_WEB_AWS_ACCESS_KEY_ID }}
           WEB_AWS_SECRET_ACCESS_KEY: ${{ secrets.ARZI_WEB_AWS_SECRET_ACCESS_KEY }}
           SARVAM_ORG_ID: ${{ vars.SARVAM_ORG_ID }}
           SARVAM_WORKSPACE_ID: ${{ vars.SARVAM_WORKSPACE_ID }}
           SARVAM_APP_ID: ${{ vars.SARVAM_APP_ID }}
+          SARVAM_CALLER_APP_ID: ${{ vars.SARVAM_CALLER_APP_ID }}
+          SARVAM_CALLER_VERSION: ${{ vars.SARVAM_CALLER_VERSION }}
+          SARVAM_CONNECTION_ID: ${{ vars.SARVAM_CONNECTION_ID }}
         run: |
           # Built with jq from environment variables, so no secret appears in the log or the command line.
           jq -n '{
@@ -72,13 +74,15 @@ jobs:
               image: env.IMAGE,
               command: ["arzi-web"],
               ports: {"8000": "HTTP"},
-              environment: {
+              environment: ({
                 SARVAM_API_KEY: env.SARVAM_API_KEY,
                 SARVAM_AGENTS_API_KEY: env.SARVAM_AGENTS_API_KEY,
                 SARVAM_ORG_ID: env.SARVAM_ORG_ID,
                 SARVAM_WORKSPACE_ID: env.SARVAM_WORKSPACE_ID,
                 SARVAM_APP_ID: env.SARVAM_APP_ID,
-                ARZI_ADMIN_PASSWORD: env.ARZI_ADMIN_PASSWORD,
+                SARVAM_CALLER_APP_ID: env.SARVAM_CALLER_APP_ID,
+                SARVAM_CALLER_VERSION: env.SARVAM_CALLER_VERSION,
+                SARVAM_CONNECTION_ID: env.SARVAM_CONNECTION_ID,
                 FAST2SMS_API_KEY: env.FAST2SMS_API_KEY,
                 ARZI_AWS_COSTS: "true",
                 ARZI_USE_DYNAMODB: "true",
@@ -86,7 +90,7 @@ jobs:
                 AWS_REGION: "ap-south-1",
                 AWS_ACCESS_KEY_ID: env.WEB_AWS_ACCESS_KEY_ID,
                 AWS_SECRET_ACCESS_KEY: env.WEB_AWS_SECRET_ACCESS_KEY
-              }
+              } | with_entries(select((.value // "") != "")))
             }
           }' > containers.json
           jq -n '{

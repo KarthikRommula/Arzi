@@ -65,6 +65,10 @@ class CallRecord(BaseModel):
     language: str | None = None
     issue: str | None = None
     outcome: Outcome | None = None
+    # The company whose helpline was called, and the complaint the letter became. Such a call is
+    # shown only in the company's portal, never in the public History or My letters.
+    company: str | None = None
+    complaint_id: str | None = None
     interaction_id: str | None = None
     state: IntakeState = Field(default_factory=IntakeState)
     letter: dict[str, object] | None = None

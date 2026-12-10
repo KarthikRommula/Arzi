@@ -20,6 +20,9 @@ $variables = "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_APP_ID", "AWS_DEPLO
 foreach ($name in $secrets + $variables) {
     if (-not $values[$name]) { throw "$name is missing from $EnvFile" }
 }
+# Calls to employees from the company portal: set only when .env has them.
+$variables += @("SARVAM_CALLER_APP_ID", "SARVAM_CALLER_VERSION", "SARVAM_CONNECTION_ID") | Where-Object { $values[$_] }
+
 foreach ($name in $secrets) {
     $values[$name] | gh secret set $name --repo $Repo
     if ($LASTEXITCODE -ne 0) { throw "could not set secret $name" }

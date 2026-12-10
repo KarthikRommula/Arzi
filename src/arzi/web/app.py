@@ -20,7 +20,7 @@ from arzi.core.config import Settings, get_settings
 from arzi.core.exceptions import KeyNotSetError, ProviderError
 from arzi.core.logging import setup_logging
 from arzi.services.sarvam_voice import synthesize
-from arzi.web import routes_admin, routes_agent, routes_history
+from arzi.web import routes_admin, routes_agent, routes_company, routes_history
 from arzi.web.deps import Services, Svc, client_ip
 
 logger = logging.getLogger(__name__)
@@ -47,14 +47,18 @@ class TtsIn(BaseModel):
     lang: str = "en"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    """Build the FastAPI app. Tests pass their own ``Settings``."""
-    services = Services(settings or get_settings())
+def create_app(settings: Settings | None = None, services: Services | None = None) -> FastAPI:
+    """Build the FastAPI app. Tests pass their own ``Settings`` (or ``Services``)."""
+    services = services or Services(settings or get_settings())
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         services.sync.start()
+        if services.company_runner is not None:
+            services.company_runner.start()
         yield
+        if services.company_runner is not None:
+            await services.company_runner.stop()
         await services.sync.stop()
 
     app = FastAPI(title="Arzi", docs_url=None, redoc_url=None, lifespan=lifespan)
@@ -62,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(routes_agent.router)
     app.include_router(routes_history.router)
     app.include_router(routes_admin.router)
+    app.include_router(routes_company.router)
 
     @app.middleware("http")
     async def _revalidate_pages(request: Request, call_next):  # type: ignore[no-untyped-def]
@@ -70,8 +75,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response = await call_next(request)
         path = request.url.path
         if (
-            path in ("/", "/app", "/admin")
-            or path.startswith("/app/")
+            path in ("/", "/app", "/admin", "/company")
+            or path.startswith(("/app/", "/company/"))
             or path.endswith((".html", ".js", ".css"))
         ):
             response.headers["Cache-Control"] = "no-cache"

@@ -31,7 +31,7 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
 
 - **The voice agent runs on Sarvam AI's hosted Voice Agents platform**: Saaras speech-to-text,
   Sarvam's model and Bulbul v4 voices, with an Indian phone number rented from Sarvam. Its prompt
-  is in [`sarvam/prompt.txt`](sarvam/prompt.txt).
+  is in [`sarvam/suno/prompt.txt`](sarvam/suno/prompt.txt).
 - **Our server answers the agent's tools** (`/api/agent/*`): it records facts, takes the yes or no
   to the read-back, writes and edits the letter. The model only proposes; the intake code decides
   what is stored, confirmed and asked next, so a letter never contains anything the caller did
@@ -41,8 +41,8 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   cost of each call is what Sarvam charged for it (its `usage_cost` and `telephony_cost`).
 - **The website** starts a call with the typed phone number, shows the letter as it is written,
   lists a number's letters under **My letters**, and shows every user, call, transcript, letter
-  and cost under **History** (`/app/history`; no login). The **Admin portal** (`/admin`, behind
-  `ARZI_ADMIN_PASSWORD`) shows the totals, costs and stack for demos.
+  and cost under **History** (`/app/history`; no login). The **Admin portal** (`/admin`; no login)
+  shows the totals, costs and stack for demos.
 
 Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).
 
@@ -69,6 +69,13 @@ Open **http://localhost:8000** for the landing page and **/app** for the app (it
 with a "voice assistant not set up" notice; docker compose also starts DynamoDB Local for the
 call history. To talk to Arzi, copy `.env.example` to `.env` and add the Sarvam settings. Step by
 step: [docs/guides/setup.md](docs/guides/setup.md).
+
+## The company portal
+
+A company can use Arzi as its complaint line: each letter becomes a numbered complaint at
+**/company**, staff approve calls back to the employee, and only the employee's yes closes it. Try
+it with made-up complaints, with nobody called: `uv run python scripts/demo_company_portal.py`. How
+it works: [docs/plan/04-company-portal.md](docs/plan/04-company-portal.md).
 
 ## Development
 

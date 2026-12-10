@@ -64,18 +64,26 @@ export async function renderHistory() {
   }
 }
 /** Open one letter by its call id (its address is /app/letters/<call id>). A call without a
- * letter, or one that cannot be found, falls back to the My letters list. */
+ * letter, or one that cannot be found, falls back to the My letters list; one that could not be
+ * loaded says so and can be tried again. */
 export async function openStoredLetter(callId) {
   // the letter screen opens at once with the ring on the paper; the letter fills it when it comes
   app.current = null;
   show("letter");
   $("paper").replaceChildren(loadingBlock(t(app.lang, "loading"), { quiet: true }));
   let call = null;
+  let failed = false;
   const digits = cleanPhone(app.phone); // the number typed on My letters proves the letter is theirs
   try {
     const res = digits ? await fetch(`/api/users/${encodeURIComponent("+91" + digits)}/calls/${encodeURIComponent(callId)}`) : null;
     if (res?.ok) call = await res.json();
-  } catch { /* offline: fall back below */ }
+    else if (res && res.status !== 404) failed = true;
+  } catch { failed = true; }
+  if (app.screen !== "letter" || !location.pathname.endsWith(`/${callId}`)) return; // already left
+  if (failed) {
+    $("paper").replaceChildren(loadError(t(app.lang, "loadFailed"), t(app.lang, "tryAgain"), () => openStoredLetter(callId)));
+    return;
+  }
   if (!call?.letter) {
     history.replaceState(null, "", "/app/letters");
     show("history");

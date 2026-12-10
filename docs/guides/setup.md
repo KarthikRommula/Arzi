@@ -33,28 +33,40 @@ Copy `.env.example` to `.env` and fill in:
 | `FAST2SMS_API_KEY` | Fast2SMS Dev API key: the "letter is ready" SMS test script, and the Admin portal's SMS line (read from Fast2SMS's logs). In the cloud it comes from the GitHub secret of the same name; without it the receipt has no SMS line. |
 | `ARZI_SPENDING_SINCE` | Optional: the first day counted on the Admin portal (default 2026-12-01, before AWS's first charge). The portal shows everything spent since then, with no period filter. |
 | `ARZI_NUMBER_RENT_MONTH`, `ARZI_NUMBER_SINCE`, `ARZI_DOMAIN_YEAR`, `ARZI_DOMAIN_SINCE`, `ARZI_PRICE_TTS_1K_CHARS`, `ARZI_PRICE_TRANSLITERATE_1K_CHARS` | Optional: the Admin portal's fixed fees, each in full on its charge day (₹59 every 30 days from 2026-12-08, as Sarvam renews numbers; ₹109.19 on 7 Dec each year) and Sarvam API prices outside calls (₹2.00 per 1,000 characters). |
-| `ARZI_ADMIN_PASSWORD` | A long password you choose, for the Admin portal at `/admin`. Without it the portal stays closed. In the cloud it comes from the GitHub secret `ARZI_ADMIN_PASSWORD` |
+| `ARZI_COMPANY_PORTAL` | Optional: `false` switches off the company portal at `/company`; the phone line is then an ordinary Arzi line |
+| `SARVAM_CALLER_APP_ID`, `SARVAM_CALLER_VERSION`, `SARVAM_CONNECTION_ID` | The calling agent (Sandesh), its committed version, and the phone connection. Until all three are set, staff cannot book a call |
 
 Never commit `.env` or paste its values anywhere.
 
 ## 3. The Sarvam agent
 
-The agent `Arzi` is built with the Voice Agents MCP and Sarvam's dashboard:
+The inbound agent, Suno (named `Arzi` on Sarvam), is built with the Voice Agents MCP and Sarvam's dashboard:
 
-- **Prompt:** [`sarvam/prompt.txt`](../../sarvam/prompt.txt) (English; the platform
-  translates). **Greeting:** [`sarvam/greeting.txt`](../../sarvam/greeting.txt) (the agent's
+- **Prompt:** [`sarvam/suno/prompt.txt`](../../sarvam/suno/prompt.txt) (English; the platform
+  translates). **Greeting:** [`sarvam/suno/greeting.txt`](../../sarvam/suno/greeting.txt) (the agent's
   intro message; saving the English text regenerates the other languages). Languages Telugu, Hindi, Tamil, Kannada and English; voice Kavitha (Bulbul v4); maximum call
   15 minutes; three silence prompts, then the call ends; a voicemail line.
-- **Six API tools**, each `POST https://<server>/api/agent/<tool>`: `record_facts`,
-  `confirm_details`, `mark_unknown`, `create_letter`, `edit_letter`, `read_letter`. On each tool
-  the body field `caller_phone` is bound (in the dashboard) to the call-context variable
-  **User Identifier**: the caller's number on a phone call, the typed number on the website. The
+- **Seven API tools**, each `POST https://<server>/api/agent/<tool>`: `record_facts`,
+  `confirm_details`, `mark_unknown`, `create_letter`, `edit_letter`, `read_letter`, `check_status`. Each sends two fields:
+  `user_identifier`, the call-context variable **User Identifier** (the caller's number on a phone
+  call), and `caller_phone`, the agent variable that only the website fills in. Its default
+  must be empty: on the phone line a value there would stand in for the caller's own number. The
   reply's `say` field is what the agent says (`resp_template` `{{say}}`).
 - **Who may call the tools:** only Sarvam's published addresses (`ARZI_SARVAM_TOOL_IPS`,
   default `4.213.167.70` and `35.154.84.150`). No key is stored on Sarvam.
 - **Outputs after each call:** `call_outcome` (the call goal: `letter_created`), `issue_type`,
   `call_summary`.
 - Commit a version after every change; the phone deployment is pinned to a committed version.
+
+### Sandesh, the calling agent
+
+Built the same way: [prompt](../../sarvam/sandesh/prompt.txt) and
+[greeting](../../sarvam/sandesh/greeting.txt), no tools. What it must declare, and how a call
+works, is in [the company portal](../plan/04-company-portal.md). It needs no deployment: the
+server names its committed version in `SARVAM_CALLER_VERSION`.
+
+To try it for nothing, use Sarvam's test agent or a text chat with sample values in its variables
+(clear them afterwards). A real outbound call is charged.
 
 ## 4. The phone number
 

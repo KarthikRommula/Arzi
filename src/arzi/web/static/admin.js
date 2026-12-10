@@ -1,9 +1,9 @@
-// Arzi Admin portal (/admin): the password sign-in, then three sections, each with its own
-// address: Overview (/admin), Costs (/admin/costs) and System (/admin/system). On Costs a source
+// Arzi Admin portal (/admin): four sections, each with its own
+// address: Overview (/admin), Costs (/admin/costs), Clients (/admin/clients) and System (/admin/system). On Costs a source
 // filter (?source=) is in the address. Every figure appears once, in one section. All figures are
 // aggregated by the server; nothing here names a caller. Server text goes in with textContent.
 
-import { busy, loadError, loadingBlock, startBusy } from "./loader.js";
+import { loadError, loadingBlock, startBusy } from "./loader.js";
 
 const $ = (id) => document.getElementById(id);
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -22,6 +22,7 @@ const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "K
 const VIEWS = {
   overview: { path: "/admin", title: "Overview" },
   costs: { path: "/admin/costs", title: "Costs" },
+  clients: { path: "/admin/clients", title: "Clients" },
   system: { path: "/admin/system", title: "System" },
 };
 
@@ -67,53 +68,6 @@ function go(view, source = view === "costs" ? currentSource() : null) {
 }
 addEventListener("popstate", () => route());
 
-// ---------- sign in ----------
-function show(which) {
-  $("boot").hidden = true;
-  $("signin").hidden = which !== "signin";
-  $("dash").hidden = which !== "dash";
-}
-async function start() {
-  let session = { signed_in: false, set_up: true };
-  try { session = await (await fetch("/api/admin/session")).json(); } catch { /* offline: show sign in */ }
-  if (session.signed_in) { show("dash"); await route(); return; }
-  show("signin");
-  if (!session.set_up) {
-    $("signinLead").textContent = "The portal is not set up yet: its password (ARZI_ADMIN_PASSWORD) is not set on the server.";
-    $("signinLead").hidden = false;
-    $("password").disabled = true;
-    $("signinBtn").disabled = true;
-    return;
-  }
-  $("password").focus();
-}
-$("signinForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const error = $("signinError");
-  busy($("signinBtn"), async () => { // a second Enter while it works does nothing
-    error.hidden = true;
-    try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: $("password").value }),
-      });
-      if (res.ok) { $("password").value = ""; show("dash"); state.loadedFor = undefined; route(); return; }
-      error.textContent = { 401: "That password is not right.", 429: "Too many tries. Wait 15 minutes and try again.", 503: "The portal is not set up yet." }[res.status] || "Could not sign in. Try again.";
-    } catch {
-      error.textContent = "Could not reach the server. Check the connection.";
-    }
-    error.hidden = false;
-    $("password").select();
-  });
-});
-$("signOut").addEventListener("click", async () => {
-  await fetch("/api/admin/logout", { method: "POST" }).catch(() => {});
-  destroyCharts();
-  state.data = null;
-  show("signin");
-  $("password").focus();
-});
-
 // ---------- the shell: sidebar links, the source filter, refresh ----------
 for (const a of document.querySelectorAll(".side-nav a")) {
   a.addEventListener("click", (e) => {
@@ -128,7 +82,6 @@ for (const b of document.querySelectorAll("#sources button")) {
 $("refresh").addEventListener("click", () => { state.loadedFor = undefined; route(); });
 
 async function route() {
-  if ($("dash").hidden) return;
   const view = currentView();
   for (const a of document.querySelectorAll(".side-nav a")) {
     if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -137,7 +90,7 @@ async function route() {
   for (const b of document.querySelectorAll("#sources button")) b.setAttribute("aria-pressed", String(b.dataset.source === (currentSource() ?? "")));
   for (const section of document.querySelectorAll(".view")) section.hidden = section.dataset.view !== view;
   $("viewTitle").textContent = VIEWS[view].title;
-  document.title = `${VIEWS[view].title} · Arzi Admin portal`;
+  document.title = `${VIEWS[view].title} · Admin portal`;
   if (!state.loadedFor) {
     if (!(await load(view))) return;
   }
@@ -166,12 +119,11 @@ async function load(view) {
   let outcome;
   try {
     const res = await fetch("/api/admin/analytics");
-    outcome = res.status === 401 ? "signed-out" : res.ok ? { data: await res.json() } : "failed";
+    outcome = res.ok ? { data: await res.json() } : "failed";
   } catch { outcome = "failed"; }
   if (mine !== ticket.n) return false; // a newer request is on its way; it finishes the job
   ticket.stop();
   $("dash").classList.remove("loading");
-  if (outcome === "signed-out") { show("signin"); $("password").focus(); return false; }
   if (outcome === "failed") {
     const note = loadError(first ? "Could not load the figures. Check the connection." : "Could not refresh the figures. These are from before.",
       "Try again", () => { state.loadedFor = undefined; route(); }, "btn-primary");
@@ -192,12 +144,11 @@ function render(view) {
   const data = state.data;
   if (!data) return;
   const a = data.analytics;
-  $("lineNumber").textContent = phoneDisplay(data.helpline);
-  $("sideLine").href = "tel:" + data.helpline;
   $("updated").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
   destroyCharts(); // charts draw only in the visible section (a hidden one has no width)
   if (view === "overview") renderOverview(a, data);
   else if (view === "costs") renderCosts(a, data);
+  else if (view === "clients") renderClients(data.clients);
   else renderSystem(a, data);
 }
 
@@ -342,6 +293,13 @@ function renderProjection(a) {
   input.oninput = drawStats;
   drawStats();
 }// ---------- System ----------
+function renderClients(clients) {
+  $("clientRows").replaceChildren(...(clients.length ? clients.map((c) => el("li", {},
+    el("h2", {}, c.name),
+    el("p", {}, el("span", { class: "sub" }, "Helpline"), el("a", { class: "client-line", href: "tel:" + c.helpline }, phoneDisplay(c.helpline))),
+    el("a", { class: "btn", href: c.portal, "aria-label": `Open ${c.name}'s portal` }, "Open portal"),
+  )) : [el("li", { class: "sub" }, "No clients yet")]));
+}
 function renderSystem(a, data) {
   $("stackRows").replaceChildren(...data.stack.map((item, i, all) => el("tr", {},
     el("th", { scope: "row" }, i === 0 || all[i - 1].area !== item.area ? item.area : ""),
@@ -453,4 +411,6 @@ $("tableToggle").addEventListener("click", (e) => {
   $("dayChart").hidden = on;
 });
 
-start();
+$("boot").hidden = true;
+$("dash").hidden = false;
+route();

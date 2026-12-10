@@ -96,6 +96,11 @@ body.in-call .top-nav { visibility: hidden; }
 .tab-item[aria-current="page"] { color: var(--color-ink); }
 .tab-item[aria-current="page"] svg { background: var(--color-ink-tint); }
 
+/* the app opening: the ring alone, until a screen is picked */
+.boot { flex: 1; display: grid; place-items: center; min-height: 50vh; color: var(--color-ink); }
+.boot .loader { width: 28px; height: 28px; border-width: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 /* ---------- page heading: the same title + line on every screen that has one ---------- */
 .page-head { display: grid; gap: var(--space-1); margin: var(--space-4) 0 var(--space-5); }
 .screen-title { font-size: var(--text-title); line-height: 1.2; font-weight: var(--weight-medium); letter-spacing: -0.5px; }

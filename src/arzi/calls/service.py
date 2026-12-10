@@ -15,21 +15,30 @@ from datetime import UTC, datetime, timedelta
 from pydantic import ValidationError
 
 from arzi.agent.controller import IntakeController
-from arzi.agent.say import say_letter, say_letter_created, say_letter_edited, say_status
+from arzi.agent.say import (
+    say_complaint_registered,
+    say_letter,
+    say_letter_created,
+    say_letter_edited,
+    say_status,
+)
 from arzi.agent.tools import (
     TOOLS,
+    CheckStatusIn,
     ConfirmIn,
     CreateLetterIn,
     EditIn,
     RecordFactsIn,
     ToolIn,
     UnknownIn,
+    is_no_answer,
 )
 from arzi.calls.live import LiveHub
 from arzi.calls.models import CallRecord, Channel, Outcome, billed_cost
 from arzi.calls.phone import local_digits, normalize_caller
 from arzi.calls.sarvam import Interaction
 from arzi.calls.store import CallStore
+from arzi.company.desk import CompanyDesk
 from arzi.core.config import Settings
 from arzi.core.exceptions import ArziError
 from arzi.domain.edits import Edit
@@ -76,6 +85,8 @@ def _edit_from(args: EditIn, facts: dict[str, str]) -> Edit:
     if kind not in ("set_field", "add_sentence", "remove_paragraph"):
         kind = "set_field"  # the letter is always English: it is never switched to Hindi
     value = facts.get(args.field or "", args.value)
+    if value is not None and is_no_answer(value):
+        value = None  # not a new value: the detail stays as it is
     index = None if args.paragraph_number is None else args.paragraph_number - 1
     return Edit(
         kind=kind,  # type: ignore[arg-type]
@@ -103,12 +114,14 @@ class CallService:
         hub: LiveHub,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         romanize: Romanize | None = None,
+        company: CompanyDesk | None = None,
     ) -> None:
         self._settings = settings
         self._store = store
         self._hub = hub
         self._now = clock
         self._romanize = romanize
+        self._company = company  # whose helpline the phone line is
         self._open: dict[str, OpenCall] = {}
         self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
@@ -137,6 +150,9 @@ class CallService:
         rec = CallRecord(phone=phone, channel=channel, started_at=now, updated_at=now)
         controller = IntakeController(IntakeState())
         controller.prefill_phone(local_digits(phone))
+        if self._company is not None and channel == "phone":
+            rec.company = self._company.company_id
+            controller.prefill_employer(self._company.name)
         rec.state = controller.state
         await self._store.add_call(rec)
         oc = OpenCall(rec, controller)
@@ -158,6 +174,8 @@ class CallService:
         if phone is None:
             logger.warning("tool %s without a usable caller number", tool)
             raise BadCallerError(tool)
+        if isinstance(args, CheckStatusIn):
+            return {"say": await self._status_of(phone, args)}
         # Outside the lock: it is a network call, and it needs nothing from the open call.
         facts: dict[str, str] = {}
         if isinstance(args, RecordFactsIn):
@@ -166,9 +184,58 @@ class CallService:
             facts = await self._in_latin({args.field: args.value})
         async with self._locks[phone]:
             oc = await self._find_open(phone) or await self._open_new(phone, "phone")
+            if normalize_caller(first) is None:
+                self._on_the_helpline(oc)
             result = self._run(oc.controller, tool, args, facts)
+            if isinstance(args, CreateLetterIn) and result.get("letter_ready"):
+                result["say"] = await self._register(oc) or result["say"]
             await self._save(oc)
         return result
+
+    def _on_the_helpline(self, oc: OpenCall) -> None:
+        """A tool call from the phone line: the call is the company's, even when a website call
+        left open on the same number is the record it continues."""
+        if self._company is not None and oc.record.company is None:
+            oc.record.channel = "phone"
+            oc.record.company = self._company.company_id
+            if "employer" not in oc.controller.state.fields:
+                oc.controller.prefill_employer(self._company.name)
+
+    async def _status_of(self, phone: str, args: CheckStatusIn) -> str:
+        """What has happened to a complaint made earlier, for the agent to say."""
+        if self._company is None:
+            return "I can't check that here. Shall I help you write a letter?"
+        name = args.name or ""
+        if name:
+            name = (await self._in_latin({"name": name}))["name"]
+        # On the website the number is whatever was typed, and it arrives as ``caller_phone``
+        # (the phone line leaves that empty): anyone can type an employee's number, so there it
+        # proves nothing.
+        oc = await self._find_open(phone)
+        typed = normalize_caller(args.caller_phone) is not None
+        own = not typed and (oc is None or oc.record.channel == "phone")
+        return await self._company.worker_status(
+            phone if own else None, args.complaint_number or "", name
+        )
+
+    async def _register(self, oc: OpenCall) -> str | None:
+        """Make a letter written on a company's helpline a complaint (once), and say its number.
+        The letter is safe whatever happens here: a failure leaves the usual line."""
+        rec, c = oc.record, oc.controller
+        if self._company is None or rec.company is None:
+            return None
+        try:
+            if rec.complaint_id is None:
+                rec.state = c.state
+                rec.issue = c.state.issue.value if c.state.issue else rec.issue
+                registered = await self._company.register(rec)
+                rec.complaint_id = registered.complaint_id
+                return say_complaint_registered(registered.spoken_id, registered.company)
+            spoken = (await self._company.complaint(rec.complaint_id)).spoken_id
+            return say_complaint_registered(spoken, self._company.name)
+        except Exception:
+            logger.exception("could not register the complaint of call %s", rec.call_id)
+            return None
 
     async def _in_latin(self, facts: dict[str, str]) -> dict[str, str]:
         """Names, places and other words in English letters; numbers are left alone.
@@ -204,6 +271,8 @@ class CallService:
     ) -> dict[str, object]:
         if isinstance(args, RecordFactsIn):
             result = c.record(args.issue, facts, args.story)
+            if not result.get("error"):
+                result = {**result, **c.without(args.without())}
             return {**result, "say": say_status(result)}
         if isinstance(args, ConfirmIn):
             result = c.confirm_reply(bool(args.correct), args.wrong())
@@ -231,7 +300,8 @@ class CallService:
         rec.issue = c.state.issue.value if c.state.issue else rec.issue
         rec.updated_at = self._now()
         await self._store.save_call(rec)
-        self._hub.publish(rec.phone, self._payload(oc))
+        if rec.company is None:
+            self._hub.publish(rec.phone, self._payload(oc))
 
     @staticmethod
     def _payload(oc: OpenCall) -> dict[str, object]:
@@ -247,7 +317,9 @@ class CallService:
         if normalized is None:
             return None
         oc = await self._find_open(normalized)
-        return self._payload(oc) if oc else None
+        # A call to a company's helpline is for the company's portal, not for a page that anyone
+        # who knows the number can open.
+        return self._payload(oc) if oc and oc.record.company is None else None
 
     async def start_web(self, phone: str) -> CallRecord:
         """Open a website call. Refused while the number has a call in progress."""
@@ -261,7 +333,8 @@ class CallService:
                 # a phone call): refuse. A quiet one is this person retrying: carry on with it.
                 quiet = self._now() - oc.record.updated_at > timedelta(minutes=2)
                 untouched = set(oc.record.state.fields) <= {"phone"} and not oc.record.letter
-                if not (quiet or untouched):
+                # A helpline call is never carried on from the website: anyone can type a number.
+                if oc.record.company is not None or not (quiet or untouched):
                     raise CallInProgressError(normalized)
             else:
                 oc = await self._open_new(normalized, "web")
@@ -292,6 +365,11 @@ class CallService:
             # as a phone call); the finished interaction settles it, and with it the cost.
             if reported is not None:
                 rec.channel = reported
+            if self._company is not None:
+                if rec.channel == "phone":
+                    rec.company = self._company.company_id
+                elif rec.complaint_id is None:
+                    rec.company = None
             seconds = round(inter.duration_in_seconds or 0)
             rec.ended_at = Interaction.utc(inter.end_datetime) or self._now()
             rec.seconds = seconds
@@ -301,12 +379,15 @@ class CallService:
             rec.language = LANGUAGE_CODES.get((inter.language_name or "").lower(), rec.language)
             rec.outcome = self._outcome(rec, inter)
             rec.issue = rec.issue or self._classified_issue(inter, rec.outcome)
+            if rec.letter and rec.complaint_id is None:
+                await self._register(oc)  # a letter on the helpline always reaches the company
             closed = await self._store.close_call(rec)
             self._open.pop(phone, None)
         if closed:
             cost = f"₹{rec.cost.total}" if rec.cost is not None else "no cost reported"
             logger.info("call %s closed: %ss, %s", rec.call_id, seconds, cost)
-            self._hub.publish(phone, {**_controller_for(rec).payload(), "ended": True})
+            if rec.company is None:
+                self._hub.publish(phone, {**_controller_for(rec).payload(), "ended": True})
         return closed
 
     @staticmethod

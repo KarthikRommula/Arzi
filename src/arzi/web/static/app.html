@@ -58,7 +58,7 @@
     <div class="topbar-inner">
       <a class="brand" href="/" id="brand"><span class="wordmark">Arzi</span></a>
       <nav class="top-nav" aria-label="Sections">
-        <a class="tab-item" data-tab="speak" href="/app" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+        <a class="tab-item" data-tab="speak" href="/app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
         <a class="tab-item" data-tab="letters" href="/app/letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
         <a class="tab-item" data-tab="calls" href="/app/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
       </nav>
@@ -78,8 +78,11 @@
     <img class="band-art n-clock" src="/img/art/app-clock.svg" alt="" width="400" height="400" decoding="async">
   </div>
   <main>
+    <!-- until the address has picked a screen (app.js) -->
+    <div class="boot" id="boot" role="status"><span class="loader" aria-hidden="true"></span><span class="visually-hidden">Opening Arzi</span></div>
+
     <!-- Home -->
-    <section class="screen" id="screen-home">
+    <section class="screen" id="screen-home" hidden>
       <div class="lang-chips" id="langChips" role="radiogroup" aria-label="Language"></div>
       <form class="phone-field" id="phoneForm" autocomplete="on">
         <label for="phoneInput"><svg><use href="#i-phone"/></svg><span data-i18n="phoneLabel">Your phone number</span></label>
@@ -221,7 +224,7 @@
 
   <nav class="tabbar" id="tabbar" aria-label="Main">
     <div class="tabbar-inner">
-      <a class="tab-item" data-tab="speak" href="/app" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
+      <a class="tab-item" data-tab="speak" href="/app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span data-i18n="tabSpeak">Home</span></a>
       <a class="tab-item" data-tab="letters" href="/app/letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></svg><span data-i18n="myLetters">My letters</span></a>
       <a class="tab-item" data-tab="calls" href="/app/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span data-i18n="historyTab">History</span></a>
     </div>
@@ -229,7 +232,8 @@
   <footer class="foot" id="foot"></footer>
   <div id="printArea" aria-hidden="true"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
+  <!-- the PDF maker is large and only for saving a letter: the app does not wait for it -->
+  <script async src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

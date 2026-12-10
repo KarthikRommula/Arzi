@@ -1,4 +1,4 @@
-"""The six tools the Sarvam agent calls, as request models.
+"""The seven tools the Sarvam agent calls, as request models.
 
 The model fills these arguments from the conversation. It may send ``""`` for anything it did
 not hear and ``"true"``/``"false"`` as text, so every model is lenient: empty strings become
@@ -12,6 +12,55 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from arzi.domain.issues import ALL_FIELDS
 
 FACT_NAMES: tuple[str, ...] = tuple(sorted(ALL_FIELDS))
+
+# What the model writes for a detail it did not hear: as good as blank, so it is still asked.
+_NOT_SAID = frozenset(
+    {
+        "-",
+        "n/a",
+        "na",
+        "nil",
+        "null",
+        "unknown",
+        "not known",
+        "not mentioned",
+        "not provided",
+        "not given",
+        "not specified",
+        "not stated",
+        "not said",
+        "not available",
+        "not applicable",
+    }
+)
+# What the caller says for a detail they do not have: skipped, where it may be.
+_NONE = frozenset(
+    {
+        "no",
+        "none",
+        "no id",
+        "don't know",
+        "i don't know",
+        "do not know",
+        "don't have",
+        "i don't have",
+        "don't have one",
+        "i don't have one",
+        "do not have one",
+        "i do not have one",
+        "don't have it",
+        "i don't have it",
+    }
+)
+
+
+def _plain(text: object) -> str:
+    return " ".join(str(text).replace("\u2019", "'").casefold().split()).strip(" .!") or "-"
+
+
+def is_no_answer(text: object) -> bool:
+    """True for a value that is not one, such as "not mentioned": never to be put in a letter."""
+    return _plain(text) in _NOT_SAID | _NONE
 
 
 class ToolIn(BaseModel):
@@ -49,8 +98,13 @@ class RecordFactsIn(ToolIn):
         return {
             k: str(v).strip()
             for k, v in raw.items()
-            if k in ALL_FIELDS and v is not None and str(v).strip()
+            if k in ALL_FIELDS and v is not None and not is_no_answer(v)
         }
+
+    def without(self) -> list[str]:
+        """The facts the caller said they do not have."""
+        raw = self.model_extra or {}
+        return [k for k, v in raw.items() if k in ALL_FIELDS and v and _plain(v) in _NONE]
 
 
 class ConfirmIn(ToolIn):
@@ -103,6 +157,13 @@ class ReadLetterIn(ToolIn):
     """Read the letter aloud."""
 
 
+class CheckStatusIn(ToolIn):
+    """What has happened to a complaint made earlier. Without a number, the caller's own."""
+
+    complaint_number: str | None = None
+    name: str | None = None
+
+
 TOOLS: dict[str, type[ToolIn]] = {
     "record_facts": RecordFactsIn,
     "confirm_details": ConfirmIn,
@@ -110,4 +171,5 @@ TOOLS: dict[str, type[ToolIn]] = {
     "create_letter": CreateLetterIn,
     "edit_letter": EditIn,
     "read_letter": ReadLetterIn,
+    "check_status": CheckStatusIn,
 }

@@ -2,7 +2,8 @@
 
    A thin ring with one turning arc, drawn in the colour of the text around it (currentColor), so
    it reads on light surfaces, the midnight card and coloured buttons alike, with no new colour.
-   It appears only when a wait passes half a second (--dur-slow): quick answers never flash it.
+   A wait for content shows it almost at once (--dur-fast); on a button it waits half a second
+   (--dur-slow), so a quick answer never flashes it.
    Under reduced motion it stands still and shows at once; the words beside it, or a status a
    screen reader hears, say what is happening.
 
@@ -24,8 +25,9 @@
 .loading-block {
   display: grid; justify-items: center; align-content: center; gap: 12px;
   min-height: 160px; padding: 24px; text-align: center; color: var(--color-muted, #5f6d77);
-  animation: loader-in var(--dur-base, 200ms) var(--ease, ease) var(--dur-slow, 500ms) both;
+  animation: loader-in var(--dur-base, 200ms) var(--ease, ease) var(--dur-fast, 150ms) both;
 }
+.boot .loader { animation-delay: 0s, var(--dur-fast, 150ms); }
 .loading-block .loader { width: 28px; height: 28px; border-width: 3px; color: var(--color-ink, #071a31); animation: loader-turn 1s linear infinite; }
 .loading-block .loading-label { font-size: var(--text-sm, 0.875rem); }
 .loading-block .loading-label.quiet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

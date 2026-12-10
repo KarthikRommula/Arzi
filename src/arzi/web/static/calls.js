@@ -37,10 +37,14 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").replace(/([,.]\s*)(?=[,.])/g, "").replace(/^[\s,.;]+/, "").trim();
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 const length = (s) => (s == null ? "" : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
+const loads = { n: 0 };
+/** The answer, or never, when the user has moved to another page while it was on its way. */
 async function getJson(url) {
+  const mine = loads.n;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status}`);
-  return res.json();
+  const data = await res.json();
+  return mine === loads.n ? data : new Promise(() => {});
 }
 // History's addresses
 const HISTORY = "/app/history";
@@ -177,7 +181,12 @@ async function showCall(callId) {
       paper,
       el("div", { class: "letter-tools" },
         el("button", { class: "pill", onclick: () => printLetter(paper) }, "Print"),
-        el("button", { class: "pill", onclick: (e) => busy(e.currentTarget, () => savePdf(paper, c.call_id)) }, "Save PDF")));
+        el("button", { class: "pill", onclick: (e) => {
+          const failed = e.currentTarget.parentElement.querySelector("[role=alert]");
+          failed.textContent = "";
+          busy(e.currentTarget, () => savePdf(paper, c.call_id)).catch((err) => { console.warn(err); failed.textContent = "Could not make the PDF. Try again."; });
+        } }, "Save PDF"),
+        el("span", { class: "note", role: "alert" })));
   }
   view().replaceChildren(metrics, idNote,
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Letter"), letterPart),
@@ -186,7 +195,6 @@ async function showCall(callId) {
 
 /** Show one level of History. `rest` is the address after /app/history: "", "/callers/u_…" or
  * "/calls/c_…"; anything else is not a page. */
-const loads = { n: 0 };
 export async function showCalls(rest = "") {
   const [kind = "", id = "", extra] = rest.split("/").filter(Boolean).map(decodeURIComponent);
   const mine = ++loads.n;

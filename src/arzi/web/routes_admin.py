@@ -1,16 +1,15 @@
-"""The admin dashboard: its page, the password sign-in, and the figures behind it.
+"""The admin dashboard: its page, and the figures behind it.
 
-Every figure is aggregated; no caller's number, transcript or letter is shown here. The page
-itself is public (it holds no data); the figures need the session cookie that signing in sets.
+No login, by the owner's decision: anyone with the link can read it. Every figure is aggregated; no
+caller's number, transcript or letter is shown here.
 """
 
 import asyncio
-import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -19,22 +18,10 @@ from arzi.core.config import Settings
 from arzi.services.aws_costs import AwsCosts
 from arzi.services.extra_costs import ExtraCosts, extra_costs
 from arzi.services.sms_costs import SmsCosts
-from arzi.web.admin_auth import SESSION_TTL_S, make_token, password_matches, token_is_valid
-from arzi.web.deps import Svc, client_ip
+from arzi.web.deps import Services, Svc
 
 router = APIRouter()
 ADMIN_PAGE = Path(__file__).parent / "static" / "admin.html"
-COOKIE = "arzi_admin"
-COOKIE_PATH = "/api/admin"  # the cookie goes only to the admin API, never to the rest of the site
-
-
-class LoginIn(BaseModel):
-    password: str = ""
-
-
-class SessionOut(BaseModel):
-    signed_in: bool
-    set_up: bool
 
 
 class StackItem(BaseModel):
@@ -47,13 +34,21 @@ class StackItem(BaseModel):
     role: str
 
 
+class ClientOut(BaseModel):
+    """A company that uses Arzi as its complaint line."""
+
+    name: str
+    helpline: str
+    portal: str
+
+
 class DashboardOut(BaseModel):
     analytics: Analytics  # everything so far, not a period
     since: date  # the first day counted
     aws: AwsCosts | None  # Arzi's AWS bill for the period (None when off or unreadable)
     extras: ExtraCosts  # the number's rent, the domain and Sarvam API use outside calls
     sms: SmsCosts | None  # read from Fast2SMS (None when off or unreadable)
-    helpline: str
+    clients: list[ClientOut]
     website: str
     stack: list[StackItem]
 
@@ -120,57 +115,23 @@ def stack(settings: Settings) -> list[StackItem]:
     ]
 
 
-def _signed_in(request: Request, settings: Settings) -> bool:
-    secret = settings.admin_password.get_secret_value() if settings.admin_password else ""
-    token = request.cookies.get(COOKIE, "")
-    return bool(secret and token) and token_is_valid(token, secret, time.time())
+def clients(s: Services) -> list[ClientOut]:
+    """The companies whose complaint line Arzi is: one for now, unless its portal is off."""
+    if s.company is None:
+        return []
+    return [ClientOut(name=s.company.name, helpline=s.settings.helpline, portal="/company")]
 
 
 @router.get("/admin", include_in_schema=False)
 @router.get("/admin/{section}", include_in_schema=False)
 async def admin_page(section: str = "") -> FileResponse:
-    """Overview (/admin), Costs (/admin/costs), System (/admin/system): one page, read by its JS."""
+    """Overview (/admin), Costs, Clients and System (/admin/…): one page, read by its JS."""
     return FileResponse(ADMIN_PAGE)
 
 
-@router.get("/api/admin/session")
-async def session(request: Request, s: Svc) -> SessionOut:
-    return SessionOut(signed_in=_signed_in(request, s.settings), set_up=s.settings.admin_ready)
-
-
-@router.post("/api/admin/login")
-async def login(body: LoginIn, request: Request, response: Response, s: Svc) -> SessionOut:
-    if not s.admin_login_limiter.allow(client_ip(request)):
-        raise HTTPException(status_code=429, detail="too many attempts; try again later")
-    if not s.settings.admin_ready or s.settings.admin_password is None:
-        raise HTTPException(status_code=503, detail="admin not set up")
-    secret = s.settings.admin_password.get_secret_value()
-    if not password_matches(body.password, secret):
-        raise HTTPException(status_code=401, detail="wrong password")
-    https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
-    response.set_cookie(
-        COOKIE,
-        make_token(secret, time.time()),
-        max_age=SESSION_TTL_S,
-        path=COOKIE_PATH,
-        httponly=True,
-        secure=https,
-        samesite="strict",
-    )
-    return SessionOut(signed_in=True, set_up=True)
-
-
-@router.post("/api/admin/logout")
-async def logout(response: Response) -> SessionOut:
-    response.delete_cookie(COOKIE, path=COOKIE_PATH)
-    return SessionOut(signed_in=False, set_up=True)
-
-
 @router.get("/api/admin/analytics")
-async def dashboard(request: Request, s: Svc) -> DashboardOut:
+async def dashboard(s: Svc) -> DashboardOut:
     """Everything Arzi has spent so far: the calls, the fees, API use, SMS and AWS."""
-    if not _signed_in(request, s.settings):
-        raise HTTPException(status_code=401, detail="sign in first")
     calls = await s.store.all_calls()
     # the bills (AWS, SMS, the fees, API use) run by whole days (India time), up to and
     # including today, from the first day anything cost money
@@ -189,7 +150,7 @@ async def dashboard(request: Request, s: Svc) -> DashboardOut:
         aws=aws,
         extras=extra_costs(since, tomorrow, usage, st),
         sms=sms,
-        helpline=st.helpline,
+        clients=clients(s),
         website="https://arzi.online",
         stack=stack(st),
     )

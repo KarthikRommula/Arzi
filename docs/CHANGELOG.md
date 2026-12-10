@@ -2,6 +2,68 @@
 
 ## Unreleased
 
+- **A helpline complaint is never lost.** A website call left open on the same number used to take
+  over the phone call's record, so its letter reached neither the portal nor History. The call is now
+  the company's as soon as the phone line uses a tool, and a letter that could not be registered
+  during the call is registered when it ends.
+
+- **Numbers are hidden everywhere in the portal**, also in details, questions, answers and history,
+  however they are spaced ("987 654 3210"). Rate limits can no longer be dodged with a made-up address.
+
+- **No browser-default controls.** The portal's type filter and the day and time of a call are Arzi's
+  own drop-downs (`picker.js`: full keyboard use, screen-reader labels), "Leave without saving?" is a
+  dialog in the portal's style, the search box has its own clear button, and the Admin portal's
+  number box has no browser arrows. A call is booked for a half hour between 9:00 am and 8:30 pm.
+
+- **The Admin portal says "Admin"** where it said Arzi, and clicking it reloads the portal instead of
+  leaving for the landing page.
+
+- **Every page shows the loading ring while it waits.** It now comes almost at once (it used to leave
+  the page blank for half a second); the company portal uses it instead of grey boxes, and Board and
+  List switch without waiting. Opening a History or My letters address no longer flashes Home, and a
+  page left while it was loading no longer comes back over the next one. Ending a call shows it is
+  working, and a letter, its voice or its PDF that fails now says so. The app no longer waits for the
+  PDF maker before it opens.
+
+- **The portal's empty board says only "No complaints yet".**
+
+- **The Admin portal has a Clients tab** (`/admin/clients`): the companies that use Arzi, each with its
+  helpline number and a link to its portal. The phone number card in the sidebar is gone.
+
+- **The portal's company name is lettered like Arzi's wordmark** (Montserrat 800), and the
+  black "S" square beside it is gone. Board and List are in the middle of the header.
+
+- **No passwords.** The Admin portal and the company portal open without signing in, by the owner's
+  decision; the sign-in pages, sessions and `ARZI_ADMIN_PASSWORD` are gone.
+
+- **The company portal.** A company's complaints at `/company`: each letter written on its helpline
+  becomes a numbered complaint (`UP-101`), is checked against the company's rules and the labour
+  law, and is closed only by the employee's own yes on a call that staff approved. See `docs/plan/04-company-portal.md`.
+
+- **Sandesh, the agent that calls employees back** (`sarvam/sandesh/`): asks for missing details, or
+  whether a complaint may be closed. It says nothing about a complaint to anyone but the
+  employee, asks twice before closing one, and accepts a no at once.
+
+- **Suno says the complaint number and answers "what happened to my complaint?"** (`check_status`).
+  The status is told only to the phone the complaint was made from; on the website, where anyone
+  can type a number, or from another phone, the complaint number and full name must both match
+  and only the status is said.
+
+- **In an emergency the agent says 112, not goodbye.** The rule that every call ends with one fixed
+  farewell also replaced the sentence telling a caller in danger to call 112.
+
+- **A detail the caller never gave no longer reaches the letter.** The agent sometimes sent words
+  such as "not mentioned" or "unknown" as a detail, and the letter printed them ("Employee ID:
+  unknown"). They now count as no answer: the detail is asked, or skipped if the caller has none.
+
+- **A correction in the same breath is saved at once.** "No, it is 54 thousand" used to be answered
+  with "how much do they owe you?".
+
+- **Each voice agent has its own folder, and the phone agent is called Suno.** The inbound agent's
+  files moved from `sarvam/` to `sarvam/suno/`; the calling agent's are in `sarvam/sandesh/`. The
+  greeting says "I am Suno" instead of "I am Arzi", and the agent gives that name when asked who
+  it is: Arzi is the product's name, not an agent's.
+
 - **A call stays in the language the caller chose, and ends in it.** On a real call the language
   detector flipped the whole session to English after a short answer ("Uh Kartik."), so the
   read-back and the farewell came out in English. The agent now ignores the detector for answers

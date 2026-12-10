@@ -215,6 +215,15 @@ def say_letter_created(result: dict[str, object]) -> str:
     )
 
 
+def say_complaint_registered(spoken_id: str, company: str) -> str:
+    """After a letter written on a company's helpline: its complaint number, and who sees it."""
+    return (
+        f"Your letter is ready. Your complaint number is {spoken_id}. The support team of "
+        f"{company} can see your letter and this call. Is there anything else you'd like to "
+        "talk about?"
+    )
+
+
 def say_letter_edited(applied: bool) -> str:
     """After a change to the written letter: it is made (and the same letter now has it), or it
     did not take and the caller is asked to say the new value once more."""

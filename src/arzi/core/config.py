@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # One Bulbul v4 Flash narration voice per language: calm and measured, for the website's guide
@@ -87,8 +87,6 @@ class Settings(BaseSettings):
     domain_year: Decimal = Field(
         default=Decimal("109.19"), ge=0, validation_alias="ARZI_DOMAIN_YEAR"
     )
-    # The admin dashboard (/admin) opens with this password; without one it stays closed.
-    admin_password: SecretStr | None = Field(default=None, validation_alias="ARZI_ADMIN_PASSWORD")
     # Arzi's AWS bill on the Admin portal: read from Cost Explorer for resources carrying the
     # cost-allocation tag below, and shown in rupees at ARZI_USD_INR (set it to today's rate).
     aws_costs: bool = Field(default=False, validation_alias="ARZI_AWS_COSTS")
@@ -98,6 +96,20 @@ class Settings(BaseSettings):
     # Arzi's public phone line, shown on the dashboard (a public number, not a secret).
     helpline: str = Field(default="+918064274500", validation_alias="ARZI_HELPLINE")
 
+    # The company whose employee helpline the phone line is, and its portal (/company), open to
+    # anyone with the link. Switched off, phone calls are ordinary Arzi calls.
+    company_portal: bool = Field(default=True, validation_alias="ARZI_COMPANY_PORTAL")
+    company_id: str = Field(default="sitara", validation_alias="ARZI_COMPANY_ID")
+    company_name: str = Field(default="Sitara Constructions", validation_alias="ARZI_COMPANY_NAME")
+    # Calls to workers: the second Sarvam agent, its committed version, and the phone connection.
+    sarvam_caller_app_id: str | None = None
+    sarvam_caller_version: int | None = None
+    sarvam_connection_id: str | None = None
+    # Where Sarvam reports how a call to a worker ended.
+    public_url: str = Field(default="https://arzi.online", validation_alias="ARZI_PUBLIC_URL")
+    # The Sarvam text model that reviews complaints.
+    review_model: str = Field(default="sarvam-105b", validation_alias="ARZI_REVIEW_MODEL")
+
     # An open call older than this is treated as finished.
     open_call_minutes: int = 30
 
@@ -106,10 +118,30 @@ class Settings(BaseSettings):
         """True when the Sarvam key is present."""
         return bool(self.sarvam_api_key and self.sarvam_api_key.get_secret_value())
 
+    @field_validator("company_portal", mode="before")
+    @classmethod
+    def _portal_left_blank(cls, value: object) -> object:
+        return True if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("sarvam_caller_version", mode="before")
+    @classmethod
+    def _no_version_yet(cls, value: object) -> object:
+        """A deploy setting nobody has filled in arrives empty: that is not set up, not an error."""
+        return None if isinstance(value, str) and not value.strip() else value
+
     @property
-    def admin_ready(self) -> bool:
-        """True when an admin password is set, so the dashboard can be opened."""
-        return bool(self.admin_password and self.admin_password.get_secret_value())
+    def caller_ready(self) -> bool:
+        """True when Arzi can call workers for the company."""
+        key = self.sarvam_agents_api_key
+        return bool(
+            key
+            and key.get_secret_value()
+            and self.sarvam_org_id
+            and self.sarvam_workspace_id
+            and self.sarvam_caller_app_id
+            and self.sarvam_caller_version
+            and self.sarvam_connection_id
+        )
 
     @property
     def web_call_ready(self) -> bool:

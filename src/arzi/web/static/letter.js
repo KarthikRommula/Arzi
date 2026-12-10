@@ -49,9 +49,14 @@ export async function listenToLetter() {
   // After the call: read the letter itself aloud. The voice is made first (a second or two):
   // the button shows the ring until it starts, then the playing pulse until it ends.
   let started;
-  const begun = new Promise((resolve) => { started = resolve; });
+  let heard = false;
+  const begun = new Promise((resolve) => { started = () => { heard = true; resolve(); }; });
   const done = speak(letterPlainText(), $("paper").lang, { onStart: started, live: true });
   await busy(btn, () => Promise.race([begun, done]));
+  if (!heard) { // the voice could not be made (unless the user has already left the letter)
+    if (app.screen === "letter") setStatus(t(app.lang, "loadFailed"), $("letterStatus"));
+    return;
+  }
   btn.classList.add("playing");
   await done;
   btn.classList.remove("playing");
@@ -78,6 +83,7 @@ export async function downloadPdf() {
   const btn = $("pdfBtn");
   if (btn.getAttribute("aria-busy") === "true" || !app.current?.letter) return;
   tone("tap");
+  let saved = false;
   await busy(btn, async () => { // making the PDF takes a moment on a phone
     await document.fonts.ready;
     await window.html2pdf().set({
@@ -86,7 +92,9 @@ export async function downloadPdf() {
       jsPDF: { unit: "px", format: [794, 1123], orientation: "portrait" },
       pagebreak: { mode: ["css", "legacy"] },
     }).from(buildPrintable()).save();
-  });
+    saved = true;
+  }).catch((err) => console.warn("the PDF could not be made:", err));
+  if (!saved) { setStatus(t(app.lang, "loadFailed"), $("letterStatus")); return; }
   tone("done");
   setStatus(t(app.lang, "saved"), $("letterStatus"));
   $("submitCard").hidden = !app.current.letter.where_to_submit;

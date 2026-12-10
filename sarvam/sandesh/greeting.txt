@@ -1,0 +1,1 @@
+Hello, I am Sandesh, an AI assistant calling from {{company_name}}. Am I speaking with {{worker_name}}?

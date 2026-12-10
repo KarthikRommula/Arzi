@@ -5,7 +5,9 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 
 | Technology | What it does in Arzi | Where |
 |---|---|---|
-| **Sarvam Voice Agents** | Runs the conversation: hears (speech-to-text), thinks (Sarvam's model) and speaks (Bulbul v4, voice Kavitha) in Telugu, Hindi, Tamil, Kannada and English | Agent `Arzi` on Sarvam; prompt in `sarvam/prompt.txt` |
+| **Sarvam Voice Agents** | Runs the conversation: hears (speech-to-text), thinks (Sarvam's model) and speaks (Bulbul v4, voice Kavitha) in Telugu, Hindi, Tamil, Kannada and English | Inbound agent Suno (`Arzi` on Sarvam), `sarvam/suno/`; calling agent Sandesh, `sarvam/sandesh/` |
+| **Sarvam instant outbound API** | Calls an employee back for the company portal, once staff approve | `src/arzi/company/caller.py` |
+| **Sarvam 105B** (chat, JSON schema) | Reads each complaint against the company's rules, and an employee's answers from a call | `src/arzi/services/sarvam_chat.py`, `src/arzi/company/reviewer.py` |
 | **Sarvam-rented 080 number** | The Indian phone line callers dial | Sarvam dashboard (inbound deployment, 24/7) |
 | **Sarvam Web SDK** (`sarvam-conv-ai-sdk` 0.0.42) | The website's voice call, loaded from esm.sh | `src/arzi/web/static/sarvam.js` |
 | **Sarvam REST APIs** | Bulbul text-to-speech for the guide, transliteration (names and places said in Telugu, Hindi, Tamil or Kannada script kept in English letters for the letter), the analytics list of finished calls, signed website sessions | `src/arzi/services/sarvam_voice.py`, `src/arzi/services/sarvam_text.py`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |
@@ -13,7 +15,7 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 | **FastAPI + uvicorn** | The web server: agent tools, website API, history, static pages | `src/arzi/web/` |
 | **Pydantic v2, pydantic-settings** | Tool requests, call records, settings from the environment | `src/arzi/agent/tools.py`, `src/arzi/calls/models.py`, `src/arzi/core/config.py` |
 | **aiohttp** | Outbound HTTPS to Sarvam | `src/arzi/services/`, `src/arzi/calls/sarvam.py`, `src/arzi/web/routes_agent.py` |
-| **DynamoDB** (via **boto3**) | Users and calls, keyed by phone number | `src/arzi/calls/store.py`, table from `infra/arzi-calls.yaml` |
+| **DynamoDB** (via **boto3**) | Users and calls, keyed by phone number; a company's complaints under `COMPANY#<id>` | `src/arzi/calls/store.py`, table from `infra/arzi-calls.yaml` |
 | **HTML, CSS, JavaScript** | The landing page, the app and the history pages, no framework | `src/arzi/web/static/` |
 | **Geist and Noto Sans (Google Fonts)** | Geist for all Latin text; Noto Sans for Telugu, Hindi, Tamil and Kannada | `landing.css`, `styles.css` |
 | **Bulbul demo recordings** | The landing page's demo call (10 MP3 lines, Arzi in Kavitha's voice) | `src/arzi/web/static/voice/demo/` |

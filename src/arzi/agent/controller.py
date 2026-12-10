@@ -118,6 +118,11 @@ class IntakeController:
         if "phone" not in self.state.fields:
             self.state = apply_facts(self.state, {"phone": digits10}, from_speech=False)
 
+    def prefill_employer(self, name: str) -> None:
+        """The company whose helpline was called: not asked. If the caller names another one, it
+        replaces this and is read back like any other detail."""
+        self.state = apply_facts(self.state, {"employer": name}, from_speech=False)
+
     def unknown(self, field: str) -> dict[str, object]:
         """The user does not know or wants to skip this fact. Refused for the facts the letter
         cannot do without: the name and phone, and what the complaint is about."""
@@ -132,6 +137,17 @@ class IntakeController:
             }
         self.state = mark_unknown(self.state, field)
         return self.status()
+
+    def without(self, fields: list[str]) -> dict[str, object]:
+        """Skip the facts the caller said they do not have, if they may be skipped and nothing
+        is known for them yet."""
+        wanted = {s.key for s in fields_for(self.state.issue)}
+        for key in fields:
+            if key in wanted and key not in self.state.fields and can_skip(self.state, key):
+                self.state = mark_unknown(self.state, key)
+        status = self.status()
+        status.pop("rejected")  # what was not understood is still said by ``record``
+        return status
 
     def create_letter(self, letter_language: str = "en") -> dict[str, object]:
         """Draft the letter, but only once the user has said yes to the summary."""

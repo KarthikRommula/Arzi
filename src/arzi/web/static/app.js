@@ -15,6 +15,7 @@ import { renderLetter, listenToLetter, downloadPdf } from "./letter.js";
 import { renderHistory } from "./my-letters.js";
 import { wireGuide } from "./guide.js";
 import { initCards } from "./cards.js";
+import { busy } from "./loader.js";
 
 function wire() {
   // The wordmark goes to the landing page, except during a call (leaving would cut it off).
@@ -54,13 +55,13 @@ function wire() {
   initCards();
 
   $("micBtn").addEventListener("click", () => app.engine?.micTapped());
-  $("endBtn").addEventListener("click", async () => { tone("no"); await app.engine?.stop(); show(app.current?.letter ? "letter" : "home"); });
+  $("endBtn").addEventListener("click", () => busy($("endBtn"), async () => { tone("no"); await app.engine?.stop(); show(app.current?.letter ? "letter" : "home"); }));
   $("listenBtn").addEventListener("click", listenToLetter);
   $("pdfBtn").addEventListener("click", downloadPdf);
   // Hang up from the letter screen and stay on the letter (a new letter starts from home).
-  $("hangUpBtn").addEventListener("click", async () => {
+  $("hangUpBtn").addEventListener("click", () => busy($("hangUpBtn"), async () => {
     tone("no"); await app.engine?.stop(); renderLetter();
-  });
+  }));
 }
 
 async function init() {
@@ -74,6 +75,7 @@ async function init() {
   app.lang = initialLanguage(app.config.languages);
   app.langChosen = true; // a chip is always selected (English until someone picks another)
   applyLanguage();
+  $("boot").remove();
   route();
 }
 init();

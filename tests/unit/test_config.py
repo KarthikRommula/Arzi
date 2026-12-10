@@ -40,3 +40,25 @@ def test_one_voice_can_be_overridden(clean_env: pytest.MonkeyPatch) -> None:
 def test_the_sarvam_key_turns_on_speech(clean_env: pytest.MonkeyPatch) -> None:
     clean_env.setenv("SARVAM_API_KEY", "sk")
     assert Settings(_env_file=None).sarvam_ready is True
+
+
+@pytest.mark.parametrize("version", ["", "  "])
+def test_a_calling_agent_not_set_up_yet_does_not_stop_the_app(
+    monkeypatch: pytest.MonkeyPatch, version: str
+) -> None:
+    # GitHub passes a variable nobody has set as an empty one.
+    monkeypatch.setenv("SARVAM_CALLER_VERSION", version)
+    assert Settings(_env_file=None).sarvam_caller_version is None
+
+
+def test_the_calling_agents_version_is_read_as_a_number(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SARVAM_CALLER_VERSION", "3")
+    assert Settings(_env_file=None).sarvam_caller_version == 3
+
+
+@pytest.mark.parametrize(("value", "on"), [("", True), ("true", True), ("false", False)])
+def test_the_company_portal_is_on_unless_switched_off(
+    monkeypatch: pytest.MonkeyPatch, value: str, on: bool
+) -> None:
+    monkeypatch.setenv("ARZI_COMPANY_PORTAL", value)
+    assert Settings(_env_file=None).company_portal is on

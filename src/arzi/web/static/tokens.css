@@ -4,6 +4,7 @@
    Contrast figures are WCAG ratios on the surface named. */
 :root {
   color-scheme: light;
+  scrollbar-color: var(--color-line-strong) transparent; /* the page's scroll bar, in the lines' grey */
 
   /* ---------- colour: surfaces and ink ---------- */
   --color-bg: #fcfbf8;            /* magnolia: pages, header */

@@ -28,10 +28,14 @@ def mask_phone(phone: str) -> str:
 
 
 # A mobile number written out in text: 10 digits, with +91 or 91 in front and a space or dash
-# in the middle allowed. The last four digits survive, so a masked number can still be told apart.
-_NUMBER_IN_TEXT = re.compile(r"(?<!\d)(?:(?:\+?91)[\s-]?)?[6-9]\d{4}[\s-]?\d(\d{4})(?!\d)")
+# between any two allowed. The last four digits survive, so a masked number can be told apart.
+_NUMBER_IN_TEXT = re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9](?:[\s-]?\d){9}(?!\d)")
 
 
 def mask_numbers_in(text: str) -> str:
     """Hide any phone number written inside a line of text (a spoken number, a letter's closing)."""
-    return _NUMBER_IN_TEXT.sub(lambda m: f"******{m.group(1)}", text)
+
+    def hidden(m: re.Match[str]) -> str:
+        return "******" + re.sub(r"\D", "", m.group())[-4:]
+
+    return _NUMBER_IN_TEXT.sub(hidden, text)
