@@ -14,7 +14,7 @@ REQUIRED_WAGES = {
     "amount": "45000",
     "period": "2",
     "location": "Hyderabad",
-    "phone": "9876543210",
+    "phone": "9000000000",
 }
 
 

@@ -13,7 +13,7 @@ from arzi.calls.store import MemoryCallStore
 from arzi.core.config import Settings
 from arzi.core.exceptions import ProviderError
 
-PHONE = "+919876543210"
+PHONE = "+919000000000"
 
 
 def make_service(romanize: object = None) -> CallService:
@@ -272,11 +272,11 @@ async def test_reading_the_letter_does_not_offer_changes() -> None:
 async def test_the_phone_number_is_never_asked_or_read_back() -> None:
     service = make_service()
     reply = await service.handle("record_facts", dict(WAGES))
-    assert "9876543210" not in str(reply["say"])
-    assert "98765 43210" not in str(reply["say"])
+    assert "9000000000" not in str(reply["say"])
+    assert "90000 00000" not in str(reply["say"])
     assert reply["next_field"] is None  # nothing left to ask: the number came with the call
     fields = (await service.store.calls_for(PHONE))[0].state.fields
-    assert fields["phone"].value == "9876543210"
+    assert fields["phone"].value == "9000000000"
     assert fields["phone"].status != "pending_confirm"
 
 
@@ -393,7 +393,7 @@ async def test_a_console_test_call_files_details_under_the_caller_phone_variable
     # In the Sarvam console the user identifier is the tester's login email; the caller_phone
     # variable set in the console carries the number.
     service = make_service()
-    body = {"user_identifier": "tester@example.com", "caller_phone": "9876543210"}
+    body = {"user_identifier": "tester@example.com", "caller_phone": "9000000000"}
     await service.handle("record_facts", {**body, "issue": "unpaid_wages"})
     (rec,) = await service.store.calls_for(PHONE)
     assert rec.issue == "unpaid_wages"

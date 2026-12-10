@@ -182,7 +182,7 @@ def mask_numbers(text: str) -> str:
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Read the command line."""
     p = argparse.ArgumentParser(description="Send one approved test SMS through Fast2SMS.")
-    p.add_argument("--to", help="10-digit Indian mobile number, e.g. 9876543210")
+    p.add_argument("--to", help="10-digit Indian mobile number, e.g. 9000000000")
     p.add_argument(
         "--sample",
         type=int,

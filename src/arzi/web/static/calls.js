@@ -37,7 +37,6 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const spoken = (text) => String(text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").replace(/\s+([,.?!])/g, "$1").replace(/([,.]\s*)(?=[,.])/g, "").replace(/^[\s,.;]+/, "").trim();
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "");
 const length = (s) => (s == null ? "" : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`);
-const maskless = (phone) => phone.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");
 async function getJson(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status}`);
@@ -85,7 +84,7 @@ async function showUsers() {
     stat("Callers", String(users.length)), stat("Calls", String(calls)));
   if (!users.length) { view().replaceChildren(stats, el("p", { class: "empty" }, "No calls yet.")); return; }
   view().replaceChildren(stats, el("ul", { class: "rows ledger" }, users.map((u) =>
-    row(callerPath(u.caller_id), maskless(u.phone),
+    row(callerPath(u.caller_id), u.phone,
       `${plural(u.calls, "call")} · last ${when(u.last_call_at)}`))));
 }
 
@@ -110,7 +109,7 @@ async function showUser(callerId) {
   const chosen = asked in FILTER ? asked : "";
   const calls = chosen ? all.filter((c) => c.channel === FILTER[chosen]) : all;
   const filter = channelFilter(callerId, all, chosen);
-  $("callsTitle").textContent = maskless(phone);
+  $("callsTitle").textContent = phone;
   $("callsSub").textContent = plural(calls.length, "call");
   if (!calls.length) {
     const none = chosen ? `No ${CHANNEL[FILTER[chosen]].toLowerCase()} calls.` : "No calls yet.";
@@ -156,9 +155,9 @@ async function savePdf(paper, callId) {
 
 async function showCall(callId) {
   const c = await getJson(`/api/calls/${encodeURIComponent(callId)}`);
-  setBack(c.caller_id ? callerPath(c.caller_id) : HISTORY, c.caller_id ? maskless(c.phone) : "History");
+  setBack(c.caller_id ? callerPath(c.caller_id) : HISTORY, c.caller_id ? c.phone : "History");
   $("callsTitle").textContent = when(c.started_at);
-  $("callsSub").textContent = `${CHANNEL[c.channel] || "Unknown"} call · ${maskless(c.phone)}`;
+  $("callsSub").textContent = `${CHANNEL[c.channel] || "Unknown"} call · ${c.phone}`;
   const metrics = el("dl", { class: "stats five" },
     stat("Length", length(c.seconds) || "–"),
     stat("Outcome", c.ended_at ? OUTCOME[c.outcome] || "Dropped" : "In progress"),

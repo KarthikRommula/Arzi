@@ -70,7 +70,7 @@ def parse_amount(text: str) -> int | None:
     """Parse a rupee amount such as "45,000", "₹45k", "1.5 lakh" or "pachis hazaar".
 
     The text is split into runs of number-like words, and ambiguous runs are discarded:
-    years, phone-like groups ("98765 43210"), counts of time ("three months"), and numbers
+    years, phone-like groups ("90000 00000"), counts of time ("three months"), and numbers
     after a modifier we do not parse ("saadhe", "point"). A run with a currency word or a
     multiplier (thousand, hazaar, lakh) wins. Otherwise a plain number of 100 or more is
     accepted only when it is the only candidate left. Anything else returns ``None``, so the
@@ -96,7 +96,7 @@ def parse_amount(text: str) -> int | None:
             continue
         digit_groups = [t for t in run if t[0].isdigit()]
         if len(digit_groups) > 1:
-            # "45 000" or "98765 43210": several separate digit groups are not one amount.
+            # "45 000" or "90000 00000": several separate digit groups are not one amount.
             if before in _CURRENCY or after in _CURRENCY:
                 return None
             continue

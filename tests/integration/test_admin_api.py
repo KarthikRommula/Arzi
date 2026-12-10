@@ -24,7 +24,7 @@ def client_for(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, password: str | 
         monkeypatch.setenv("ARZI_ADMIN_PASSWORD", password)
     app = create_app(Settings(_env_file=None))
     started = datetime(2025, 1, 6, 8, 30, tzinfo=UTC)  # long ago
-    rec = CallRecord(phone="+919876543210", channel="web", started_at=started, updated_at=started)
+    rec = CallRecord(phone="+919000000000", channel="web", started_at=started, updated_at=started)
     asyncio.run(app.state.services.store.close_call(rec.model_copy(update={"ended_at": started})))
     return TestClient(app)
 

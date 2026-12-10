@@ -43,7 +43,7 @@ def test_complaint_count_reads_naturally() -> None:
 
 
 def test_employee_id_and_phone_identify_the_sender() -> None:
-    s = apply_facts(wages(), {"employee_id": "RC-1042", "phone": "9876543210"}, from_speech=False)
+    s = apply_facts(wages(), {"employee_id": "RC-1042", "phone": "9000000000"}, from_speech=False)
     closing = build_letter(s, TODAY).closing
     assert closing[1] == "Ramesh"
     assert "Employee ID: RC-1042" in closing
@@ -54,7 +54,7 @@ def test_employee_id_and_phone_identify_the_sender() -> None:
 
 def test_without_employee_id_name_and_phone_still_identify() -> None:
     s = mark_unknown(wages(), "employee_id")
-    s = apply_facts(s, {"phone": "9876543210"}, from_speech=False)
+    s = apply_facts(s, {"phone": "9000000000"}, from_speech=False)
     text = build_letter(s, TODAY).text()
     assert "Employee ID" not in text and "Ramesh" in text and "Phone: " in text
 

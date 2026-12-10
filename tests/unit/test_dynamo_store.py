@@ -12,7 +12,7 @@ from arzi.calls.models import CallRecord
 from arzi.calls.store import DynamoCallStore, create_local_table
 from arzi.core.config import Settings
 
-PHONE = "+919876543210"
+PHONE = "+919000000000"
 CALLER_ID = re.compile(r"u_[0-9a-f]{12}")
 
 

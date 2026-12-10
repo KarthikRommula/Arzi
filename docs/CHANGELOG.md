@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **A caller's phone number shows only its last four digits.** History's user list, caller page and
+  call page show `+91 ******0000`, and the server no longer sends the whole number: `/api/users`,
+  `/api/callers/{id}/calls` and `/api/calls/{id}` mask it, and any number written inside a letter's
+  closing or a transcript line is masked too (`mask_phone`, `mask_numbers_in`). The Admin portal
+  shows no caller numbers (only counts). My letters opens a letter through a new
+  `/api/users/{phone}/calls/{call_id}` that returns it whole, with the real number, only when the
+  call is filed under the number typed; another number gets "not found". After a reload, which
+  forgets the typed number, a letter's own address opens the My letters list instead. The phone boxes
+  show `***** *****` as their example, not a number.
+
 - **The agent's `edit_letter` tool now finds the caller in console tests.** It sent only Sarvam's
   user identifier (the tester's email in the console), so the server answered 422 and a change to
   a written letter never went through. It now sends `caller_phone` as well, like the other tools,

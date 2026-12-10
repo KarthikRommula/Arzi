@@ -71,9 +71,10 @@ export async function openStoredLetter(callId) {
   show("letter");
   $("paper").replaceChildren(loadingBlock(t(app.lang, "loading"), { quiet: true }));
   let call = null;
+  const digits = cleanPhone(app.phone); // the number typed on My letters proves the letter is theirs
   try {
-    const res = await fetch(`/api/calls/${encodeURIComponent(callId)}`);
-    if (res.ok) call = await res.json();
+    const res = digits ? await fetch(`/api/users/${encodeURIComponent("+91" + digits)}/calls/${encodeURIComponent(callId)}`) : null;
+    if (res?.ok) call = await res.json();
   } catch { /* offline: fall back below */ }
   if (!call?.letter) {
     history.replaceState(null, "", "/app/letters");

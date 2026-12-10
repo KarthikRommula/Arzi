@@ -42,13 +42,13 @@ def call(
 
 
 CALLS = [
-    call("+919876543210", "phone", 39, DAY1),
-    call("+919876543210", "web", 199, DAY2, "letter_created", letter=True, issue="unpaid_wages"),
+    call("+919000000000", "phone", 39, DAY1),
+    call("+919000000000", "web", 199, DAY2, "letter_created", letter=True, issue="unpaid_wages"),
     call(
-        "+919876543210", "web", 51, DAY2, "details_collected", issue="unpaid_wages", language="te"
+        "+919000000000", "web", 51, DAY2, "details_collected", issue="unpaid_wages", language="te"
     ),
     call("+919000000001", "web", 16, DAY2),
-    call("+919876543210", "test", 41, DAY2, "letter_created", letter=True, issue="underpaid"),
+    call("+919000000000", "test", 41, DAY2, "letter_created", letter=True, issue="underpaid"),
 ]
 
 
@@ -90,7 +90,7 @@ def test_spend_per_day_leaves_test_calls_out() -> None:
 
 
 def test_a_call_in_progress_is_counted_but_not_costed() -> None:
-    a = summarize([call("+919876543210", "web", 30, DAY2, ended=False)])
+    a = summarize([call("+919000000000", "web", 30, DAY2, ended=False)])
     assert a.calls == 1
     assert a.in_progress == 1
     assert a.spend.total == Decimal(0)
@@ -99,8 +99,8 @@ def test_a_call_in_progress_is_counted_but_not_costed() -> None:
 
 
 def test_a_finished_call_without_a_sarvam_cost_is_counted_as_waiting() -> None:
-    waiting = call("+919876543210", "web", 30, DAY2).model_copy(update={"cost": None})
-    a = summarize([call("+919876543210", "web", 60, DAY2), waiting])
+    waiting = call("+919000000000", "web", 30, DAY2).model_copy(update={"cost": None})
+    a = summarize([call("+919000000000", "web", 60, DAY2), waiting])
     assert (a.calls, a.uncosted) == (2, 1)
     assert a.spend.total == Decimal("3.50")  # never guessed: only the costed call counts
     assert a.cost_per_call == Decimal("3.50")

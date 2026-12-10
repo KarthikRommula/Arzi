@@ -19,7 +19,7 @@ def wages_state() -> IntakeState:
 
 
 # The facts an unpaid-wages letter cannot do without (they cannot be skipped).
-WAGES_MUST = {"name": "R", "phone": "9876543210", "employer": "E", "period": 2, "amount": 1000}
+WAGES_MUST = {"name": "R", "phone": "9000000000", "employer": "E", "period": 2, "amount": 1000}
 
 
 def test_field_table_matches_design_order() -> None:

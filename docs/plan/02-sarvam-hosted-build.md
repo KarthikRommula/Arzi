@@ -103,8 +103,8 @@ Nothing from this task ships except the findings. **(ask)** before step 3: it sp
   `phone: Decimal`, `total: Decimal`; `call_cost(seconds: int, channel: Channel, settings)
   -> CallCost`.
 
-- [ ] **Step 1: Failing tests.** `normalize_caller("+91 98765 43210") == "+919876543210"`;
-  same for `"09876543210"` and `"9876543210"`; `None` for `""`, `"{{caller_phone}}"`,
+- [ ] **Step 1: Failing tests.** `normalize_caller("+91 90000 00000") == "+919000000000"`;
+  same for `"09000000000"` and `"9000000000"`; `None` for `""`, `"{{caller_phone}}"`,
   `"12345"`. `call_cost(250, "phone")` → agent `17.50`, phone `1.80`, total `19.30`;
   `call_cost(250, "web")` → total `17.50`; `call_cost(0, "phone").total == 0`;
   `call_cost(60, "web").total == Decimal("3.50")`; `call_cost(61, "web").total == Decimal("7.00")`.
@@ -136,7 +136,7 @@ Nothing from this task ships except the findings. **(ask)** before step 3: it sp
   `test_no_with_named_fields_clears_only_those`: after a full read-back, `confirm_reply(False,
   ["amount"])` → `amount` gone, `name` still `pending_confirm`.
   `test_no_without_fields_changes_nothing`: state unchanged, result `ask_which` True.
-  `test_phone_prefill_is_read_back`: `prefill_phone("9876543210")` → `phone` pending.
+  `test_phone_prefill_is_read_back`: `prefill_phone("9000000000")` → `phone` pending.
   `say_status` with `next_question_hint` set → returns that question; with `read_back` →
   `"Let me read back what I have. Name: Ravi Kumar. Amount: ₹45,000. ... Is all of this
   correct?"` (values in order, `display_value` formatting); with `refused` → explains the

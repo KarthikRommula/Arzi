@@ -30,7 +30,7 @@ def test_parse_amount_understands_spoken_forms(text: str, expected: int) -> None
     ("text", "expected"),
     [
         ("since March 2025, they owe me 45000 rupees", 45000),
-        ("my number is 98765 43210 and salary 45000", 45000),
+        ("my number is 90000 00000 and salary 45000", 45000),
         ("in 2024 they paid nothing, 30000 is pending", 30000),
     ],
 )
@@ -52,8 +52,8 @@ def test_parse_amount_returns_none_when_unsure(text: str) -> None:
 
 
 def test_parse_phone_accepts_indian_mobile() -> None:
-    assert parse_phone("98765 43210") == "9876543210"
-    assert parse_phone("+91 98765-43210") == "9876543210"
+    assert parse_phone("90000 00000") == "9000000000"
+    assert parse_phone("+91 90000-00000") == "9000000000"
 
 
 @pytest.mark.parametrize("text", ["12345", "1234567890", "call me"])
