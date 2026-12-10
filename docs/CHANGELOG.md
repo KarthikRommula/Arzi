@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The farewell is one fixed line, kept in its own file.** The agent used to word its goodbye
+  itself, so every call ended differently. `sarvam/farewell.txt` now holds the line ("Thank you
+  for calling Arzi. Take care. Goodbye!"), like `greeting.txt` holds the greeting. Shipping copies
+  it into the agent's `farewell` variable, the prompt ends every call with `{{farewell}}` (said in
+  the caller's language, with the same meaning), a busy caller gets the same line, and the 112
+  emergency message is unchanged. The edit tool's description no longer offers an English to Hindi
+  switch, which the letter never does.
+
 - **A caller's phone number shows only its last four digits.** History's user list, caller page and
   call page show `+91 ******0000`, and the server no longer sends the whole number: `/api/users`,
   `/api/callers/{id}/calls` and `/api/calls/{id}` mask it, and any number written inside a letter's
