@@ -192,7 +192,9 @@ def say_status(status: dict[str, object]) -> str:
     if hint:
         return str(hint)
     if status.get("complete") and not status.get("letter_ready"):
-        return "Thank you, I have everything I need. I'll write your letter now."
+        # An instruction, not a sentence to speak: said aloud, the agent stopped talking and the
+        # letter was only written when the caller asked for it.
+        return "All details are confirmed. Call create_letter now, before you say anything."
     if not status.get("issue"):
         return "Please tell me what happened."
     return "Thank you. Is there anything else you'd like to add?"

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **A call stays in the language the caller chose, and ends in it.** On a real call the language
+  detector flipped the whole session to English after a short answer ("Uh Kartik."), so the
+  read-back and the farewell came out in English. The agent now ignores the detector for answers
+  under 3 seconds (`min_audio_duration_for_language_lid`), the prompt says to stay in the chosen
+  language until the caller asks for another, and `sarvam/farewell.txt` holds one fixed farewell
+  line per language (English, Hindi, Telugu, Tamil, Kannada), which shipping writes into the
+  prompt. The letter is also written straight after the caller's "yes": the server's reply used to
+  be a sentence to speak ("I'll write your letter now"), so the agent spoke it and stopped; it is
+  now an instruction to call `create_letter` first.
+
 - **The farewell is one fixed line, kept in its own file.** The agent used to word its goodbye
   itself, so every call ended differently. `sarvam/farewell.txt` now holds the line ("Thank you
   for calling Arzi. Take care. Goodbye!"), like `greeting.txt` holds the greeting. `sarvam/prompt.txt`

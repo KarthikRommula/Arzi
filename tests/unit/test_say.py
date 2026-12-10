@@ -2,7 +2,7 @@
 
 import pytest
 
-from arzi.agent.say import read_back, rupees_in_words, spoken_value
+from arzi.agent.say import read_back, rupees_in_words, say_status, spoken_value
 
 
 @pytest.mark.parametrize(
@@ -40,3 +40,11 @@ def test_the_read_back_carries_the_amount_in_words() -> None:
     text = read_back([{"field": "amount", "value": "₹50,000"}])
     assert "fifty thousand rupees (₹50,000)" in text
     assert "five thousand" not in text
+
+
+def test_after_the_yes_the_agent_is_told_to_write_the_letter_not_to_announce_it() -> None:
+    """Saying "I'll write your letter now" made the agent talk and stop, and the letter was only
+    written when the caller asked. The reply is now an instruction: call create_letter first."""
+    reply = say_status({"complete": True, "letter_ready": False, "issue": "unpaid_wages"})
+    assert "create_letter" in reply
+    assert "write your letter now" not in reply.lower()
