@@ -4,10 +4,11 @@
 
 - **The farewell is one fixed line, kept in its own file.** The agent used to word its goodbye
   itself, so every call ended differently. `sarvam/farewell.txt` now holds the line ("Thank you
-  for calling Arzi. Take care. Goodbye!"), like `greeting.txt` holds the greeting. Shipping copies
-  it into the agent's `farewell` variable, the prompt ends every call with `{{farewell}}` (said in
-  the caller's language, with the same meaning), a busy caller gets the same line, and the 112
-  emergency message is unchanged. The edit tool's description no longer offers an English to Hindi
+  for calling Arzi. Take care. Goodbye!"), like `greeting.txt` holds the greeting. `sarvam/prompt.txt`
+  holds the placeholder `{{farewell}}`, and shipping writes the file's text into the agent's prompt
+  (not an agent variable, which would show as an extra box in Sarvam's test panel). Every call ends
+  with that line, said in the caller's language with the same meaning; a busy caller gets the same
+  line, and the 112 emergency message is unchanged. The edit tool's description no longer offers an English to Hindi
   switch, which the letter never does.
 
 - **A caller's phone number shows only its last four digits.** History's user list, caller page and
