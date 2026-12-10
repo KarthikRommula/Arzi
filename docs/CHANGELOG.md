@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The agent's `edit_letter` tool now finds the caller in console tests.** It sent only Sarvam's
+  user identifier (the tester's email in the console), so the server answered 422 and a change to
+  a written letter never went through. It now sends `caller_phone` as well, like the other tools,
+  and its field list covers every detail an edit can change (`since`, `problem` and the rest).
+  The prompt tells the agent to ask once more and retry when a change fails.
+
 - **Transcripts: no doubled lines, no stray commas.** A line whose original text only differed
   from its English copy by trailing newlines (the agent's farewell) was shown twice, as if
   translated; text is now compared trimmed, in `Interaction.transcript()` and on the History
