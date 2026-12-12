@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Sandesh speaks with a man's voice.** Its Sarvam voice is now "Shubh, Expressive Banking Agent"
+  (warm and soft-spoken), and its prompt asks it to speak of itself in the masculine form in Hindi
+  and the other languages whose words change with gender ("मैं पूछ रहा हूँ"). Suno keeps its voice.
+
 - **A letter opens from its own link** (`routes_letters.py`, `letter-link.html`). A letter from
   the helpline opens at its complaint's number, e.g. `arzi.online/UP-111`. Any other letter opens
   at its call's id (`/c_…`). No sign-in is needed. The page shows the complaint's number, its
