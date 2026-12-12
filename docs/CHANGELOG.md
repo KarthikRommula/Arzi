@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Sandesh's goodbye is heard.** On two live calls Sandesh spoke a sentence and ended the call in
+  the same turn; the platform then speaks only that sentence, and the end message with the
+  farewell was lost. Its prompt asked it to "say the answers go to the support team and go to
+  phase 4". Now that sentence lives inside the end message, and the closing turn has no text of its
+  own (checked in text chat: the closing turn is the end call alone).
+
+- **A complaint's Summary shows what the employee answered.** Under Dharma's summary, "Answers
+  from the employee" lists each question Sandesh asked on a call with the employee's answer (or
+  "Not answered"), newest call first, so staff do not have to open the Calls tab.
+
+- **"Am I speaking with …?" is asked until it is answered.** On a live call the caller kept
+  talking, Sarvam merged the two parts into one turn and dropped the reply that asked, and the next
+  reply went on to the name. Every reply now asks again until the caller answers, three times at
+  most; after that the call goes on as for a stranger.
+
+- **Staff can link a complaint to the employee who owns its number.** "Add to employee list"
+  refused such a complaint because the number was already on the list; it now links it to that
+  employee (enter their employee ID), changing nothing on the list.
+
 - **Whole calls are tested end to end** (`tests/integration/test_end_to_end.py`): a registered
   employee from the first ring to the closed complaint, a stranger, a relative on the employee's
   phone, a correction at the read-back, a change to the letter, a website call, and the portals'

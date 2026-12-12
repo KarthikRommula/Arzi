@@ -59,6 +59,7 @@ logger = logging.getLogger(__name__)
 Romanize = Callable[[str], Awaitable[str]]
 
 OUTCOMES: tuple[Outcome, ...] = ("letter_created", "details_collected", "dropped")
+IDENTITY_ASKS = 3  # replies that ask "Am I speaking with ...?" before the call goes on without it
 LANGUAGE_CODES = {"english": "en", "hindi": "hi", "telugu": "te", "tamil": "ta", "kannada": "kn"}
 
 
@@ -244,15 +245,23 @@ class CallService:
         return {"caller_name": found.name if found else "", "say": ""}
 
     async def _ask_identity(self, oc: OpenCall) -> str | None:
-        """After the caller first tells their problem: "Am I speaking with ...?" (once)."""
+        """After the caller tells their problem: "Am I speaking with ...?", in every reply until
+        they answer, up to ``IDENTITY_ASKS`` times.
+
+        Asked once, it was lost on a live call (12 December): the caller kept talking, Sarvam
+        merged the two parts into one turn and dropped the reply that asked, and the next reply
+        went on to the name. If the caller never answers, the call goes on as for a stranger.
+        """
         rec = oc.record
-        if self._company is None or rec.identity_check != "pending" or not rec.employee_id:
+        if self._company is None or rec.identity_check not in ("pending", "asked"):
             return None
-        found = await self._company.employee(rec.employee_id)
-        if found is None:
-            rec.identity_check = "no"  # taken off the list since the call began
+        found = await self._company.employee(rec.employee_id) if rec.employee_id else None
+        if found is None or rec.identity_asks >= IDENTITY_ASKS:
+            rec.identity_check = "no"  # off the list since the call began, or never answered
+            oc.controller.skip_employee_id()
             return None
         rec.identity_check = "asked"
+        rec.identity_asks += 1
         return say_ask_identity(found.name)
 
     async def _confirm_identity(self, oc: OpenCall, is_them: bool) -> dict[str, object]:

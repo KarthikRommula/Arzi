@@ -328,13 +328,21 @@ function parts(c) {
     }, PARTS[k][0]))),
     el("div", { class: "sheet part", id: "part", role: "tabpanel", "aria-labelledby": `tab-${state.part}` }, PARTS[state.part][1](c)));
 }
+/** Every question Sandesh asked on a call, with the employee's own answer, newest call first. */
+function answersBlock(c) {
+  const asked = [...c.tasks].reverse().flatMap((t) => t.answers);
+  if (!asked.length) return null;
+  return el("div", { class: "block" }, el("h3", {}, "Answers from the employee"),
+    el("ul", { class: "qa" }, asked.map((a) => el("li", {}, el("span", { class: "q" }, a.question), a.answer || el("span", { class: "muted" }, "Not answered")))));
+}
 function summaryPart(c) {
   const r = c.review;
-  if (!r) return el("p", { class: "muted" }, "The summary appears here in a few seconds.");
-  if (r.failed) return el("p", {}, "Dharma could not review this one. Please read the letter and the call yourself.");
+  if (!r) return [el("p", { class: "muted" }, "The summary appears here in a few seconds."), answersBlock(c)];
+  if (r.failed) return [el("p", {}, "Dharma could not review this one. Please read the letter and the call yourself."), answersBlock(c)];
   const list = (name, items) => el("ul", { class: "points" }, items.map(([text, sub]) => el("li", {}, icon(name), el("span", {}, text, sub ? el("span", { class: "sub" }, sub) : null))));
   return [
     el("p", { class: "read" }, r.summary),
+    answersBlock(c),
     el("div", { class: "block" }, el("h3", {}, "Rules this may break"), r.findings.length ? list("shield", r.findings.map((f) => [f.rule, f.view])) : el("p", {}, "No rule found. Please check it yourself.")),
     r.missing.length && !isOver(c) ? el("div", { class: "block" }, el("h3", {}, "Missing details"), list("ring", r.missing.map((m) => [m]))) : null,
     el("p", { class: "foot-note" }, `Written by ${AGENT.reviewer}, our AI, from the employee's side only. You decide.`),

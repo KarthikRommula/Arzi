@@ -194,14 +194,26 @@ class CompanyDesk:
         c = await self.complaint(complaint_id)
         if c.identity == "verified":
             raise NotAllowedError("This complaint is already linked to an employee.")
-        given = given.model_copy(update={"phone": c.phone})
-        e = make_employee(given, self._now())
-        await self._keep([e], await self.employees())
+        owner = await self.employee_for(c.phone)
+        if owner is not None:
+            # The number is already someone's on the list (the caller did not say yes on the
+            # call, or said they were someone else): link to them, changing nothing on the list.
+            said = " ".join(given.employee_id.split()).upper()
+            if said and said != owner.employee_id:
+                raise BadEmployeeError(
+                    f"That number is already {owner.name}'s ({owner.employee_id}). "
+                    f"Enter {owner.employee_id} to link this complaint to them."
+                )
+            e = owner
+        else:
+            e = make_employee(given.model_copy(update={"phone": c.phone}), self._now())
+            await self._keep([e], await self.employees())
         async with self._editing(complaint_id) as c:
             c.employee_id = e.employee_id
             c.identity = "verified"
             c.verified_by = "staff"
-            c.log(self._now(), "staff", f"Added {e.name} to the employee list.")
+            said = "Linked it to" if owner is not None else "Added to the employee list:"
+            c.log(self._now(), "staff", f"{said} {e.name} ({e.employee_id}).")
         return c
 
     # ---------- the employee's side ----------

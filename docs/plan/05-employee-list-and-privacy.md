@@ -23,7 +23,9 @@ the end of the call the caller decides whether their name and details may be sha
    `caller_name` invited and went on to ask for the full name). A yes fills in the name,
    employee ID and address from the list (none of them asked or read back), so Suno asks only
    about the problem, and the complaint is linked to that employee. If Suno does ask by itself
-   first, the server sees the answer and does not ask again.
+   first, the server sees the answer and does not ask again. Until the caller answers, every
+   reply asks again (a reply can be dropped when the caller keeps talking), three times at most;
+   then the call goes on as for a stranger.
 3. **Unidentified callers are still served.** A company's number is known mostly to its own
    people, so a caller who is not on the list, or who says they are not the person the number
    belongs to, is never turned away. Suno asks their name and where they live, but never an

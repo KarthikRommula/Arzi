@@ -9,7 +9,7 @@ from arzi.calls.sarvam import Interaction
 from arzi.calls.service import CallInProgressError, CallService
 from arzi.calls.store import MemoryCallStore
 from arzi.company.desk import CompanyDesk
-from arzi.company.employees import EmployeeIn
+from arzi.company.employees import BadEmployeeError, EmployeeIn
 from arzi.company.store import MemoryComplaintStore
 from arzi.core.config import Settings
 
@@ -257,11 +257,13 @@ async def test_a_caller_not_on_the_list_is_served_and_tagged_unidentified() -> N
     assert c.identity == "unidentified"
 
 
-async def test_the_identity_question_is_asked_once() -> None:
+async def test_the_identity_question_is_asked_until_it_is_answered() -> None:
     service, desk = make()
     await on_the_list(desk)
     await tool(service, "record_facts", issue="unpaid_wages")
-    assert "speaking with" not in await tool(service, "record_facts", period="3")
+    assert "speaking with" in await tool(service, "record_facts", period="3")
+    await tool(service, "confirm_identity", is_them="true")
+    assert "speaking with" not in await tool(service, "record_facts", amount="30000")
 
 
 async def test_a_website_caller_is_never_looked_up() -> None:
@@ -369,3 +371,43 @@ async def test_someone_else_on_an_employees_phone_is_not_asked_for_an_id_either(
     await tool(service, "confirm_identity", is_them="no")
     said = await tool(service, "record_facts", name="Ramesh Kumar")
     assert "employee id" not in said.lower()
+
+
+async def test_the_question_is_asked_again_when_a_reply_was_lost() -> None:
+    # The live call of 12 December, 23:54: the caller kept talking, Sarvam merged the turn and
+    # dropped the reply that asked, and the agent saved the problem again.
+    service, desk = make()
+    await on_the_list(desk)
+    await service.handle("identify_caller", {"caller_phone": "", "user_identifier": DIALLED})
+    first = await tool(service, "record_facts", issue="unpaid_wages", period="3")
+    again = await tool(service, "record_facts", issue="unpaid_wages", period="3", story="Unpaid.")
+    assert "speaking with Karthik Rommula" in first and "speaking with Karthik Rommula" in again
+    assert (await tool(service, "confirm_identity", is_them="yes")).startswith(
+        "Thank you, Karthik."
+    )
+
+
+async def test_a_caller_who_never_answers_is_asked_three_times_then_helped_anyway() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    said = [await tool(service, "record_facts", issue="unpaid_wages") for _ in range(4)]
+    assert ["speaking with" in s for s in said] == [True, True, True, False]
+    assert "months" in said[3].lower()  # back to the usual questions
+    said = await tool(service, "record_facts", period="3", amount="30000")
+    assert "name" in said.lower()  # as for a stranger: their name is asked
+    said = await tool(service, "record_facts", name="Ravi")
+    assert "employee id" not in said.lower()  # and never an employee ID
+
+
+async def test_staff_link_a_complaint_to_the_employee_who_owns_the_number() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="30000")
+    await tool(service, "confirm_identity", is_them="no")  # e.g. the question was misheard
+    await write_letter(service)
+    with pytest.raises(BadEmployeeError, match="SC-1042"):
+        await desk.add_from_complaint("UP-101", EmployeeIn(employee_id="SC-9", name="Ramesh"))
+    c = await desk.add_from_complaint("UP-101", EmployeeIn(employee_id="sc-1042"))
+    assert (c.employee_id, c.identity, c.verified_by) == ("SC-1042", "verified", "staff")
+    (e,) = await desk.employees()
+    assert (e.name, e.role) == ("Karthik Rommula", "Mason")  # the list is left as it was

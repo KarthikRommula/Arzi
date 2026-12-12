@@ -74,6 +74,7 @@ class CallRecord(BaseModel):
     # share their name and details (None: not asked, which counts as private).
     employee_id: str | None = None
     identity_check: Literal["pending", "asked", "yes", "no"] | None = None
+    identity_asks: int = 0  # replies that asked "Am I speaking with ...?" without an answer yet
     share: bool | None = None
     interaction_id: str | None = None
     state: IntakeState = Field(default_factory=IntakeState)
