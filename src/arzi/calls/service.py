@@ -16,19 +16,25 @@ from pydantic import ValidationError
 
 from arzi.agent.controller import IntakeController
 from arzi.agent.say import (
+    say_ask_identity,
     say_complaint_registered,
+    say_identity,
     say_letter,
     say_letter_created,
     say_letter_edited,
+    say_privacy,
     say_status,
 )
 from arzi.agent.tools import (
     TOOLS,
     CheckStatusIn,
+    ConfirmIdentityIn,
     ConfirmIn,
     CreateLetterIn,
     EditIn,
+    IdentifyCallerIn,
     RecordFactsIn,
+    SetPrivacyIn,
     ToolIn,
     UnknownIn,
     is_no_answer,
@@ -186,11 +192,94 @@ class CallService:
             oc = await self._find_open(phone) or await self._open_new(phone, "phone")
             if normalize_caller(first) is None:
                 self._on_the_helpline(oc)
-            result = self._run(oc.controller, tool, args, facts)
+            await self._recognise(oc)
+            if isinstance(args, IdentifyCallerIn):
+                result = await self._identify(oc)
+            elif isinstance(args, ConfirmIdentityIn):
+                result = await self._confirm_identity(oc, bool(args.is_them))
+            elif isinstance(args, SetPrivacyIn):
+                result = await self._set_privacy(oc, bool(args.share))
+            else:
+                result = self._run(oc.controller, tool, args, facts)
+            if isinstance(args, RecordFactsIn) and not result.get("error"):
+                asked = await self._ask_identity(oc)
+                result["say"] = asked or result["say"]
             if isinstance(args, CreateLetterIn) and result.get("letter_ready"):
                 result["say"] = await self._register(oc) or result["say"]
             await self._save(oc)
         return result
+
+    async def _recognise(self, oc: OpenCall) -> None:
+        """On the helpline, look the caller's number up on the employee list (once a call)."""
+        rec = oc.record
+        if self._company is None or rec.company is None or rec.identity_check is not None:
+            return
+        try:
+            found = await self._company.employee_for(rec.phone)
+        except Exception:
+            logger.exception("could not read the employee list for call %s", rec.call_id)
+            return  # tried again on the next tool
+        rec.employee_id = found.employee_id if found else None
+        rec.identity_check = "pending" if found else "no"
+        if found is None:
+            oc.controller.skip_employee_id()
+
+    async def _identify(self, oc: OpenCall) -> dict[str, object]:
+        """As the call starts: the name the caller's number belongs to, for the agent to ask
+        "Am I speaking with ...?" right after its greeting. Empty when it is nobody on the list
+        (or not a helpline call), and the call goes on as usual."""
+        rec = oc.record
+        found = None
+        if self._company is not None and rec.identity_check == "pending" and rec.employee_id:
+            found = await self._company.employee(rec.employee_id)
+        if found is None:
+            return {"caller_name": "", "say": ""}
+        rec.identity_check = "asked"  # the agent asks now, so the first reply does not
+        return {"caller_name": found.name, "say": ""}
+
+    async def _ask_identity(self, oc: OpenCall) -> str | None:
+        """After the caller first tells their problem: "Am I speaking with ...?" (once)."""
+        rec = oc.record
+        if self._company is None or rec.identity_check != "pending" or not rec.employee_id:
+            return None
+        found = await self._company.employee(rec.employee_id)
+        if found is None:
+            rec.identity_check = "no"  # taken off the list since the call began
+            return None
+        rec.identity_check = "asked"
+        return say_ask_identity(found.name)
+
+    async def _confirm_identity(self, oc: OpenCall, is_them: bool) -> dict[str, object]:
+        """The caller says whether they are the employee their number belongs to. A yes fills
+        in their name and employee ID from the list, so neither is asked or read back."""
+        rec, c = oc.record, oc.controller
+        if self._company is None or rec.identity_check not in ("pending", "asked"):
+            status = c.status()
+            return {**status, "say": say_status(status)}
+        found = await self._company.employee(rec.employee_id) if rec.employee_id else None
+        if is_them and found is not None:
+            rec.identity_check = "yes"
+            c.prefill_employee(found.name, found.employee_id, found.address)
+        else:
+            rec.identity_check = "no"
+            c.skip_employee_id()
+        status = c.status()
+        name = found.name if found is not None and is_them else ""
+        return {**status, "say": say_identity(rec.identity_check == "yes", name, status)}
+
+    async def _set_privacy(self, oc: OpenCall, share: bool) -> dict[str, object]:
+        """The caller's answer to whether their name and details may be shared."""
+        rec = oc.record
+        if self._company is None or rec.company is None:
+            return {"say": "Is there anything else you'd like to talk about?"}
+        rec.share = share
+        if rec.complaint_id is not None:
+            try:
+                await self._company.set_privacy(rec.complaint_id, share)
+            except Exception:
+                # Kept on the call: its complaint takes it when the call ends.
+                logger.exception("could not save the privacy answer of call %s", rec.call_id)
+        return {"share": share, "say": say_privacy(share)}
 
     def _on_the_helpline(self, oc: OpenCall) -> None:
         """A tool call from the phone line: the call is the company's, even when a website call
@@ -230,9 +319,9 @@ class CallService:
                 rec.issue = c.state.issue.value if c.state.issue else rec.issue
                 registered = await self._company.register(rec)
                 rec.complaint_id = registered.complaint_id
-                return say_complaint_registered(registered.spoken_id, registered.company)
+                return say_complaint_registered(registered.spoken_id)
             spoken = (await self._company.complaint(rec.complaint_id)).spoken_id
-            return say_complaint_registered(spoken, self._company.name)
+            return say_complaint_registered(spoken)
         except Exception:
             logger.exception("could not register the complaint of call %s", rec.call_id)
             return None

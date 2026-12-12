@@ -13,6 +13,7 @@
 - [Arzi on Sarvam's hosted voice agent](plan/01-sarvam-hosted-design.md): the design for the 080 number, the website call and the call history
 - [Build plan](plan/02-sarvam-hosted-build.md): the tasks that built it
 - [Company portal](plan/04-company-portal.md): complaints from the first call to the employee's yes, the three agents, privacy
+- [Employee list, caller check and privacy](plan/05-employee-list-and-privacy.md): Suno recognises employees, unidentified callers, and the caller's choice to stay private
 - [Pre-recorded voice clips](plan/03-prerecorded-voice-clips.md): the website's fixed spoken lines as audio files (to build last)
 
 ## Reference

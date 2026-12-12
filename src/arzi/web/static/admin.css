@@ -54,6 +54,12 @@ button, input { font: inherit; }
 .side-nav a:hover { color: var(--color-ink); background: rgba(255, 255, 255, 0.6); }
 /* the current section: a small surface step with a hairline, not a colour */
 .side-nav a[aria-current="page"] { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line); }
+/* Sign out: quiet, at the foot of the sidebar */
+.side-signout {
+  display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--target); margin-top: auto; padding: 0 var(--space-3); border: 0; background: none;
+  color: var(--color-ink-2); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; justify-self: start; align-self: flex-start;
+}
+.side-signout:hover { color: var(--color-ink); }
 
 .content { min-width: 0; max-width: 1320px; padding: var(--space-6) var(--space-7) var(--space-8); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-content: start; }
 #dash.loading .view { opacity: 0.6; transition: opacity var(--dur-base) var(--ease); }
@@ -220,6 +226,7 @@ button, input { font: inherit; }
     padding: var(--space-3) var(--gutter); border-right: 0; border-bottom: 1px solid var(--color-line-soft);
   }
   .sidebar .brand { padding: 0; }
+  .side-signout { margin: 0 0 0 auto; padding: 0; align-self: center; }
   .side-nav { order: 3; flex: 1 0 100%; display: flex; }
   .side-nav a { flex: 1; justify-content: center; height: var(--target); }
   .content { padding: var(--space-5) var(--gutter) var(--space-7); }

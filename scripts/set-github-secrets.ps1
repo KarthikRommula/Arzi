@@ -14,7 +14,7 @@ foreach ($line in Get-Content -LiteralPath $EnvFile -Encoding utf8) {
     if ($line -match '^\s*([A-Z0-9_]+)\s*=\s*(.*)$') { $values[$Matches[1]] = $Matches[2].Trim() }
 }
 
-$secrets = "SARVAM_API_KEY", "SARVAM_AGENTS_API_KEY", "ARZI_WEB_AWS_ACCESS_KEY_ID", "ARZI_WEB_AWS_SECRET_ACCESS_KEY"
+$secrets = "SARVAM_API_KEY", "SARVAM_AGENTS_API_KEY", "ARZI_WEB_AWS_ACCESS_KEY_ID", "ARZI_WEB_AWS_SECRET_ACCESS_KEY", "ARZI_ADMIN_PASSWORD", "ARZI_COMPANY_PASSWORD"
 $variables = "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_APP_ID", "AWS_DEPLOY_ROLE_ARN"
 
 foreach ($name in $secrets + $variables) {

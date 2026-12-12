@@ -69,6 +69,12 @@ class CallRecord(BaseModel):
     # shown only in the company's portal, never in the public History or My letters.
     company: str | None = None
     complaint_id: str | None = None
+    # On a company's helpline: the employee the caller's number belongs to, whether Suno has
+    # asked if it is them ("pending" until it has) and their answer, and whether they agreed to
+    # share their name and details (None: not asked, which counts as private).
+    employee_id: str | None = None
+    identity_check: Literal["pending", "asked", "yes", "no"] | None = None
+    share: bool | None = None
     interaction_id: str | None = None
     state: IntakeState = Field(default_factory=IntakeState)
     letter: dict[str, object] | None = None

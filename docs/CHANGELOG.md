@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **`uv run arzi-web` signs in to AWS by itself.** `AWS_PROFILE` in `.env` (an SSO profile) is used
+  for the table and the AWS bill, so no profile has to be set in the terminal first. The cloud keeps
+  using the server's own key pair.
+
+- **The portals have passwords again.** The Admin portal (`ARZI_ADMIN_PASSWORD`) and the company
+  portal (`ARZI_COMPANY_PASSWORD`) each open with their own password card; signing in lasts 12 hours,
+  ten tries per address in 15 minutes. Without its password a portal stays closed. Sign out is in
+  each portal's bar. The company portal's webhook and the company's name stay open.
+
+- **Sandesh is switched on, and calls only the employee list.** Sandesh version 1 is committed on
+  Sarvam, and a call is placed only to a number on the company's employee list: checked when staff
+  approve it and again before it is dialled. A complaint from someone not on the list says to add
+  them first.
+
+- **Suno knows the company's employees.** The company portal has an Employees tab: staff add
+  people one by one or upload a CSV file (`employee_id,name,phone,role,site,address,joined`). As a
+  call starts, Suno looks the caller's number up, and its first reply after the greeting asks "Am I
+  speaking with Karthik Rommula?"; a yes fills in their name, employee ID and address, which are
+  then not asked or read back, so only the problem is asked, and links the complaint to them. A
+  caller who is not on the list is still helped, never asked for an employee ID, and their
+  complaint is marked **Unidentified**; staff can add them to the list from the complaint, with the
+  number they called from. Three new agent tools: `identify_caller` (runs as the call starts),
+  `confirm_identity` and `set_privacy`. Plan: `docs/plan/05-employee-list-and-privacy.md`.
+
+- **The caller decides whether they are named.** After the complaint number, Suno asks one fixed
+  sentence in the caller's language (`sarvam/suno/privacy.txt`): may it share their name and details
+  with the company's support team? Only a clear yes is Shared; a no, an unclear answer or a call
+  that ends first is Private, marked on the complaint. Suno no longer says "the support team can see
+  your letter and this call". For now the portal's admin still sees everything; role-based access
+  will decide who else may.
+
 - **A helpline complaint is never lost.** A website call left open on the same number used to take
   over the phone call's record, so its letter reached neither the portal nor History. The call is now
   the company's as soon as the phone line uses a tool, and a letter that could not be registered

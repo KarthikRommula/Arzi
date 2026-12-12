@@ -41,7 +41,7 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   cost of each call is what Sarvam charged for it (its `usage_cost` and `telephony_cost`).
 - **The website** starts a call with the typed phone number, shows the letter as it is written,
   lists a number's letters under **My letters**, and shows every user, call, transcript, letter
-  and cost under **History** (`/app/history`; no login). The **Admin portal** (`/admin`; no login)
+  and cost under **History** (`/app/history`; no login). The **Admin portal** (`/admin`; password)
   shows the totals, costs and stack for demos.
 
 Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).

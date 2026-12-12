@@ -52,10 +52,17 @@ an OTP (the server refuses to send such a question as well).
 
 ## Privacy
 
-- **No login, by the owner's decision (2026-12-11).** Anyone with the link can read every complaint,
-  letter and conversation, change the rules, and approve calls. Keep `SARVAM_CALLER_APP_ID`,
-  `SARVAM_CALLER_VERSION` and `SARVAM_CONNECTION_ID` unset while that is so: without them nobody can
-  be called, so a stranger cannot ring an employee or spend money. Not for a real company's data.
+- **Who is calling, and whether they may be named:** the employee list, the "Am I speaking
+  with …?" question, Unidentified callers and the privacy question at the end of each call are in
+  [the employee list and privacy](05-employee-list-and-privacy.md).
+- **A password (since 2026-12-12).** The portal opens with `ARZI_COMPANY_PASSWORD`; every one of
+  its API requests needs the signed-in cookie, except the company's name on the sign-in card and
+  the phone platform's webhook (which checks its own token). One password for the whole team, for
+  now: role-based access comes later.
+- **Sandesh calls only numbers on the employee list.** It is checked when staff approve a call and
+  again just before it is dialled, so whoever has the password can still never ring a stranger.
+  Sandesh is switched on when `SARVAM_CALLER_APP_ID`, `SARVAM_CALLER_VERSION` and
+  `SARVAM_CONNECTION_ID` are set (version 1 of Sandesh was committed on 2026-12-12).
 - A helpline call is shown only in the portal: not in History, not in My letters, not live.
 - Phone numbers are masked everywhere in the portal, also inside letters and conversations.
 - **Asking for a status.** From the phone line, a caller hears about their own number's

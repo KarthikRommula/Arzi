@@ -1,6 +1,6 @@
 """The admin dashboard: its page, and the figures behind it.
 
-No login, by the owner's decision: anyone with the link can read it. Every figure is aggregated; no
+Its API needs the Admin portal's password (``portal_auth``). Every figure is aggregated; no
 caller's number, transcript or letter is shown here.
 """
 
@@ -110,7 +110,7 @@ def stack(settings: Settings) -> list[StackItem]:
         StackItem(
             area="Website",
             name="HTML, CSS, JavaScript",
-            role="The app and this dashboard, no framework",
+            role="The app and this dashboard",
         ),
     ]
 

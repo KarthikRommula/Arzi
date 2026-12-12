@@ -275,6 +275,12 @@ stylesheet (`company.css`).
   what will happen ("Approve call").
 - **Attention:** red is only for "Reopened" and "Didn't pick up", which sort to the top of Review.
 - **Helpline number:** a green badge. Company rules live in Settings.
+- **Marks** say who a complaint is from, not where it is, so they are neutral: a linen pill
+  (`--color-bg-soft`, `--color-ink-2`, 8.7:1), 12px/500 with a 12px icon and a word: "Private"
+  (lock) and "Unidentified" (alert). On the complaint page the same facts sit in the employee
+  card as a sentence and a linen note.
+- **Employees** is the third tab: the list as rows (name and ID, role and site, masked number,
+  joining date, remove), "Add employee" as the page's one filled button, "Upload CSV" beside it.
 
 ## Moving the app onto the system
 

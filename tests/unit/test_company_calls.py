@@ -9,6 +9,7 @@ from arzi.calls.sarvam import Interaction
 from arzi.calls.service import CallInProgressError, CallService
 from arzi.calls.store import MemoryCallStore
 from arzi.company.desk import CompanyDesk
+from arzi.company.employees import EmployeeIn
 from arzi.company.store import MemoryComplaintStore
 from arzi.core.config import Settings
 
@@ -49,10 +50,11 @@ async def write_letter(service: CallService, web: bool = False, **more: str) -> 
 async def test_a_phone_letter_becomes_a_complaint_and_its_number_is_said() -> None:
     service, desk = make()
     said = await write_letter(service)
-    assert "U P 101" in said and "Sitara Constructions" in said
-    assert "SMS" not in said
+    assert "U P 101" in said
+    assert "SMS" not in said and "can see" not in said  # who sees it is the caller's choice
     (c,) = await desk.complaints()
     assert (c.complaint_id, c.phone, c.name) == ("UP-101", PHONE, "Ramesh Kumar")
+    assert (c.identity, c.privacy) == ("unidentified", "private")
 
 
 async def test_the_company_is_not_asked_for() -> None:
@@ -194,3 +196,167 @@ async def test_a_helpline_call_cannot_be_carried_on_from_the_website() -> None:
     await write_letter(service)
     with pytest.raises(CallInProgressError):
         await service.start_web(PHONE)
+
+
+# ---------- who is calling, and whether they may be named ----------
+
+
+async def on_the_list(desk: CompanyDesk, phone: str = DIALLED) -> None:
+    await desk.add_employee(
+        EmployeeIn(employee_id="sc-1042", name="Karthik Rommula", phone=phone, role="Mason")
+    )
+
+
+async def test_a_caller_on_the_list_is_asked_if_it_is_them() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    said = await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    assert "am I speaking with Karthik Rommula?" in said
+    said = await tool(service, "confirm_identity", is_them="true")
+    assert said.startswith("Thank you, Karthik.")
+    assert "your name" not in said.lower()  # the name came from the list: not asked
+
+
+async def test_a_confirmed_caller_is_linked_and_not_read_back_their_name() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    await tool(service, "confirm_identity", is_them="true")
+    said = await tool(service, "record_facts", location="Hyderabad")
+    assert "Karthik" not in said and "Hyderabad" in said
+    await tool(service, "confirm_details", correct="true")
+    await tool(service, "create_letter")
+    (c,) = await desk.complaints()
+    assert (c.name, c.employee_id, c.identity, c.verified_by) == (
+        "Karthik Rommula",
+        "SC-1042",
+        "verified",
+        "caller",
+    )
+    assert c.facts["employee_id"] == "SC-1042"
+
+
+async def test_someone_else_on_the_employees_phone_is_asked_their_name() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    said = await tool(service, "confirm_identity", is_them="false")
+    assert "name" in said.lower()
+    await write_letter(service)
+    (c,) = await desk.complaints()
+    assert (c.name, c.employee_id, c.identity) == ("Ramesh Kumar", None, "unidentified")
+
+
+async def test_a_caller_not_on_the_list_is_served_and_tagged_unidentified() -> None:
+    service, desk = make()
+    await on_the_list(desk, phone="9888877777")
+    said = await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    assert "speaking with" not in said
+    assert "U P 101" in await write_letter(service)
+    (c,) = await desk.complaints()
+    assert c.identity == "unidentified"
+
+
+async def test_the_identity_question_is_asked_once() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await tool(service, "record_facts", issue="unpaid_wages")
+    assert "speaking with" not in await tool(service, "record_facts", period="3")
+
+
+async def test_a_website_caller_is_never_looked_up() -> None:
+    service, desk = make()
+    await on_the_list(desk, phone=PHONE)
+    await service.start_web(PHONE)
+    said = await tool(service, "record_facts", web=True, issue="unpaid_wages", period="3")
+    assert "speaking with" not in said
+
+
+@pytest.mark.parametrize(("share", "privacy"), [("true", "shared"), ("false", "private")])
+async def test_the_callers_answer_decides_if_they_are_named(share: str, privacy: str) -> None:
+    service, desk = make()
+    await write_letter(service)
+    said = await tool(service, "set_privacy", share=share)
+    assert ("kept private" in said) is (privacy == "private")
+    (c,) = await desk.complaints()
+    assert c.privacy == privacy
+
+
+async def test_a_call_that_ends_before_the_answer_stays_private() -> None:
+    service, desk = make()
+    await write_letter(service)
+    await service.finish(
+        Interaction(
+            interaction_id="x",
+            user_contact=PHONE,
+            channel_provider="vobiz",
+            end_datetime=datetime(2026, 12, 10, tzinfo=UTC),
+        )
+    )
+    (c,) = await desk.complaints()
+    assert c.privacy == "private"
+
+
+async def test_staff_can_add_an_unidentified_caller_to_the_list() -> None:
+    service, desk = make()
+    await write_letter(service)
+    c = await desk.add_from_complaint("UP-101", EmployeeIn(employee_id="SC-7", name="Ramesh Kumar"))
+    assert (c.employee_id, c.identity, c.verified_by) == ("SC-7", "verified", "staff")
+    (e,) = await desk.employees()
+    assert e.phone == PHONE  # the number they called from
+
+
+async def test_the_call_start_names_the_employee_for_the_first_reply() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    who = {"caller_phone": "", "user_identifier": DIALLED}
+    started = await service.handle("identify_caller", who)
+    assert started == {"caller_name": "Karthik Rommula", "say": ""}
+    # the agent has asked already, so the first reply does not ask again
+    said = await tool(service, "record_facts", issue="unpaid_wages", period="3")
+    assert "speaking with" not in said
+    assert (await tool(service, "confirm_identity", is_them="yes")).startswith(
+        "Thank you, Karthik."
+    )
+
+
+@pytest.mark.parametrize("web", [False, True])
+async def test_the_call_start_names_nobody_it_does_not_know(web: bool) -> None:
+    service, desk = make()
+    await on_the_list(desk, phone="9888877777")
+    if web:
+        await service.start_web(PHONE)
+    who = {"caller_phone": PHONE if web else "", "user_identifier": DIALLED}
+    assert (await service.handle("identify_caller", who))["caller_name"] == ""
+
+
+async def test_an_employee_with_an_address_is_asked_only_about_the_problem() -> None:
+    service, desk = make()
+    await desk.add_employee(
+        EmployeeIn(employee_id="SC-1", name="Karthik Rommula", phone=DIALLED, address="Miyapur")
+    )
+    await tool(service, "record_facts", issue="unpaid_wages")
+    said = await tool(service, "confirm_identity", is_them="true")
+    assert "months" in said.lower() or "how long" in said.lower()
+    said = await tool(service, "record_facts", period="3", amount="54000")
+    assert said.startswith("Let me check")  # straight to the read-back: nothing else asked
+    assert "Miyapur" not in said and "Karthik" not in said  # from the list: not read back
+    await tool(service, "confirm_details", correct="true")
+    await tool(service, "create_letter")
+    assert "Miyapur" in await tool(service, "read_letter")
+
+
+async def test_a_caller_not_on_the_list_is_not_asked_for_an_employee_id() -> None:
+    service, _ = make()
+    await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    said = await tool(service, "record_facts", name="Ramesh Kumar")
+    assert "employee id" not in said.lower() and "live" in said.lower()
+
+
+async def test_someone_else_on_an_employees_phone_is_not_asked_for_an_id_either() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await tool(service, "record_facts", issue="unpaid_wages", period="3", amount="45000")
+    await tool(service, "confirm_identity", is_them="no")
+    said = await tool(service, "record_facts", name="Ramesh Kumar")
+    assert "employee id" not in said.lower()

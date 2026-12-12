@@ -12,15 +12,19 @@ from arzi.calls.models import CallRecord
 from arzi.core.config import Settings
 from arzi.web.app import create_app
 
+PASSWORD = "test-admin-pass"
+
 
 def client_for(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     monkeypatch.setenv("ARZI_DATA_DIR", str(tmp_path))
     monkeypatch.delenv("ARZI_USE_DYNAMODB", raising=False)
-    app = create_app(Settings(_env_file=None))
+    app = create_app(Settings(_env_file=None, ARZI_ADMIN_PASSWORD=PASSWORD))
     started = datetime(2025, 1, 6, 8, 30, tzinfo=UTC)  # long ago
     rec = CallRecord(phone="+919000000000", channel="web", started_at=started, updated_at=started)
     asyncio.run(app.state.services.store.close_call(rec.model_copy(update={"ended_at": started})))
-    return TestClient(app)
+    client = TestClient(app)
+    assert client.post("/api/admin/login", json={"password": PASSWORD}).status_code == 200
+    return client
 
 
 @pytest.fixture
@@ -35,7 +39,7 @@ def test_the_admin_page_is_served_and_not_cached(client: TestClient) -> None:
     assert r.headers["cache-control"] == "no-cache"
 
 
-def test_the_figures_open_without_signing_in(client: TestClient) -> None:
+def test_the_figures_open_once_signed_in(client: TestClient) -> None:
     body = client.get("/api/admin/analytics").json()
     assert body["analytics"]["calls"] == 1  # everything so far, however long ago
     assert body["since"] == "2025-01-06"  # counted from the first day anything cost money

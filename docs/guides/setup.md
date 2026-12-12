@@ -33,6 +33,8 @@ Copy `.env.example` to `.env` and fill in:
 | `FAST2SMS_API_KEY` | Fast2SMS Dev API key: the "letter is ready" SMS test script, and the Admin portal's SMS line (read from Fast2SMS's logs). In the cloud it comes from the GitHub secret of the same name; without it the receipt has no SMS line. |
 | `ARZI_SPENDING_SINCE` | Optional: the first day counted on the Admin portal (default 2026-12-01, before AWS's first charge). The portal shows everything spent since then, with no period filter. |
 | `ARZI_NUMBER_RENT_MONTH`, `ARZI_NUMBER_SINCE`, `ARZI_DOMAIN_YEAR`, `ARZI_DOMAIN_SINCE`, `ARZI_PRICE_TTS_1K_CHARS`, `ARZI_PRICE_TRANSLITERATE_1K_CHARS` | Optional: the Admin portal's fixed fees, each in full on its charge day (₹59 every 30 days from 2026-12-08, as Sarvam renews numbers; ₹109.19 on 7 Dec each year) and Sarvam API prices outside calls (₹2.00 per 1,000 characters). |
+| `ARZI_USE_DYNAMODB`, `AWS_PROFILE` | `true` keeps calls, complaints and employees in the AWS table. On a laptop, `AWS_PROFILE` names the AWS SSO profile to sign in with (`intellioai-prod`; refresh it with `aws sso login --profile intellioai-prod`), so `uv run arzi-web` needs nothing else. Leave it unset in the cloud, where the server's own key pair is used |
+| `ARZI_ADMIN_PASSWORD`, `ARZI_COMPANY_PASSWORD` | The passwords of the Admin portal (`/admin`) and the company portal (`/company`). Without one, that portal stays closed. In the cloud they come from the GitHub secrets of the same names (`scripts/set-github-secrets.ps1` copies them) |
 | `ARZI_COMPANY_PORTAL` | Optional: `false` switches off the company portal at `/company`; the phone line is then an ordinary Arzi line |
 | `SARVAM_CALLER_APP_ID`, `SARVAM_CALLER_VERSION`, `SARVAM_CONNECTION_ID` | The calling agent (Sandesh), its committed version, and the phone connection. Until all three are set, staff cannot book a call |
 
@@ -46,8 +48,17 @@ The inbound agent, Suno (named `Arzi` on Sarvam), is built with the Voice Agents
   translates). **Greeting:** [`sarvam/suno/greeting.txt`](../../sarvam/suno/greeting.txt) (the agent's
   intro message; saving the English text regenerates the other languages). Languages Telugu, Hindi, Tamil, Kannada and English; voice Kavitha (Bulbul v4); maximum call
   15 minutes; three silence prompts, then the call ends; a voicemail line.
-- **Seven API tools**, each `POST https://<server>/api/agent/<tool>`: `record_facts`,
-  `confirm_details`, `mark_unknown`, `create_letter`, `edit_letter`, `read_letter`, `check_status`. Each sends two fields:
+- **Before uploading the prompt,** replace `{{farewell}}` with the lines of
+  [`farewell.txt`](../../sarvam/suno/farewell.txt) and `{{privacy}}` with the lines of
+  [`privacy.txt`](../../sarvam/suno/privacy.txt), each line written as `Language: "sentence"`
+  and separated by `; `. They are fixed words, never agent variables.
+- **Ten API tools**, each `POST https://<server>/api/agent/<tool>`: `record_facts`,
+  `confirm_details`, `mark_unknown`, `create_letter`, `edit_letter`, `read_letter`, `check_status`,
+  `confirm_identity` (Boolean `is_them`: the caller's answer to "Am I speaking with …?"),
+  `set_privacy` (Boolean `share`: whether their name and details may be shared) and
+  `identify_caller`. `identify_caller` runs on its own as the call starts (lifecycle "start", no
+  spoken reply) and saves the reply's `caller_name` into the agent variable `caller_name`
+  (`save_to_variables`; the variable's default is empty). Each sends two fields:
   `user_identifier`, the call-context variable **User Identifier** (the caller's number on a phone
   call), and `caller_phone`, the agent variable that only the website fills in. Its default
   must be empty: on the phone line a value there would stand in for the caller's own number. The

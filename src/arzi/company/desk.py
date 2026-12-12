@@ -19,10 +19,12 @@ from arzi.calls.models import CallRecord
 from arzi.calls.sarvam import Interaction
 from arzi.calls.store import CallStore
 from arzi.company.caller import Caller
+from arzi.company.employees import BadEmployeeError, EmployeeIn, make_employee, read_csv
 from arzi.company.models import (
     CallTask,
     Complaint,
     Confirmed,
+    Employee,
     Review,
     Status,
     TaskKind,
@@ -138,6 +140,70 @@ class CompanyDesk:
     async def save_rules(self, rules: Rules) -> None:
         await self._store.save_rules(self.company_id, rules)
 
+    # ---------- the employee list ----------
+
+    async def employees(self) -> list[Employee]:
+        """Everyone on the list, by name."""
+        found = await self._store.employees(self.company_id)
+        return sorted(found, key=lambda e: (e.name.casefold(), e.employee_id))
+
+    async def employee(self, employee_id: str) -> Employee | None:
+        return next((e for e in await self.employees() if e.employee_id == employee_id), None)
+
+    async def employee_for(self, phone: str) -> Employee | None:
+        """The employee a phone number belongs to, if any: how Suno recognises a caller."""
+        return next((e for e in await self.employees() if e.phone == phone), None)
+
+    async def add_employee(self, given: EmployeeIn) -> Employee:
+        """Add one employee, or replace the one with the same employee ID."""
+        e = make_employee(given, self._now())
+        await self._keep([e], await self.employees())
+        return e
+
+    async def add_employees(self, csv_text: str) -> tuple[int, list[str]]:
+        """Add everyone in a CSV file. Returns how many were kept, and the rows that were not."""
+        found, problems = read_csv(csv_text, self._now())
+        have = await self.employees()
+        kept = 0
+        for e in found:
+            try:
+                await self._keep([e], have)
+            except BadEmployeeError as exc:
+                problems.append(f"{e.employee_id}: {exc}")
+                continue
+            have = [x for x in have if x.employee_id != e.employee_id] + [e]
+            kept += 1
+        return kept, problems
+
+    async def _keep(self, new: list[Employee], have: list[Employee]) -> None:
+        for e in new:
+            other = next(
+                (x for x in have if x.phone == e.phone and x.employee_id != e.employee_id), None
+            )
+            if other is not None:
+                raise BadEmployeeError(f"That number is already {other.name}'s.")
+            await self._store.save_employee(self.company_id, e)
+
+    async def remove_employee(self, employee_id: str) -> None:
+        """Take someone off the list. Their complaints stay as they are."""
+        await self._store.delete_employee(self.company_id, employee_id)
+
+    async def add_from_complaint(self, complaint_id: str, given: EmployeeIn) -> Complaint:
+        """Staff checked an unidentified caller: put them on the list with the number they
+        called from, and link the complaint to them."""
+        c = await self.complaint(complaint_id)
+        if c.identity == "verified":
+            raise NotAllowedError("This complaint is already linked to an employee.")
+        given = given.model_copy(update={"phone": c.phone})
+        e = make_employee(given, self._now())
+        await self._keep([e], await self.employees())
+        async with self._editing(complaint_id) as c:
+            c.employee_id = e.employee_id
+            c.identity = "verified"
+            c.verified_by = "staff"
+            c.log(self._now(), "staff", f"Added {e.name} to the employee list.")
+        return c
+
     # ---------- the employee's side ----------
 
     async def register(self, rec: CallRecord) -> Registered:
@@ -154,10 +220,23 @@ class CompanyDesk:
             updated_at=now,
         )
         copy_facts(c, rec)
+        if rec.identity_check == "yes" and rec.employee_id:
+            c.employee_id, c.identity, c.verified_by = rec.employee_id, "verified", "caller"
+        else:
+            c.identity = "unidentified"
+        # Private until the caller clearly says yes: a call that ends first stays private.
+        c.privacy = "shared" if rec.share else "private"
         c.log(now, "worker", "Called the helpline. Letter written and complaint registered.")
         await self._store.save(c)
         logger.info("complaint %s registered", c.complaint_id)
         return Registered(c.complaint_id, c.spoken_id, self.name)
+
+    async def set_privacy(self, complaint_id: str, share: bool) -> None:
+        """The caller's answer to whether their name and details may be shared."""
+        async with self._editing(complaint_id) as c:
+            c.privacy = "shared" if share else "private"
+            said = "Agreed to share their name and details." if share else "Asked to stay private."
+            c.log(self._now(), "worker", said)
 
     async def worker_status(self, phone: str | None, said_number: str, said_name: str) -> str:
         """What to tell a caller who asks about their complaint.
@@ -219,6 +298,7 @@ class CompanyDesk:
                 questions=_clean_questions(questions),
                 created_at=self._now(),
             )
+            await self._only_the_list(c)
             self._schedule(c, task, when)
             c.tasks.append(task)
         return c
@@ -232,6 +312,7 @@ class CompanyDesk:
             if task.state != "draft":
                 raise NotAllowedError("This call was already decided.")
             task.questions = _clean_questions(questions)
+            await self._only_the_list(c)
             self._schedule(c, task, when)
         return c
 
@@ -269,6 +350,7 @@ class CompanyDesk:
             task = CallTask(kind=kind, drafted_by="staff", message=message, created_at=self._now())
             said = "Said it is fixed" if kind == "confirm" else "Said it is not valid"
             c.log(self._now(), "staff", f"{said}: {message}")
+            await self._only_the_list(c)
             self._schedule(c, task, when)
             c.tasks.append(task)
         return c
@@ -287,6 +369,7 @@ class CompanyDesk:
                 message=old.message,
                 created_at=self._now(),
             )
+            await self._only_the_list(c)
             self._schedule(c, task, when)
             c.tasks.append(task)
         return c
@@ -381,6 +464,10 @@ class CompanyDesk:
                 task.state = "dialing"
                 task.dialed_at = self._now()
         except StaleComplaintError:
+            return False
+        if not await self.on_list(c):  # taken off the list since the call was approved
+            logger.warning("call for %s not placed: the number is not on the list", complaint_id)
+            await self._not_reached(complaint_id, task_id, "failed")
             return False
         try:
             attempt = await self._caller.dial(c, task)
@@ -526,6 +613,16 @@ class CompanyDesk:
         if c.draft_task is not None:
             c.draft_task.state = "rejected"
 
+    async def on_list(self, c: Complaint) -> bool:
+        """True when the complaint's number belongs to someone on the employee list."""
+        return await self.employee_for(c.phone) is not None
+
+    async def _only_the_list(self, c: Complaint) -> None:
+        """Sandesh calls only numbers on the employee list: the portal has one shared password,
+        so whoever has it can still never ring a stranger's phone."""
+        if not await self.on_list(c):
+            raise NotAllowedError(NOT_ON_LIST)
+
     def _schedule(self, c: Complaint, task: CallTask, when: datetime | None) -> None:
         """Staff have approved this call: book it."""
         now = self._now()
@@ -575,6 +672,7 @@ class _Editing:
 
 
 _ANYTHING_ELSE = "Is there anything else?"
+NOT_ON_LIST = "Calls go only to people on your employee list. Add them to the list first."
 _PRIVATE_MESSAGE = (
     "Calls never ask employees for bank details, Aadhaar, cards or OTPs. Please take that out."
 )

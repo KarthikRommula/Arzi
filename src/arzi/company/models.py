@@ -6,7 +6,7 @@ other complaint has (``UP-101`` is unpaid wages, number 101).
 """
 
 import secrets
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -28,6 +28,10 @@ TaskKind = Literal["ask", "confirm", "decline"]
 TaskState = Literal["draft", "scheduled", "dialing", "done", "no_answer", "failed", "rejected"]
 Who = Literal["worker", "reviewer", "staff", "arzi"]
 Confirmed = Literal["yes", "no", "unclear"]
+# Verified: the caller said they are the employee the number belongs to, or staff added them.
+Identity = Literal["verified", "unidentified"]
+# The caller's answer to "May I share your name and details?". Only a clear yes is shared.
+Privacy = Literal["shared", "private"]
 
 
 # The letters a complaint's id starts with, for each kind of complaint.
@@ -109,6 +113,19 @@ class Event(BaseModel):
     text: str
 
 
+class Employee(BaseModel):
+    """One person on the company's employee list. A phone number belongs to one employee."""
+
+    employee_id: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=120)
+    phone: str  # +91 and 10 digits
+    role: str = Field(default="", max_length=80)
+    site: str = Field(default="", max_length=120)
+    address: str = Field(default="", max_length=160)  # where they live: their letter's place
+    joined: date | None = None
+    added_at: datetime
+
+
 class Complaint(BaseModel):
     number: int
     complaint_id: str
@@ -129,6 +146,11 @@ class Complaint(BaseModel):
     language: str | None = None
     facts: dict[str, str] = Field(default_factory=dict)
     story: str = ""
+    # Who it is from. Complaints made before the employee list have none of these, and show none.
+    employee_id: str | None = None  # the company's own ID of the employee it is linked to
+    identity: Identity | None = None
+    verified_by: Literal["caller", "staff"] | None = None
+    privacy: Privacy | None = None
     review: Review | None = None
     tasks: list[CallTask] = Field(default_factory=list)
     timeline: list[Event] = Field(default_factory=list)

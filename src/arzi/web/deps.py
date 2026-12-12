@@ -42,6 +42,10 @@ class Services:
         # Behind Docker's proxy many local users can share one IP, so keep these generous.
         self.tts_limiter = RateLimiter(max_events=80, window_s=3600)
         self.web_call_limiter = RateLimiter(max_events=30, window_s=3600)
+        # Portal sign-in attempts per address: enough for typos, too few to guess a password.
+        self._login_limiters = {
+            name: RateLimiter(max_events=10, window_s=900) for name in ("admin", "company")
+        }
         self.aws_costs = AwsCostReader(settings)
         self.sms_costs = SmsCostReader(settings)
         self.tts_cache = settings.data_dir / "tts"
@@ -103,6 +107,10 @@ class Services:
             await self.store.add_usage(datetime.now(INDIA).date(), kind, chars)
         except Exception as exc:  # the store is down: lose one count, keep serving
             logger.warning("could not count %s usage: %s", kind, exc)
+
+    def login_limiter(self, portal: str) -> RateLimiter:
+        """The sign-in attempts of one portal ("admin" or "company")."""
+        return self._login_limiters[portal]
 
     def live_status(self) -> tuple[bool, str | None]:
         """Whether the website can start a call with the agent, and why not if it cannot."""

@@ -215,12 +215,35 @@ def say_letter_created(result: dict[str, object]) -> str:
     )
 
 
-def say_complaint_registered(spoken_id: str, company: str) -> str:
-    """After a letter written on a company's helpline: its complaint number, and who sees it."""
+def say_complaint_registered(spoken_id: str) -> str:
+    """After a letter written on a company's helpline: its complaint number. The agent then asks
+    the privacy question, word for word from its prompt, so nothing is said here about who can
+    see it: that is the caller's choice."""
+    return f"Your letter is ready. Your complaint number is {spoken_id}."
+
+
+def say_ask_identity(name: str) -> str:
+    """The caller's number is on the company's employee list: check it is them on the line."""
+    return f"Thank you. Before we go on, am I speaking with {name}?"
+
+
+def say_identity(is_them: bool, name: str, status: dict[str, object]) -> str:
+    """After the caller answers who they are: thanks, then the next question as usual."""
+    first = name.split()[0] if is_them and name.split() else ""
+    thanks = f"Thank you, {first}." if first else "No problem."
+    return f"{thanks} {say_status(status)}"
+
+
+def say_privacy(share: bool) -> str:
+    """After the caller chose whether their name and details may be shared."""
+    if share:
+        return (
+            "Thank you. The support team will see your name with your complaint. "
+            "Is there anything else you'd like to talk about?"
+        )
     return (
-        f"Your letter is ready. Your complaint number is {spoken_id}. The support team of "
-        f"{company} can see your letter and this call. Is there anything else you'd like to "
-        "talk about?"
+        "Thank you. Your name and details will be kept private. "
+        "Is there anything else you'd like to talk about?"
     )
 
 

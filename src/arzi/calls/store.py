@@ -137,12 +137,8 @@ class DynamoCallStore:
     """Calls in a DynamoDB table. boto3 is synchronous, so each request runs in a thread."""
 
     def __init__(self, settings: Settings) -> None:
-        import boto3  # imported here so the app starts without AWS libraries being touched
-
-        resource = boto3.resource(
-            "dynamodb",
-            region_name=settings.aws_region,
-            endpoint_url=settings.dynamodb_endpoint,
+        resource = settings.aws_session().resource(
+            "dynamodb", endpoint_url=settings.dynamodb_endpoint
         )
         self._table = resource.Table(settings.dynamodb_table)
 
@@ -367,11 +363,7 @@ class DynamoCallStore:
 def create_local_table(settings: Settings) -> None:
     """Create the table in DynamoDB Local (docker compose) if it is not there yet. In AWS the
     table comes from ``infra/arzi-calls.yaml``."""
-    import boto3
-
-    client = boto3.client(
-        "dynamodb", region_name=settings.aws_region, endpoint_url=settings.dynamodb_endpoint
-    )
+    client = settings.aws_session().client("dynamodb", endpoint_url=settings.dynamodb_endpoint)
     if settings.dynamodb_table in client.list_tables()["TableNames"]:
         return
     client.create_table(

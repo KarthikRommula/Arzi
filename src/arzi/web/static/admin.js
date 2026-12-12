@@ -4,6 +4,7 @@
 // aggregated by the server; nothing here names a caller. Server text goes in with textContent.
 
 import { loadError, loadingBlock, startBusy } from "./loader.js";
+import { onSignedOut, signedIn, signOut } from "./signin.js";
 
 const $ = (id) => document.getElementById(id);
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -119,6 +120,7 @@ async function load(view) {
   let outcome;
   try {
     const res = await fetch("/api/admin/analytics");
+    if (res.status === 401) { onSignedOut(); return false; } // the session ran out
     outcome = res.ok ? { data: await res.json() } : "failed";
   } catch { outcome = "failed"; }
   if (mine !== ticket.n) return false; // a newer request is on its way; it finishes the job
@@ -411,6 +413,9 @@ $("tableToggle").addEventListener("click", (e) => {
   $("dayChart").hidden = on;
 });
 
+$("signOut").addEventListener("click", () => signOut("/api/admin"));
+
 $("boot").hidden = true;
+await signedIn("/api/admin", "Admin");
 $("dash").hidden = false;
 route();

@@ -59,6 +59,8 @@ jobs:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
           SARVAM_AGENTS_API_KEY: ${{ secrets.SARVAM_AGENTS_API_KEY }}
           FAST2SMS_API_KEY: ${{ secrets.FAST2SMS_API_KEY }}
+          ARZI_ADMIN_PASSWORD: ${{ secrets.ARZI_ADMIN_PASSWORD }}
+          ARZI_COMPANY_PASSWORD: ${{ secrets.ARZI_COMPANY_PASSWORD }}
           WEB_AWS_ACCESS_KEY_ID: ${{ secrets.ARZI_WEB_AWS_ACCESS_KEY_ID }}
           WEB_AWS_SECRET_ACCESS_KEY: ${{ secrets.ARZI_WEB_AWS_SECRET_ACCESS_KEY }}
           SARVAM_ORG_ID: ${{ vars.SARVAM_ORG_ID }}
@@ -84,6 +86,8 @@ jobs:
                 SARVAM_CALLER_VERSION: env.SARVAM_CALLER_VERSION,
                 SARVAM_CONNECTION_ID: env.SARVAM_CONNECTION_ID,
                 FAST2SMS_API_KEY: env.FAST2SMS_API_KEY,
+                ARZI_ADMIN_PASSWORD: env.ARZI_ADMIN_PASSWORD,
+                ARZI_COMPANY_PASSWORD: env.ARZI_COMPANY_PASSWORD,
                 ARZI_AWS_COSTS: "true",
                 ARZI_USE_DYNAMODB: "true",
                 ARZI_DYNAMODB_TABLE: "arzi-calls",

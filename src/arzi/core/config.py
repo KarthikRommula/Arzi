@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     dynamodb_endpoint: str | None = Field(default=None, validation_alias="ARZI_DYNAMODB_ENDPOINT")
     aws_region: str = Field(default="ap-south-1", validation_alias="AWS_REGION")
     use_dynamodb: bool = Field(default=False, validation_alias="ARZI_USE_DYNAMODB")
+    # The AWS profile to sign in with on a laptop (an SSO profile, e.g. intellioai-prod). Read
+    # from .env, so `uv run arzi-web` needs nothing else. Unset in the cloud, where the server's
+    # own key pair (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) is used.
+    aws_profile: str | None = Field(default=None, validation_alias="AWS_PROFILE")
 
     # Sarvam's model APIs used outside a call, per 1,000 characters (pay as you go, before GST).
     price_tts_1k_chars: Decimal = Field(
@@ -96,8 +100,15 @@ class Settings(BaseSettings):
     # Arzi's public phone line, shown on the dashboard (a public number, not a secret).
     helpline: str = Field(default="+918064274500", validation_alias="ARZI_HELPLINE")
 
-    # The company whose employee helpline the phone line is, and its portal (/company), open to
-    # anyone with the link. Switched off, phone calls are ordinary Arzi calls.
+    # Each portal opens with its own password; without one it stays closed. Locally from .env, in
+    # the cloud from the GitHub secrets of the same names.
+    admin_password: SecretStr | None = Field(default=None, validation_alias="ARZI_ADMIN_PASSWORD")
+    company_password: SecretStr | None = Field(
+        default=None, validation_alias="ARZI_COMPANY_PASSWORD"
+    )
+
+    # The company whose employee helpline the phone line is, and its portal (/company).
+    # Switched off, phone calls are ordinary Arzi calls.
     company_portal: bool = Field(default=True, validation_alias="ARZI_COMPANY_PORTAL")
     company_id: str = Field(default="sitara", validation_alias="ARZI_COMPANY_ID")
     company_name: str = Field(default="Sitara Constructions", validation_alias="ARZI_COMPANY_NAME")
@@ -142,6 +153,14 @@ class Settings(BaseSettings):
             and self.sarvam_caller_version
             and self.sarvam_connection_id
         )
+
+    def aws_session(self) -> Any:
+        """A boto3 session: the AWS profile when one is set (a laptop), otherwise AWS's own
+        lookup (in the cloud, the server's key pair). boto3 is imported here, so the app starts
+        without AWS libraries being touched."""
+        import boto3
+
+        return boto3.Session(profile_name=self.aws_profile or None, region_name=self.aws_region)
 
     @property
     def web_call_ready(self) -> bool:

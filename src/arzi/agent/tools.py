@@ -1,4 +1,5 @@
-"""The seven tools the Sarvam agent calls, as request models.
+"""The ten tools the Sarvam agent calls, as request models (``identify_caller`` runs by itself as
+each call starts; the agent chooses the others).
 
 The model fills these arguments from the conversation. It may send ``""`` for anything it did
 not hear and ``"true"``/``"false"`` as text, so every model is lenient: empty strings become
@@ -164,6 +165,23 @@ class CheckStatusIn(ToolIn):
     name: str | None = None
 
 
+class IdentifyCallerIn(ToolIn):
+    """Run by Sarvam as the call starts, before anyone speaks: whose number is calling."""
+
+
+class ConfirmIdentityIn(ToolIn):
+    """The caller's answer to "Am I speaking with ...?". Anything but a clear yes is no."""
+
+    is_them: bool | None = None
+
+
+class SetPrivacyIn(ToolIn):
+    """The caller's answer to whether their name and details may be shared with the company.
+    Anything but a clear yes keeps them private."""
+
+    share: bool | None = None
+
+
 TOOLS: dict[str, type[ToolIn]] = {
     "record_facts": RecordFactsIn,
     "confirm_details": ConfirmIn,
@@ -172,4 +190,7 @@ TOOLS: dict[str, type[ToolIn]] = {
     "edit_letter": EditIn,
     "read_letter": ReadLetterIn,
     "check_status": CheckStatusIn,
+    "identify_caller": IdentifyCallerIn,
+    "confirm_identity": ConfirmIdentityIn,
+    "set_privacy": SetPrivacyIn,
 }

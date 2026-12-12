@@ -9,6 +9,7 @@ from arzi.calls.models import CallRecord
 from arzi.calls.sarvam import Interaction
 from arzi.calls.store import MemoryCallStore
 from arzi.company.desk import CompanyDesk, NoSuchComplaintError, NotAllowedError
+from arzi.company.employees import EmployeeIn
 from arzi.company.models import CallTask, Complaint
 from arzi.company.store import MemoryComplaintStore
 from arzi.core.config import Settings
@@ -77,6 +78,10 @@ class Desk:
             state=IntakeState(fields={"name": FieldValue(value=name, status="confirmed")}),
         )
         await self.calls.add_call(rec)
+        if await self.desk.employee_for(phone) is None:  # Sandesh calls only the list
+            await self.desk.add_employee(
+                EmployeeIn(employee_id=f"E{phone[-4:]}", name=name, phone=phone)
+            )
         self.id = (await self.desk.register(rec)).complaint_id
         return self.id
 

@@ -65,11 +65,10 @@ class AwsCostReader:
         self._clock = clock
         self._cache: dict[tuple[date, date], tuple[float, AwsCosts]] = {}
 
-    @staticmethod
-    def _boto_client() -> Any:
-        import boto3  # imported here so the app starts without AWS libraries being touched
-
-        return boto3.client("ce", region_name="us-east-1")  # Cost Explorer lives in us-east-1
+    def _boto_client(self) -> Any:
+        # the same sign-in as the database: the AWS profile on a laptop, the key pair in the cloud
+        session = self._settings.aws_session()
+        return session.client("ce", region_name="us-east-1")  # Cost Explorer lives in us-east-1
 
     async def costs(self, start: date, end: date) -> AwsCosts | None:
         """The bill from ``start`` up to (not including) ``end``; None when off or unreadable."""

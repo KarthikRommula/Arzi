@@ -23,7 +23,7 @@
       "sources": [{ "path": "sarvam/suno/prompt.txt", "line": 16, "end_line": 29 }]
     },
     {
-      "id": "tools", "type": "security", "label": "Agent tools API", "sublabel": "7 tools, from Sarvam only",
+      "id": "tools", "type": "security", "label": "Agent tools API", "sublabel": "10 tools, from Sarvam only",
       "tag": "Lightsail", "pos": [560, 40], "size": [160, 64],
       "sources": [
         { "path": "src/arzi/web/routes_agent.py", "line": 44, "end_line": 66 },
@@ -148,7 +148,7 @@
     { "dot": "rose", "title": "Who can reach what", "items": [
       "Agent tools accept only Sarvam's published addresses (no key)",
       "The website's Sarvam session is signed on the server; the key never reaches the browser",
-      "Call history and the company portal have no login, by the team's decision; phone numbers are masked",
+      "Call history has no login, by the team's decision; the Admin and company portals each have a password; phone numbers are masked",
       "Sandesh stays switched off in production for now; staff approve each call back"
     ] },
     { "dot": "emerald", "title": "One call record per call", "items": [

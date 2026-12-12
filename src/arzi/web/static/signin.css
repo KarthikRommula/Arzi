@@ -1,0 +1,19 @@
+/* The password card both portals open with (signin.js): one centred white card, the portal's name
+   in the wordmark's lettering above "Sign in", one field and the page's one filled button.
+   Tokens only (tokens.css). */
+
+.signin { min-height: 100vh; display: grid; place-items: center; padding: var(--space-5) var(--gutter); }
+.signin-card { width: 100%; max-width: 400px; display: grid; gap: var(--space-3); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.signin-name { margin: 0; font-family: var(--font-wordmark); font-size: 1.375rem; font-weight: var(--weight-wordmark); letter-spacing: -0.035em; line-height: 1; color: var(--color-ink); }
+.signin-title { margin: var(--space-4) 0 0; font-size: var(--text-headline); font-weight: var(--weight-medium); letter-spacing: -0.01em; color: var(--color-ink); }
+.signin-lead { margin: 0 0 var(--space-2); color: var(--color-muted); }
+.signin-card label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-ink-2); }
+.signin-card input { min-height: 48px; padding: 0 var(--space-4); border: 1px solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; }
+.signin-card input:focus-visible { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 3px rgba(107, 177, 255, 0.45); }
+.signin-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; margin-top: var(--space-2); border: 0; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font: inherit; font-weight: var(--weight-medium); cursor: pointer; transition: background-color var(--dur-fast) var(--ease); }
+.signin-btn:hover { background: var(--color-navy); }
+.signin-btn:disabled { opacity: 0.5; cursor: default; }
+.signin-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.signin-error { margin: 0; color: var(--color-stop); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.signin-error::before { content: "✕ "; }
+@media (prefers-reduced-motion: reduce) { .signin-btn { transition: none; } }

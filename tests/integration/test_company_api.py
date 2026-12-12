@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from arzi.calls.models import CallRecord, TranscriptLine
 from arzi.calls.store import MemoryCallStore
+from arzi.company.employees import EmployeeIn
 from arzi.company.models import CallTask, Complaint
 from arzi.core.config import Settings
 from arzi.domain.intake import FieldValue, IntakeState
@@ -17,6 +18,7 @@ from arzi.web.app import create_app
 from arzi.web.deps import Services
 
 PHONE = "+919000000000"
+PASSWORD = "test-company-pass"
 AT = datetime(2026, 12, 10, 8, 30, tzinfo=UTC)
 
 
@@ -40,9 +42,9 @@ async def model(system: str, user: str, name: str, schema: dict) -> dict[str, An
 
 
 class Portal:
-    def __init__(self, on: bool = True) -> None:
+    def __init__(self, on: bool = True, listed: bool = True) -> None:
         self.phone = Phone()
-        settings = Settings(_env_file=None, ARZI_COMPANY_PORTAL=on)
+        settings = Settings(_env_file=None, ARZI_COMPANY_PORTAL=on, ARZI_COMPANY_PASSWORD=PASSWORD)
         calls = MemoryCallStore()
         self.services = Services(settings, store=calls, caller=self.phone, ask=model)
         self.http = TestClient(create_app(settings, services=self.services))
@@ -61,6 +63,13 @@ class Portal:
         asyncio.run(calls.add_call(self.rec))
         if self.services.company is not None:
             asyncio.run(self.services.company.register(self.rec))
+            if listed:  # Sandesh calls only numbers on the employee list
+                asyncio.run(
+                    self.services.company.add_employee(
+                        EmployeeIn(employee_id="SC-1", name="Ramesh", phone=PHONE)
+                    )
+                )
+        assert self.http.post("/api/company/login", json={"password": PASSWORD}).status_code == 200
 
     def review(self) -> Portal:
         assert self.services.company is not None
@@ -90,9 +99,45 @@ def portal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Portal:
 # ---------- opening it ----------
 
 
-def test_the_portal_opens_without_signing_in(portal: Portal) -> None:
+def test_the_portal_opens_with_its_password(portal: Portal) -> None:
     assert portal.http.get("/api/company/about").json() == {"company": "Sitara Constructions"}
     assert portal.http.get("/api/company/complaints").status_code == 200
+
+
+def test_nothing_is_shown_without_signing_in(portal: Portal) -> None:
+    stranger = TestClient(portal.http.app)
+    for path in ("complaints", "complaints/UP-101", "employees", "rules"):
+        assert stranger.get(f"/api/company/{path}").status_code == 401
+    assert stranger.post("/api/company/employees", json={}).status_code == 401
+    assert stranger.get("/api/company/about").status_code == 200  # the name on the card
+    assert stranger.post("/api/company/calls/webhook", json={}).status_code == 200
+    assert stranger.get("/api/company/session").json() == {"signed_in": False, "set_up": True}
+
+
+def test_a_wrong_password_opens_nothing(portal: Portal) -> None:
+    stranger = TestClient(portal.http.app)
+    assert stranger.post("/api/company/login", json={"password": "guess"}).status_code == 401
+    assert stranger.get("/api/company/complaints").status_code == 401
+
+
+def test_the_admin_password_does_not_open_the_company_portal(portal: Portal) -> None:
+    other = Settings(_env_file=None, ARZI_ADMIN_PASSWORD=PASSWORD)
+    app = TestClient(create_app(other, services=Services(other, store=MemoryCallStore())))
+    assert app.post("/api/admin/login", json={"password": PASSWORD}).status_code == 200
+    assert app.get("/api/company/complaints").status_code in (401, 503)
+
+
+def test_signing_out_closes_it(portal: Portal) -> None:
+    portal.http.post("/api/company/logout")
+    assert portal.http.get("/api/company/complaints").status_code == 401
+
+
+def test_calls_go_only_to_the_employee_list(portal: Portal) -> None:
+    off = Portal(listed=False).review()
+    task = off.detail()["tasks"][0]["task_id"]
+    said = off.post(f"calls/{task}/approve", questions=["Which site?"])
+    assert said.status_code == 409 and "employee list" in said.json()["detail"]
+    assert off.detail()["on_list"] is False
 
 
 def test_the_portal_can_be_switched_off(portal: Portal) -> None:
@@ -266,3 +311,49 @@ def test_a_helpline_call_is_nowhere_on_the_public_site(portal: Portal) -> None:
 def test_a_tool_is_answered_only_for_sarvam(portal: Portal) -> None:
     answer = portal.http.post("/api/agent/check_status", json={"user_identifier": PHONE})
     assert answer.status_code == 401
+
+
+# ---------- the employee list ----------
+
+
+def test_staff_build_the_list_and_numbers_stay_masked(portal: Portal) -> None:
+    added = portal.http.post(
+        "/api/company/employees",
+        json={"employee_id": "sc-1", "name": "Asha", "phone": "9876543210", "role": "Mason"},
+    )
+    assert added.status_code == 200 and added.json()["employee_id"] == "SC-1"
+    upload = portal.http.post(
+        "/api/company/employees/upload",
+        json={"csv": "employee_id,name,phone,joined\nSC-2,Ravi,9876543211,2024-01-05\nSC-3,,1,\n"},
+    ).json()
+    assert upload["kept"] == 1 and upload["problems"] == ["Row 3: Add the employee's name."]
+    text = portal.http.get("/api/company/employees").text
+    assert "Asha" in text and "Ravi" in text and "987654321" not in text
+    assert portal.http.delete("/api/company/employees/SC-1").status_code == 204
+    names = [e["name"] for e in portal.http.get("/api/company/employees").json()["employees"]]
+    assert names == ["Ravi"]
+
+
+def test_a_bad_employee_is_refused_with_the_reason(portal: Portal) -> None:
+    said = portal.http.post("/api/company/employees", json={"employee_id": "SC-1", "name": "A"})
+    assert said.status_code == 422 and said.json()["detail"] == "Add a 10-digit mobile number."
+
+
+def test_staff_add_an_unidentified_caller_from_their_complaint(portal: Portal) -> None:
+    portal = Portal(listed=False)
+    assert portal.detail()["identity"] == "unidentified"
+    linked = portal.post("employee", employee_id="SC-9", name="Ramesh", phone="9123456789").json()
+    assert linked["identity"] == "verified" and linked["verified_by"] == "staff"
+    assert linked["employee"]["employee_id"] == "SC-9"
+    assert linked["employee"]["phone"].endswith("0000")  # the number they called from
+    assert portal.post("employee", employee_id="SC-10", name="Ramesh").status_code == 409
+
+
+def test_the_privacy_choice_is_shown(portal: Portal) -> None:
+    (row,) = portal.http.get("/api/company/complaints").json()["complaints"]
+    assert row["privacy"] == "private"  # never asked on this call: private
+
+
+@pytest.mark.parametrize("path", ["/company/employees"])
+def test_the_employee_page_opens(portal: Portal, path: str) -> None:
+    assert portal.http.get(path).status_code == 200

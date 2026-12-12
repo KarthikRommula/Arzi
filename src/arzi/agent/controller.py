@@ -123,6 +123,22 @@ class IntakeController:
         replaces this and is read back like any other detail."""
         self.state = apply_facts(self.state, {"employer": name}, from_speech=False)
 
+    def prefill_employee(self, name: str, employee_id: str, address: str = "") -> None:
+        """The caller said they are this employee from the company's list: their name, ID and
+        address come from the list, so they are not asked and not read back. With no address on
+        the list, where they live is still asked."""
+        known: dict[str, str | int] = {"name": name, "employee_id": employee_id}
+        if address:
+            known["location"] = address
+        self.state = apply_facts(self.state, known, from_speech=False)
+        self._refresh_letter()
+
+    def skip_employee_id(self) -> None:
+        """A caller on a company's helpline who is not on its employee list: staff check who they
+        are, so they are not asked for an employee ID (contract workers mostly have none)."""
+        if "employee_id" not in self.state.fields:
+            self.state = mark_unknown(self.state, "employee_id")
+
     def unknown(self, field: str) -> dict[str, object]:
         """The user does not know or wants to skip this fact. Refused for the facts the letter
         cannot do without: the name and phone, and what the complaint is about."""

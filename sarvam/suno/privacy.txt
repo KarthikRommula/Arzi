@@ -1,0 +1,5 @@
+English: May I share your name and details with your company's support team? If you say no, I will keep them private.
+Hindi: क्या मैं आपका नाम और जानकारी आपकी company की support team के साथ share कर सकती हूँ? अगर आप मना करें, तो मैं इन्हें private रखूँगी।
+Telugu: మీ పేరు, వివరాలను మీ company support team తో share చేయవచ్చా? మీరు వద్దంటే, వాటిని private గా ఉంచుతాను.
+Tamil: உங்க பெயரையும் விவரங்களையும் உங்க company support team கிட்ட share பண்ணலாமா? வேண்டாம்னு சொன்னா, அதை private-ஆ வெச்சுக்குவேன்.
+Kannada: ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ವಿವರಗಳನ್ನು ನಿಮ್ಮ company support team ಜೊತೆ share ಮಾಡಬಹುದಾ? ಬೇಡ ಅಂದ್ರೆ, ಅವನ್ನು private ಆಗಿ ಇಡ್ತೀನಿ.

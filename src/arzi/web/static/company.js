@@ -1,10 +1,12 @@
 // The company portal (/company), laid out like an issue tracker: staff see their employees'
 // complaints on a board or in a list, open one as a full page, approve calls to employees, and set
 // the rules complaints are reviewed against. Addresses: /company (board), /company/list,
-// /company/complaints/UP-101, /company/settings (the rules). Text from the server goes in with textContent.
+// /company/complaints/UP-101, /company/employees (the employee list), /company/settings (the rules).
+// Text from the server goes in with textContent.
 
 import { busy, loadError, loadingBlock } from "./loader.js";
 import { picker } from "./picker.js";
+import { onSignedOut, signedIn, signOut } from "./signin.js";
 
 const $ = (id) => document.getElementById(id);
 const REFRESH_MS = 5000;
@@ -100,6 +102,7 @@ async function api(path, method = "GET", body) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch { throw new ApiError(0, "Could not reach the server. Check the connection."); }
+  if (res.status === 401) onSignedOut(); // the session ran out: back to the password card
   if (!res.ok) {
     const detail = (await res.json().catch(() => ({}))).detail;
     throw new ApiError(res.status, typeof detail === "string" ? detail : "That did not work. Try again.");
@@ -108,28 +111,31 @@ async function api(path, method = "GET", body) {
 }
 
 // ---------- where we are ----------
-const state = { list: null, detail: null, rules: null, form: null, part: "summary", find: "", type: "", mine: false, dirty: false, drawn: {}, run: 0 };
+const state = { list: null, detail: null, rules: null, people: null, form: null, part: "summary", find: "", findPeople: "", type: "", mine: false, dirty: false, drawn: {}, run: 0 };
 const fresh = () => Object.assign(state, { form: null, part: "summary", dirty: false, drawn: {} });
 function place() {
   const parts = location.pathname.replace(/\/+$/, "").split("/").slice(2);
   if (parts[0] === "settings" || parts[0] === "rules") return { page: "settings" };
   if (parts[0] === "list") return { page: "list" };
+  if (parts[0] === "employees") return { page: "employees" };
   if (parts[0] === "complaints" && parts[1]) return { page: "complaint", id: decodeURIComponent(parts[1]) };
   return { page: "board" };
 }
-/** Ask before throwing away what was typed. Escape, or anywhere outside, means stay. */
-function sureToLeave() {
+/** Ask before doing something that can't be undone. The safe choice is the filled button; Escape,
+ * or anywhere outside, means the safe choice too. Resolves true only for `yes`. */
+function sureTo(title, text, safe, yes) {
   return new Promise((resolve) => {
     const box = el("dialog", { class: "ask", "aria-labelledby": "askTitle" },
-      el("h2", { id: "askTitle" }, "Leave without saving?"), el("p", {}, "What you typed will be lost."),
-      el("div", { class: "actions" }, el("button", { class: "btn-primary", type: "button", onclick: () => box.close() }, "Stay"),
-        el("button", { class: "btn", type: "button", onclick: () => box.close("leave") }, "Leave")));
+      el("h2", { id: "askTitle" }, title), el("p", {}, text),
+      el("div", { class: "actions" }, el("button", { class: "btn-primary", type: "button", onclick: () => box.close() }, safe),
+        el("button", { class: "btn", type: "button", onclick: () => box.close("yes") }, yes)));
     box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
-    box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "leave"); });
+    box.addEventListener("close", () => { box.remove(); resolve(box.returnValue === "yes"); });
     document.body.append(box);
     box.showModal();
   });
 }
+const sureToLeave = () => sureTo("Leave without saving?", "What you typed will be lost.", "Stay", "Leave");
 async function go(href) {
   if (state.dirty && !(await sureToLeave())) return;
   history.pushState(null, "", href);
@@ -145,12 +151,13 @@ addEventListener("popstate", () => open());
 addEventListener("beforeunload", (e) => { if (state.dirty) e.preventDefault(); });
 
 async function start() {
+  const company = await api("/about").then((a) => a.company).catch(() => document.title);
+  document.title = company;
+  for (const n of document.querySelectorAll("[data-company]")) n.textContent = company;
   $("boot").hidden = true;
+  await signedIn("/api/company", company);
   $("dash").hidden = false;
-  api("/about").then(({ company }) => {
-    document.title = company;
-    for (const n of document.querySelectorAll("[data-company]")) n.textContent = company;
-  }).catch(() => {}); // the page then says what is wrong
+  $("signOut").addEventListener("click", () => signOut("/api/company"));
   await open();
 }
 
@@ -166,6 +173,7 @@ async function open() {
   const wait = (label) => loadingBlock(label);
   if (at.page === "complaint") $("main").replaceChildren(el("div", { id: "case" }, wait("Loading the complaint")));
   else if (at.page === "settings") $("main").replaceChildren(wait("Loading settings"));
+  else if (at.page === "employees") $("main").replaceChildren(wait("Loading employees"));
   else $("main").replaceChildren(tools(), el("div", { id: "items" }, known ? null : wait("Loading complaints")));
   if (known) drawItems();
   scrollTo(0, 0);
@@ -178,6 +186,7 @@ async function load(first) {
     state.list = await api("/complaints");
     if (at.page === "complaint") state.detail = await api(`/complaints/${encodeURIComponent(at.id)}`);
     if (at.page === "settings" && first) state.rules = await api("/rules");
+    if (at.page === "employees" && first) state.people = await api("/employees");
     if (run !== state.run) return;
     $("lineNumber").textContent = phoneDisplay(state.list.helpline);
     $("sideLine").href = `tel:${state.list.helpline}`;
@@ -195,6 +204,8 @@ function draw(first) {
   const { page } = place();
   if (page === "settings") {
     if (first) $("main").replaceChildren(rulesPage());
+  } else if (page === "employees") {
+    if (first) { $("main").replaceChildren(...employeesPage()); drawPeople(); } // the list changes only when staff change it
   } else if (page === "complaint") {
     if (first || (!state.dirty && !state.form)) drawCase(); // a form being written in is never redrawn
   } else drawItems();
@@ -268,7 +279,13 @@ function boardView(rows) {
       held.length ? el("ul", {}, held.map((c) => el("li", {}, ticket(c)))) : el("p", { class: "empty" }, "Nothing here"));
   }));
 }
-const who = (c) => el("span", { class: "t-top" }, kind(c), el("span", { class: "t-text" }, el("strong", {}, ISSUE[c.issue] || "Complaint"), el("span", {}, c.name || "No name")));
+// Facts about who it is from, not where it is: so neutral, each with a word and an icon.
+const MARK = { private: ["lock", "Private"], unidentified: ["alert", "Unidentified"] };
+function marks(c) {
+  const shown = [c.privacy === "private" && "private", c.identity === "unidentified" && "unidentified"].filter(Boolean);
+  return shown.length ? el("span", { class: "marks" }, shown.map((k) => el("span", { class: "mark" }, icon(MARK[k][0]), MARK[k][1]))) : null;
+}
+const who = (c) => el("span", { class: "t-top" }, kind(c), el("span", { class: "t-text" }, el("strong", {}, ISSUE[c.issue] || "Complaint"), el("span", {}, c.name || "No name"), marks(c)));
 const idLabel = (c) => el("span", { class: "id-label" }, c.complaint_id);
 const key = (c) => el("span", { class: "t-key" }, c.unread ? el("span", { class: "new" }, "New") : null, idLabel(c));
 function ticket(c) {
@@ -353,13 +370,83 @@ function historyPart(c) {
 /** Where the complaint is. Only shown: it moves by itself as staff and the employee act. */
 const statusPill = (c) => el("span", { class: "status-pill" }, el("span", { class: "visually-hidden" }, "Status: "), flag([columnOf(c).title, columnOf(c).look]));
 
+const joinedOn = (iso) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const CHECKED = { caller: "Confirmed it on the call", staff: "Added by your team" };
+
 /** The employee, and what they said, beside the complaint. */
 function person(c) {
-  const rows = Object.entries(c.facts).filter(([k]) => FACT[k] && k !== "amount").map(([k, v]) => [FACT[k], v]);
+  const e = c.employee;
+  const profile = e ? [["Employee ID", e.employee_id], ["Role", e.role], ["Site", e.site], ["Lives in", e.address], ["Joined", e.joined && joinedOn(e.joined)]] : [];
+  const fromList = e ? ["employee_id", ...(e.address ? ["location"] : [])] : [];
+  const said = Object.entries(c.facts).filter(([k]) => FACT[k] && k !== "amount" && !fromList.includes(k)).map(([k, v]) => [FACT[k], v]);
+  const rows = [...profile, ...said].filter(([, v]) => v);
   return el("section", { class: "sheet person" },
     el("div", { class: "person-top" }, face(c.name), el("div", {}, el("strong", {}, c.name || "No name"), el("span", {}, [c.phone, LANGUAGE[c.language]].filter(Boolean).join(" · ")))),
+    whoTheyAre(c), privacyNote(c),
     c.amount ? el("div", { class: "owed" }, el("span", {}, "Amount"), el("strong", {}, rupees(c.amount))) : null,
-    el("dl", { class: "pairs" }, rows.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))));
+    rows.length ? el("dl", { class: "pairs" }, rows.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v)))) : null,
+    c.identity === "unidentified" ? addToList(c) : null);
+}
+/** Whether the complaint is from someone on the employee list. */
+function whoTheyAre(c) {
+  if (c.employee) return el("p", { class: "who-said" }, icon("check"), `On your employee list. ${CHECKED[c.verified_by] || ""}`.trim());
+  if (c.identity === "unidentified") return el("p", { class: "who-said" }, icon("alert"), "Not on your employee list");
+  return null;
+}
+/** The employee's own answer to "May I share your name and details?". */
+function privacyNote(c) {
+  if (c.privacy === "private") {
+    return el("p", { class: "privacy-note" }, icon("lock"), el("span", {}, el("strong", {}, "Private. "),
+      `${c.name || "The employee"} asked to keep their name and details private. Only admins see them.`));
+  }
+  if (c.privacy === "shared") return el("p", { class: "privacy-note" }, icon("check"), el("span", {}, el("strong", {}, "Shared. "), "They agreed to share their name and details with your team."));
+  return null;
+}
+/** An unidentified caller: once staff have checked who it is, they go on the list. */
+function addToList(c) {
+  if (state.form !== "employee") {
+    return el("button", { class: "btn wide", type: "button", onclick: () => { Object.assign(state, { form: "employee", dirty: false }); drawCase(); $("emp-employee_id")?.focus(); } }, icon("plus"), "Add to employee list");
+  }
+  return personForm({
+    title: "Add to employee list", lead: "Check who they are first. They are added with the number they called from.",
+    values: { name: c.name, employee_id: c.facts.employee_id || "", address: c.facts.location || "" }, phone: false, submit: "Add to list",
+    send: async (body) => {
+      state.detail = await api(`/complaints/${c.complaint_id}/employee`, "POST", body);
+      Object.assign(state, { form: null, dirty: false });
+      drawCase();
+      toast("Added to the employee list");
+    },
+    cancel: () => openForm(null),
+  });
+}
+
+/** An employee's details: on the Employees page (with their number) or from a complaint (without). */
+function personForm({ title, lead, values = {}, phone = true, submit, send, cancel: onCancel }) {
+  const field = (key, label, attrs = {}) => el("div", { class: "field" }, el("label", { for: `emp-${key}` }, label),
+    el("input", { class: "input", id: `emp-${key}`, name: key, value: values[key] ?? "", autocomplete: "off", oninput: () => { state.dirty = true; }, ...attrs }));
+  const error = el("p", { class: "error", role: "alert", hidden: true });
+  const form = el("form", {
+    class: "form person-form", novalidate: true,
+    onsubmit: (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      busy(form.querySelector(".btn-primary"), async () => {
+        try { await send(Object.fromEntries(new FormData(form))); } catch (err) { error.textContent = err.message; error.hidden = false; }
+      });
+    },
+  },
+  el("div", {}, el("h2", {}, title), lead ? el("p", { class: "lead" }, lead) : null),
+  el("div", { class: "field-grid" },
+    field("employee_id", "Employee ID", { placeholder: "SC-1042" }),
+    field("name", "Full name", { placeholder: "Ramesh Kumar" }),
+    phone ? field("phone", "Mobile number", { type: "tel", inputmode: "numeric", placeholder: "98765 43210" }) : null,
+    field("role", "Role", { placeholder: "Mason" }),
+    field("site", "Site", { placeholder: "Kukatpally" }),
+    field("address", "Lives in", { placeholder: "Miyapur, Hyderabad" }),
+    field("joined", "Joined on", { type: "date" })),
+  error,
+  el("div", { class: "actions" }, el("button", { class: "btn-primary", type: "submit" }, submit), button("btn", "Cancel", onCancel)));
+  return form;
 }
 
 let toastTimer;
@@ -450,7 +537,8 @@ function nowBox(c) {
     lead = c.unreached === "no_answer" ? `${c.missed > 1 ? `Missed ${c.missed} calls. The last was` : "We called"} on ${moment(last.ended_at)}. You decide what to do next.` : "You decide what to do next.";
   }
   if (!c.can_call) lead = "Calls to employees are not set up yet.";
-  return box(title, lead, actError(), el("div", { class: "actions" }, c.can_call && [
+  else if (!c.on_list) lead = `Add ${named(c)} to your employee list to call them. Calls go only to people on the list.`;
+  return box(title, lead, actError(), el("div", { class: "actions" }, c.can_call && c.on_list && [
     c.unreached && button("btn-primary", "Call again", () => openForm("again")),
     button(c.unreached ? "btn" : "btn-primary", "Close complaint", () => openForm("fixed")),
     (c.status === "reopened" || c.unreached === "unclear") && button("btn", "See what they said", () => { state.part = "calls"; drawCase(); $("part").scrollIntoView({ block: "center" }); }),
@@ -534,6 +622,80 @@ function settleForm(c, path, key, label, example) {
   const when = whenField();
   return el("form", { class: "form", novalidate: true, onsubmit: (e) => { e.preventDefault(); act(e.currentTarget.querySelector(".btn-primary"), c, path, { [key]: $("settleNote").value, when: when.read() }, "Call approved"); } },
     note("settleNote", label, example), when.node, actError(), el("div", { class: "actions" }, el("button", { class: "btn-primary", type: "submit" }, "Approve call"), cancel()));
+}
+
+// ---------- the employee list ----------
+const CSV_COLUMNS = "employee_id, name, phone, role, site, address, joined";
+function employeesPage() {
+  const find = el("input", { type: "search", placeholder: "Search", "aria-label": "Search employees", value: state.findPeople, oninput: (e) => { state.findPeople = e.target.value; drawPeople(); } });
+  const file = el("input", { type: "file", accept: ".csv,text/csv", hidden: true, onchange: (e) => upload(e.currentTarget) });
+  return [
+    el("header", { class: "page-head" },
+      el("div", {}, el("h1", {}, "Employees")),
+      el("div", { class: "tools" }, el("div", { class: "search" }, icon("search"), find),
+        el("button", { class: "btn", type: "button", onclick: () => file.click() }, icon("upload"), "Upload CSV"), file,
+        el("button", { class: "btn-primary", type: "button", id: "addPerson", onclick: () => { Object.assign(state, { form: "employee", dirty: false }); drawPeople(); $("emp-employee_id").focus(); } }, icon("plus"), "Add employee"))),
+    el("div", { id: "peopleSaid", "aria-live": "polite" }),
+    el("div", { id: "people" }),
+  ];
+}
+function drawPeople() {
+  const all = state.people?.employees ?? [];
+  const words = state.findPeople.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = all.filter((e) => words.every((w) => [e.name, e.employee_id, e.role, e.site].join(" ").toLowerCase().includes(w)));
+  $("addPerson").hidden = state.form === "employee";
+  const form = state.form === "employee" && personForm({
+    title: "Add employee", lead: "An employee ID already on the list is replaced.", submit: "Add employee",
+    send: async (body) => {
+      await api("/employees", "POST", body);
+      state.people = await api("/employees");
+      Object.assign(state, { form: null, dirty: false });
+      drawPeople();
+      toast("Employee added");
+    },
+    cancel: () => { Object.assign(state, { form: null, dirty: false }); drawPeople(); $("addPerson").focus(); },
+  });
+  $("people").replaceChildren(...[
+    form && el("section", { class: "sheet people-add" }, form),
+    !all.length ? nothing("No employees yet", `Add them one by one, or upload a CSV file with the columns ${CSV_COLUMNS}.`)
+      : !rows.length ? nothing("Nothing found", "Try another search.")
+        : el("ul", { class: "sheet rows" }, rows.map(personRow)),
+  ].filter(Boolean));
+}
+const personRow = (e) => el("li", { class: "person-row" },
+  el("span", { class: "t-top" }, face(e.name, "small"), el("span", { class: "t-text" }, el("strong", {}, e.name), el("span", {}, e.employee_id))),
+  el("span", { class: "muted" }, [e.role, e.site].filter(Boolean).join(" · ") || "–", e.address ? el("span", { class: "sub" }, `Lives in ${e.address}`) : null),
+  el("span", { class: "num" }, e.phone),
+  el("span", { class: "ago" }, e.joined ? `Joined ${joinedOn(e.joined)}` : ""),
+  el("button", { class: "btn-x", type: "button", "aria-label": `Remove ${e.name}`, onclick: (ev) => removePerson(e, ev.currentTarget) }, icon("x")));
+
+async function removePerson(e, target) {
+  if (!(await sureTo(`Remove ${e.name}?`, "Suno will no longer know their number. Their complaints stay as they are.", "Keep", "Remove"))) return;
+  await busy(target, async () => {
+    try {
+      await api(`/employees/${encodeURIComponent(e.employee_id)}`, "DELETE");
+      state.people = await api("/employees");
+      drawPeople();
+      toast(`${e.name} removed`);
+    } catch (err) { $("peopleSaid").replaceChildren(el("p", { class: "error", role: "alert" }, err.message)); }
+  });
+}
+async function upload(input) {
+  const file = input.files?.[0];
+  input.value = "";
+  if (!file) return;
+  const said = $("peopleSaid");
+  said.replaceChildren(loadingBlock("Reading the file"));
+  try {
+    const out = await api("/employees/upload", "POST", { csv: await file.text() });
+    state.people = { employees: out.employees };
+    drawPeople();
+    said.replaceChildren(el("section", { class: "sheet upload-said" },
+      el("p", {}, el("strong", {}, `${out.kept} employee${out.kept === 1 ? "" : "s"} added or updated.`), out.problems.length ? " These rows were left out:" : ""),
+      out.problems.length ? el("ul", { class: "points" }, out.problems.map((p) => el("li", {}, icon("alert"), el("span", {}, p)))) : null));
+  } catch (err) {
+    said.replaceChildren(el("p", { class: "error", role: "alert" }, err.status === 422 && err.message === "That did not work. Try again." ? "That file could not be read. Save it as CSV and try again." : err.message));
+  }
 }
 
 // ---------- the rules ----------

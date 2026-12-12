@@ -20,7 +20,7 @@ from arzi.core.config import Settings, get_settings
 from arzi.core.exceptions import KeyNotSetError, ProviderError
 from arzi.core.logging import setup_logging
 from arzi.services.sarvam_voice import synthesize
-from arzi.web import routes_admin, routes_agent, routes_company, routes_history
+from arzi.web import portal_auth, routes_admin, routes_agent, routes_company, routes_history
 from arzi.web.deps import Services, Svc, client_ip
 
 logger = logging.getLogger(__name__)
@@ -67,6 +67,16 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.include_router(routes_history.router)
     app.include_router(routes_admin.router)
     app.include_router(routes_company.router)
+    for gate in portal_auth.GATES:
+        app.include_router(portal_auth.routes(gate))
+
+    @app.middleware("http")
+    async def _signed_in_only(request: Request, call_next):  # type: ignore[no-untyped-def]
+        """A portal's API answers only a browser signed in to that portal."""
+        gate = portal_auth.gate_for(request.url.path)
+        if gate is not None and not gate.signed_in(request, services.settings):
+            return JSONResponse(status_code=401, content={"detail": "Sign in first."})
+        return await call_next(request)
 
     @app.middleware("http")
     async def _revalidate_pages(request: Request, call_next):  # type: ignore[no-untyped-def]

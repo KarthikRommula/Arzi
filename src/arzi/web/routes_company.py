@@ -1,11 +1,11 @@
 """The company portal: its page, the complaints and what staff do with them.
 
-No login, by the owner's decision: anyone with the link can read the complaints and act on them.
-Employees' phone numbers are masked everywhere, also inside letters and conversations. The webhook
+Its API needs the company portal's password (``portal_auth``). Employees' phone numbers are
+masked everywhere, also inside letters and conversations. The webhook
 says only that a call to an employee ended, and is checked against that call's own token.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -16,7 +16,8 @@ from pydantic import BaseModel, Field
 from arzi.calls.models import TranscriptLine
 from arzi.calls.phone import mask_numbers_in, mask_phone
 from arzi.company.desk import CompanyDesk, NoSuchComplaintError, NotAllowedError
-from arzi.company.models import Answer, CallTask, Complaint, Event, Review
+from arzi.company.employees import BadEmployeeError, EmployeeIn
+from arzi.company.models import Answer, CallTask, Complaint, Employee, Event, Review
 from arzi.company.rules import LAWS, Rules
 from arzi.company.store import StaleComplaintError
 from arzi.web.deps import Services, Svc
@@ -42,8 +43,36 @@ class RowOut(BaseModel):
     closed_reason: str
     unreached: str
     missed: int
+    identity: str | None  # verified, unidentified, or None for complaints made before the list
+    privacy: str | None  # shared, private, or None when the caller was never asked
     created_at: datetime
     updated_at: datetime
+
+
+class EmployeeOut(BaseModel):
+    """One person on the list, with their number masked like every number in the portal."""
+
+    employee_id: str
+    name: str
+    phone: str
+    role: str
+    site: str
+    address: str
+    joined: date | None
+
+
+class EmployeesOut(BaseModel):
+    employees: list[EmployeeOut]
+
+
+class UploadIn(BaseModel):
+    csv: str = Field(max_length=500_000)
+
+
+class UploadOut(BaseModel):
+    kept: int
+    problems: list[str]
+    employees: list[EmployeeOut]
 
 
 class ListOut(BaseModel):
@@ -73,8 +102,11 @@ class TaskOut(BaseModel):
 
 class DetailOut(RowOut):
     language: str | None
+    employee: EmployeeOut | None  # who it is from, when it is linked to someone on the list
+    verified_by: str | None
     facts: dict[str, str]
     can_call: bool
+    on_list: bool  # Sandesh calls only numbers on the employee list
     review: Review | None
     tasks: list[TaskOut]
     timeline: list[Event]
@@ -166,9 +198,15 @@ ROW_FIELDS = {
     "issue",
     "amount",
     "closed_reason",
+    "identity",
+    "privacy",
     "created_at",
     "updated_at",
 }
+
+
+def _employee(e: Employee) -> EmployeeOut:
+    return EmployeeOut(**e.model_dump(exclude={"phone", "added_at"}), phone=mask_phone(e.phone))
 
 
 def _row(c: Complaint) -> dict[str, Any]:
@@ -211,11 +249,15 @@ def _masked(value: Any) -> Any:
 
 async def _detail(c: Complaint, desk: CompanyDesk) -> DetailOut:
     rec = await desk.call_of(c)
+    linked = await desk.employee(c.employee_id) if c.employee_id else None
     return DetailOut(
         **_row(c),
         language=c.language,
+        employee=_employee(linked) if linked else None,
+        verified_by=c.verified_by,
         facts=_masked(c.facts),
         can_call=desk.can_call,
+        on_list=linked is not None or await desk.on_list(c),
         review=Review(**_masked(c.review.model_dump())) if c.review else None,
         tasks=[_task(t) for t in c.tasks],
         timeline=[Event(**_masked(e.model_dump())) for e in c.timeline],
@@ -252,6 +294,8 @@ class _Acting:
     def __exit__(self, exc_type: object, exc: BaseException | None, tb: object) -> None:
         if isinstance(exc, NotAllowedError):
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+        if isinstance(exc, BadEmployeeError):
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         if isinstance(exc, NoSuchComplaintError):
             raise HTTPException(status_code=404, detail="no such complaint") from exc
         if isinstance(exc, StaleComplaintError):
@@ -317,6 +361,44 @@ async def call_again(
         c = await desk.call_again(complaint_id, task_id, body.when)
     _wake(s)
     return await _detail(c, desk)
+
+
+@router.post("/api/company/complaints/{complaint_id}/employee")
+async def add_from_complaint(complaint_id: str, body: EmployeeIn, desk: Desk) -> DetailOut:
+    """Staff checked an unidentified caller: add them to the list with the number they called
+    from (never typed here), and link the complaint to them."""
+    with _Acting():
+        return await _detail(await desk.add_from_complaint(complaint_id, body), desk)
+
+
+# ---------- the employee list ----------
+
+
+async def _everyone(desk: CompanyDesk) -> list[EmployeeOut]:
+    return [_employee(e) for e in await desk.employees()]
+
+
+@router.get("/api/company/employees")
+async def employees(desk: Desk) -> EmployeesOut:
+    return EmployeesOut(employees=await _everyone(desk))
+
+
+@router.post("/api/company/employees")
+async def add_employee(body: EmployeeIn, desk: Desk) -> EmployeeOut:
+    with _Acting():
+        return _employee(await desk.add_employee(body))
+
+
+@router.post("/api/company/employees/upload")
+async def upload_employees(body: UploadIn, desk: Desk) -> UploadOut:
+    with _Acting():
+        kept, problems = await desk.add_employees(body.csv)
+    return UploadOut(kept=kept, problems=problems[:50], employees=await _everyone(desk))
+
+
+@router.delete("/api/company/employees/{employee_id}", status_code=204)
+async def remove_employee(employee_id: str, desk: Desk) -> None:
+    await desk.remove_employee(employee_id)
 
 
 # ---------- the rules ----------

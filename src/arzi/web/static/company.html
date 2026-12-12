@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/tokens.css">
   <link rel="stylesheet" href="/company.css">
   <link rel="stylesheet" href="/loader.css">
+  <link rel="stylesheet" href="/signin.css">
 </head>
 <body>
   <!-- icons: Lucide (lucide.dev, ISC licence) -->
@@ -36,6 +37,8 @@
     <symbol id="lu-alert" viewBox="0 0 24 24"><path d="M12 5v9"/><path d="M12 19h.01"/></symbol>
     <symbol id="lu-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
     <symbol id="lu-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="lu-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="lu-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
   </svg>
 
   <div id="company">
@@ -48,10 +51,12 @@
           <nav class="tabs" aria-label="Portal sections">
             <a href="/company" data-view="board" data-link>Board</a>
             <a href="/company/list" data-view="list" data-link>List</a>
+            <a href="/company/employees" data-view="employees" data-link>Employees</a>
           </nav>
           <div class="bar-end">
             <a class="helpline" id="sideLine" href="#"><span class="ring"><svg class="icon" aria-hidden="true"><use href="#lu-phone"/></svg></span><span><small>Employee helpline</small><strong id="lineNumber">–</strong></span></a>
-            <a class="gear" href="/company/settings" data-view="settings" data-link><svg class="icon" aria-hidden="true"><use href="#lu-gear"/></svg>Settings</a>
+            <a class="gear" href="/company/settings" data-view="settings" data-link><svg class="icon" aria-hidden="true"><use href="#lu-gear"/></svg><span class="label">Settings</span></a>
+            <button class="gear sign-out" id="signOut" type="button"><svg class="icon" aria-hidden="true"><use href="#lu-out"/></svg><span class="label">Sign out</span></button>
           </div>
         </div>
       </header>
