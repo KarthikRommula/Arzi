@@ -379,7 +379,7 @@ function historyPart(c) {
 const statusPill = (c) => el("span", { class: "status-pill" }, el("span", { class: "visually-hidden" }, "Status: "), flag([columnOf(c).title, columnOf(c).look]));
 
 const joinedOn = (iso) => new Date(`${iso}T00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-const CHECKED = { caller: "Confirmed it on the call", staff: "Added by your team" };
+const CHECKED = { caller: "Confirmed it on the call" }; // linked by staff: nothing more to say
 
 /** The employee, and what they said, beside the complaint. */
 function person(c) {

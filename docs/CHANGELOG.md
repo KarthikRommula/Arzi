@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The company portal no longer says "Added by your team".** A complaint that staff linked to an
+  employee shows no extra line; only "Confirmed it on the call" is shown, when the caller said so.
+
 - **Sandesh's goodbye is heard.** On two live calls Sandesh spoke a sentence and ended the call in
   the same turn; the platform then speaks only that sentence, and the end message with the
   farewell was lost. Its prompt asked it to "say the answers go to the support team and go to
