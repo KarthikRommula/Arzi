@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Sandesh's goodbye is heard again.** On a real call (UP-112) Sandesh spoke "I will send your
+  answer to the support team" and hung up without the farewell: it had put a sentence in its reply
+  and the farewell only in the end call's `end_message`, and Sarvam speaks the reply and drops the
+  `end_message` when a turn has both. Its last turn now carries the same words in both places (what
+  happens now, then the farewell line), so the farewell is heard whichever Sarvam speaks; the busy,
+  wrong-person and safety endings say so in their own paths too (the wrong-person ending used to
+  speak a Telugu "sorry" with no farewell). Checked in text chats against the chat trace: Telugu
+  and Hindi answers, English and Telugu busy users, and Telugu and Hindi wrong persons each ended
+  with the spoken text and the `end_message` identical, the farewell in the call's language.
+
 - **The agents call themselves Suno and Sandesh only, and never say "Arzi".** Callers reach them on
   their company's helpline, so a brand name only confused them. Suno's farewell in all five
   languages is now "Thank you for calling. Take care. Goodbye!"; its prompt no longer mentions the
