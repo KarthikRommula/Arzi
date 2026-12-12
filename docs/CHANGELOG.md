@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **The pitch deck now looks like the landing page** (`docs/pitch/arzi-deck.pptx`, PDF re-exported
+  from it). Magnolia background, midnight text, white cards with a hairline edge and rounded
+  corners, and cobalt in place of orange; "Working now" is green. The orange side stripes are gone.
+  The title slide keeps the "Arzi" wordmark in Montserrat 800, and the orange panel is replaced by
+  the closing card's cobalt-to-lavender sky with the India skyline. Text is in Segoe UI, Geist's
+  fallback in the design system, since Geist isn't installed on Windows. A few sizes came down half
+  a point to a point where Segoe UI set wider than Calibri (the flow bar, the system slide, the
+  cost table). The words did not change.
+
 - **The company portal no longer says "Added by your team".** A complaint that staff linked to an
   employee shows no extra line; only "Confirmed it on the call" is shown, when the caller said so.
 
