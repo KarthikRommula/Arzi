@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your complaint letter · Arzi</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#fcfbf8">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/loader.css">
+  <link rel="stylesheet" href="/letter-link.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v6H7z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <a class="wordmark" href="/" aria-label="Arzi home">Arzi</a>
+  </header>
+
+  <main class="page" id="main">
+    <div class="loading-block" id="loading" role="status">
+      <span class="loader" aria-hidden="true"></span><span class="loading-label">Opening your letter</span>
+    </div>
+
+    <div id="content" hidden>
+      <h1 class="headline">Your complaint letter</h1>
+
+      <section class="status-card" id="statusCard" hidden aria-labelledby="complaintId">
+        <div class="status-top">
+          <h2 class="complaint-id" id="complaintId"></h2>
+          <span class="chip" id="statusChip"></span>
+        </div>
+        <p class="status-says" id="statusSays"></p>
+      </section>
+
+      <article class="paper" id="paper"></article>
+
+      <div class="actions">
+        <button class="btn primary" id="pdfBtn" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download PDF</span>
+        </button>
+        <button class="btn outline" id="printBtn" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-print"/></svg><span>Print</span>
+        </button>
+      </div>
+      <p class="note" id="note" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="missing" id="missing" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+      <h1 class="headline">This link does not open a letter</h1>
+      <p class="supporting">Check the link in your SMS and try again.</p>
+    </div>
+  </main>
+
+  <div id="printArea" aria-hidden="true"></div>
+
+  <script async src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js"></script>
+  <script type="module" src="/letter-link.js"></script>
+</body>
+</html>

@@ -20,7 +20,14 @@ from arzi.core.config import Settings, get_settings
 from arzi.core.exceptions import KeyNotSetError, ProviderError
 from arzi.core.logging import setup_logging
 from arzi.services.sarvam_voice import synthesize
-from arzi.web import portal_auth, routes_admin, routes_agent, routes_company, routes_history
+from arzi.web import (
+    portal_auth,
+    routes_admin,
+    routes_agent,
+    routes_company,
+    routes_history,
+    routes_letters,
+)
 from arzi.web.deps import Services, Svc, client_ip
 
 logger = logging.getLogger(__name__)
@@ -65,6 +72,7 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     app.state.services = services
     app.include_router(routes_agent.router)
     app.include_router(routes_history.router)
+    app.include_router(routes_letters.router)
     app.include_router(routes_admin.router)
     app.include_router(routes_company.router)
     for gate in portal_auth.GATES:

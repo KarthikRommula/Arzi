@@ -1,0 +1,92 @@
+/* A letter opened from its SMS link (/UP-111): the wordmark, the headline, the complaint's
+   status, the letter on the app's paper, and the PDF. Tokens only (tokens.css). */
+
+html, body { margin: 0; }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; color: var(--color-ink);
+  background: var(--color-bg); min-height: 100dvh; -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 5px rgba(107, 177, 255, 0.45);
+}
+
+/* header: the wordmark, quiet */
+.bar {
+  max-width: var(--page); margin: 0 auto; padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--gutter) var(--space-2);
+  min-height: var(--header); box-sizing: border-box; display: flex; align-items: center;
+}
+.wordmark {
+  font-family: var(--font-wordmark); font-size: 1.375rem; font-weight: var(--weight-wordmark); letter-spacing: -0.035em;
+  line-height: 1; color: var(--color-ink); text-decoration: none; padding: var(--space-2) 0;
+}
+
+.page { max-width: var(--page); margin: 0 auto; padding: var(--space-4) var(--gutter) var(--space-8); box-sizing: border-box; }
+.headline { margin: 0 0 var(--space-5); font-size: var(--text-title); font-weight: var(--weight-medium); line-height: 1.2; letter-spacing: -0.01em; }
+.supporting { margin: 0; font-size: var(--text-body); color: var(--color-muted); }
+
+/* the complaint's number and where it stands: the word says it, the colour backs it */
+.status-card {
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5); margin-bottom: var(--space-4);
+}
+.status-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.complaint-id { margin: 0; font-size: var(--text-headline); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: var(--weight-medium);
+}
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip.review { background: var(--color-think-soft); color: var(--color-think); }
+.chip.progress { background: var(--color-talk-soft); color: var(--color-talk); }
+.chip.done { background: var(--color-go-soft); color: var(--color-go-strong); }
+.chip.invalid { background: var(--color-stop-soft); color: var(--color-stop); }
+.status-says { margin: var(--space-2) 0 0; font-size: var(--text-body); color: var(--color-ink-2); }
+
+/* the letter: the app's paper (a white sheet with the card shadow) */
+.paper {
+  margin: 0 0 var(--space-5); padding: var(--space-5) var(--space-4); background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card); font-size: var(--text-body); line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 480px) { .paper { padding: var(--space-6) var(--space-5); } }
+.paper .block { margin: 0 0 var(--space-3); white-space: pre-line; }
+.paper .block:last-child { margin-bottom: 0; }
+.paper .subject { font-weight: var(--weight-strong); }
+.paper .para { margin: 0 0 var(--space-3); }
+
+/* one primary button (midnight), one outline */
+.actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--target);
+  padding: var(--space-3) var(--space-5); border-radius: var(--radius-control); font: inherit; font-size: var(--text-body);
+  font-weight: var(--weight-medium); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.btn .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn.primary { background: var(--color-ink); color: var(--color-bg); border: 1px solid var(--color-ink); flex: 1 1 200px; }
+.btn.primary:hover { background: var(--color-navy); border-color: var(--color-navy); }
+.btn.outline { background: transparent; color: var(--color-ink); border: 1px solid var(--color-ink); flex: 0 1 auto; }
+.btn.outline:hover { background: var(--color-ink); color: var(--color-bg); }
+.note { min-height: 1.5em; margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--color-muted); }
+.note.error { color: var(--color-stop); }
+
+.missing { display: grid; justify-items: start; gap: var(--space-3); padding-top: var(--space-6); }
+.missing .icon { width: 32px; height: 32px; fill: none; stroke: var(--color-stop); stroke-width: 1.8; stroke-linecap: round; }
+.missing .headline { margin: 0; }
+
+/* the copy that becomes the PDF or goes to the printer: an A4 sheet in black on white */
+#printArea { position: absolute; left: -10000px; top: 0; }
+.print-letter { width: 794px; padding: 72px 80px; box-sizing: border-box; background: #fff; color: #000; font-family: var(--font-sans); font-size: 15px; line-height: 1.7; }
+.print-letter .block { margin: 0 0 16px; white-space: pre-line; }
+.print-letter .subject { font-weight: 700; }
+@media print {
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { position: static; }
+  .print-letter { width: auto; padding: 0; }
+}
+
+@media (max-width: 360px) { :root { --gutter: 12px; --text-title: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-contrast: more) { :root { --color-muted: #2b2f38; --color-line: #8a90a0; } }

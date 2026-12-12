@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **A letter opens from its own link** (`routes_letters.py`, `letter-link.html`). A letter from
+  the helpline opens at its complaint's number, e.g. `arzi.online/UP-111`. Any other letter opens
+  at its call's id (`/c_…`). No sign-in is needed. The page shows the complaint's number, its
+  status (Review, In progress, Done, Not valid) in a word and a colour, the letter on the app's
+  paper, **Download PDF** and **Print**. Phone numbers show only their last four digits. A wrong
+  link says so. The agent is unchanged: Suno still says it has sent the letter by SMS, and no SMS
+  goes out on a call. `scripts/send_letter_sms.py --complaint UP-111 --send` sends one real SMS with
+  the approved Fast2SMS wording to the complaint's number. `--refresh-letter` first rewrites the
+  letter with the employee's details from the list, for a complaint linked after the call. The
+  script sends nothing until the live site opens the link. New pairs: status chips 4.7–5.9:1, the
+  status text 9.6:1. No new tokens.
+
 - **The pitch deck now looks like the landing page** (`docs/pitch/arzi-deck.pptx`, PDF re-exported
   from it). Magnolia background, midnight text, white cards with a hairline edge and rounded
   corners, and cobalt in place of orange; "Working now" is green. The orange side stripes are gone.
