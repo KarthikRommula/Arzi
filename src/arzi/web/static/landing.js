@@ -1,6 +1,6 @@
-// Arzi landing page: the header shadow on scroll, the feature tabs (arrow keys, Home/End),
-// and the recorded demo call in the "Speak" panel. Without this file the first panel shows
-// and the page still reads; the tabs are buttons that do nothing.
+// Arzi landing page: the header shadow on scroll, the agent tabs (arrow keys, Home/End), and
+// the recorded demo: Ramesh's complaint from Suno's call, through Dharma's review, to Sandesh's
+// call back. Without this file Suno's panel shows and the page still reads; the tabs do nothing.
 (() => {
   // ---------- header shadow once the page scrolls ----------
   const header = document.getElementById("siteHeader");
@@ -8,26 +8,49 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ---------- language tabs: show that language's part of the call ----------
+  // ---------- agent tabs: show that agent's part of the story ----------
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const callLines = [...document.querySelectorAll("#callLines li")];
   const callList = document.getElementById("callLines");
+  const copies = [...document.querySelectorAll(".panel-copy[data-agent]")];
+  // Dharma's part is the portal's review, shown in place of the call lines
+  const review = document.getElementById("dharmaView");
+  const reviewSteps = [...document.querySelectorAll("#dharmaView [data-step]")];
+  const reviewStatus = document.getElementById("reviewStatus");
+  // how far the review has got: every step up to `upTo` shown; -1 = all (the finished review)
+  function showReview(upTo) {
+    const all = upTo < 0;
+    review?.classList.toggle("playing", !all);
+    reviewSteps.forEach((s, k) => s.classList.toggle("shown", all || k <= upTo));
+    const approved = all || reviewSteps[upTo]?.hasAttribute("data-approve");
+    if (reviewStatus) {
+      reviewStatus.textContent = approved ? "In progress" : "Review";
+      reviewStatus.classList.toggle("moving", approved);
+    }
+  }
   function select(tab, { focus = false, scroll = true } = {}) {
     for (const t of tabs) {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
     }
-    const lang = tab.dataset.lang;
-    callLines.forEach((l) => l.classList.toggle("sel", l.dataset.lang === lang));
-    const first = callLines.find((l) => l.dataset.lang === lang);
+    const agent = tab.dataset.agent;
+    callLines.forEach((l) => l.classList.toggle("sel", l.dataset.agent === agent));
+    copies.forEach((c) => { c.hidden = c.dataset.agent !== agent; });
+    if (review && callList) {
+      review.hidden = agent !== "dharma";
+      callList.hidden = agent === "dharma";
+      if (agent === "dharma") showReview(-1);
+    }
+    document.getElementById("panel-call")?.setAttribute("aria-labelledby", tab.id);
+    const first = callLines.find((l) => l.dataset.agent === agent);
     if (scroll && first && callList) callList.scrollTop = Math.max(0, first.offsetTop - callList.offsetTop - 8);
     if (focus) tab.focus();
   }
   const current = () => tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-  // A language the visitor picks (not the demo moving on by itself) is where Play starts.
+  // An agent the visitor picks (not the demo moving on by itself) is where Play starts.
   let onPick = null;
-  const pick = (tab, opts) => { select(tab, opts); onPick?.(tab.dataset.lang); };
+  const pick = (tab, opts) => { select(tab, opts); onPick?.(tab.dataset.agent); };
   document.getElementById("tabPrev")?.addEventListener("click", () => pick(tabs[(current() - 1 + tabs.length) % tabs.length]));
   document.getElementById("tabNext")?.addEventListener("click", () => pick(tabs[(current() + 1) % tabs.length]));
   tabs.forEach((tab, i) => {
@@ -53,8 +76,25 @@
   }
 
 
+  // ---------- the company portal's copy: Board and List switch the view ----------
+  const views = [...document.querySelectorAll(".portal-views [data-view]")];
+  views.forEach((b) => b.addEventListener("click", () => {
+    for (const v of views) {
+      const on = v === b;
+      v.classList.toggle("on", on);
+      v.setAttribute("aria-pressed", String(on));
+      const pane = document.querySelector(`.portal [data-pane="${v.dataset.view}"]`);
+      if (pane) pane.hidden = !on;
+    }
+  }));
+
   // ---------- the demo call ----------
-  const lines = [...document.querySelectorAll("#callLines li")];
+  // the whole story in order: Suno's call, Dharma's review, Sandesh's call
+  const lines = [
+    ...document.querySelectorAll('#callLines li[data-agent="suno"]'),
+    ...reviewSteps,
+    ...document.querySelectorAll('#callLines li[data-agent="sandesh"]'),
+  ];
   const list = document.getElementById("callLines");
   const btn = document.getElementById("playBtn");
   const label = document.getElementById("playLabel");
@@ -66,10 +106,12 @@
 
   function mark(i) {
     lines.forEach((l, j) => l.classList.toggle("now", j === i));
-    const tab = lines[i] && tabs.find((t) => t.dataset.lang === lines[i].dataset.lang);
-    if (tab) select(tab, { scroll: false });
+    const tab = lines[i] && tabs.find((t) => t.dataset.agent === lines[i].dataset.agent);
+    if (tab && tab.getAttribute("aria-selected") !== "true") select(tab, { scroll: false });
     const now = lines[i];
-    if (now) list.scrollTop = Math.max(0, now.offsetTop - list.offsetTop - 60);
+    const step = reviewSteps.indexOf(now);
+    if (step >= 0) showReview(step);
+    else if (now) list.scrollTop = Math.max(0, now.offsetTop - list.offsetTop - 60);
   }
   function setPlaying(on, text) {
     document.querySelector(".tabs")?.classList.toggle("playing", on);
@@ -89,8 +131,11 @@
       btn.removeAttribute("data-ring");
     }
   }
+  // A step of Dharma's review, or a status note, has no voice: it stays on screen for its own
+  // data-ms, long enough to read.
   function playLine(i) {
     return new Promise((resolve) => {
+      if (!lines[i].dataset.audio) { setTimeout(resolve, Number(lines[i].dataset.ms) || 2500); return; }
       audio = new Audio(`voice/demo/${lines[i].dataset.audio}`);
       loading(true);
       audio.addEventListener("playing", () => loading(false), { once: true });
@@ -111,10 +156,10 @@
     mark(-1);
     setPlaying(false, "Play again");
   }
-  // Picking a language moves the demo to that language's first line: while it plays it jumps
-  // there; while it is paused or stopped, Play starts there.
-  onPick = (lang) => {
-    const i = lines.findIndex((l) => l.dataset.lang === lang);
+  // Picking an agent moves the demo to that agent's first line: while it plays it jumps there;
+  // while it is paused or stopped, Play starts there.
+  onPick = (agent) => {
+    const i = lines.findIndex((l) => l.dataset.agent === agent);
     if (i < 0) return;
     const playing = btn.getAttribute("aria-pressed") === "true";
     token++;

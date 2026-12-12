@@ -86,7 +86,7 @@
   /* the petition panel (letter, My letters): lilac paper and faint ruled lines */
   --band-petition: linear-gradient(160deg, #ebe3fd 0%, #f1ecfd 50%, #dfeafe 100%);
   --band-petition-lines: repeating-linear-gradient(transparent 0 27px, rgba(106, 75, 196, 0.12) 27px 28px);
-  --grad-hero: radial-gradient(120% 70% at 85% 105%, #fcc9a8 0%, transparent 55%), radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%), linear-gradient(180deg, #1e5ea7 0%, #3f78cf 30%, #7f8fe6 58%, #b9a8f0 78%, #eac3e6 100%);
+  --grad-hero: radial-gradient(120% 70% at 85% 105%, #fcc9a8 0%, transparent 55%), radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%), linear-gradient(180deg, #1e5ea7 0%, #3a70c4 30%, #7f8fe6 58%, #b9a8f0 78%, #eac3e6 100%);
   --radius-card: 48px;       /* landing bands */
   --radius-full: 999px;
 

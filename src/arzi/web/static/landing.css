@@ -97,7 +97,7 @@ button { font: inherit; color: inherit; }
 .btn-light:hover { background: var(--color-sky); border-color: var(--color-sky); }
 .btn:active { transform: translateY(1px); }
 .link-arrow {
-  display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--color-midnight);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding-bottom: 6px; border-bottom: 1px solid var(--color-midnight);
   font-weight: var(--font-weight-medium); text-decoration: none;
 }
 .link-arrow { transition: color var(--default-transition-duration) var(--default-transition-timing-function), border-color var(--default-transition-duration) var(--default-transition-timing-function); }
@@ -112,14 +112,14 @@ button { font: inherit; color: inherit; }
 }
 .site-header.scrolled { box-shadow: var(--shadow-header); }
 .site-header .container { max-width: 1280px; height: 68px; display: flex; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 5px; text-decoration: none; border-radius: var(--radius-ui-xxs); flex: none; }
+.brand { display: flex; align-items: center; min-height: 40px; gap: 5px; text-decoration: none; border-radius: var(--radius-ui-xxs); flex: none; }
 /* The brand is the wordmark alone (no logo mark): heavy Montserrat, the same type as the closing card.
    Subtle but recognisable: it sits below the hero headline in the hierarchy. */
 .brand span { font-family: Montserrat, var(--font-geist); font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
 .nav-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 /* Hierarchy: logo subtle, navigation secondary, hero headline dominant, description smaller.
    The header's one action is a compact "Try Arzi", the one filled button. */
-.site-header .btn { padding: 8px 14px; font-size: 15px; }
+.site-header .btn { min-height: 40px; padding: 8px 16px; font-size: 15px; }
 
 /* ---------- hero (gradient band, rounded foot, white type, light buttons) ---------- */
 .hero { padding: 16px 12px 0; }
@@ -129,9 +129,14 @@ button { font: inherit; color: inherit; }
   background:
     radial-gradient(120% 70% at 85% 105%, var(--color-peach) 0%, transparent 55%),
     radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%),
-    linear-gradient(180deg, var(--color-cobalt) 0%, #3f78cf 30%, #7f8fe6 58%, var(--color-lavender) 78%, #eac3e6 100%);
+    linear-gradient(180deg, var(--color-cobalt) 0%, #3a70c4 30%, #7f8fe6 58%, var(--color-lavender) 78%, #eac3e6 100%);
 }
-.hero h1 { max-width: 760px; margin: 0 auto; font-size: var(--text-ui-huge); line-height: var(--leading-ui-huge); letter-spacing: var(--tracking-ui-tighter); position: relative; z-index: 3; }
+.hero h1 { max-width: 880px; margin: 0 auto; font-size: var(--text-ui-huge); line-height: var(--leading-ui-huge); letter-spacing: var(--tracking-ui-tighter); position: relative; z-index: 3; }
+/* under the headline: what Arzi does, then the three agents in one quieter line */
+/* each sentence of the headline keeps to itself, so a line never breaks mid-sentence */
+.hero h1 .line { display: inline-block; }
+.hero-sub { max-width: 640px; margin: 24px auto 0; font-size: var(--text-ui-body-lg); line-height: 1.5; color: var(--color-magnolia); position: relative; z-index: 3; }
+.hero-agents { margin: 8px auto 0; font-size: var(--text-ui-body-md); font-weight: var(--font-weight-medium); color: var(--color-magnolia); opacity: 1; position: relative; z-index: 3; }
 /* the story, scattered round the headline and the card in white mist: three depths (d1 far,
    d2 middle, d3 near). Side figures sit in the middle of the margin beside the 1150px card. */
 .hero-scatter { position: absolute; inset: 0; pointer-events: none; --gut: calc((100% - 1150px) / 2); --c: calc(var(--gut) / 2); }
@@ -179,7 +184,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 1365px) { .b-bullhorn, .b-envelope, .b-scrap.s1, .b-scrap.s2 { display: none; } }
 @media (max-width: 1180px) {
   .b-tower { height: 112px; top: 262px; } .b-office { width: 170px; top: 190px; }
-  .b-woman { left: 14%; top: 296px; height: 96px; } .b-trail, .b-letter { display: none; }
+  .b-woman { left: 14%; top: 296px; height: 96px; } .b-trail, .b-letter, .b-scrap.s4 { display: none; }
 }
 /* phones: the village and the office stand below the card, the rest rests */
 @media (max-width: 760px) {
@@ -210,7 +215,10 @@ button { font: inherit; color: inherit; }
     color .2s var(--default-transition-timing-function), border-color .2s var(--default-transition-timing-function);
 }
 .tab:not([aria-selected="true"]):hover, .tab:not([aria-selected="true"]):focus-visible { transform: scale(1.08); background: rgba(252, 251, 248, 0.28); }
-.tab .glyph { font-size: 26px; font-weight: var(--font-weight-medium); line-height: 1; flex: none; }
+.tab .glyph { font-size: 26px; font-weight: var(--font-weight-medium); line-height: 1; flex: none; display: grid; place-items: center; }
+/* each agent's tab carries its icon: Suno the mic, Dharma the scales, Sandesh the phone */
+.tab .glyph .icon { width: 24px; height: 24px; --duo: rgba(252, 251, 248, 0.24); }
+.tab[aria-selected="true"] .glyph .icon { --duo: var(--color-rain); }
 .tab-label, .tab-eq { display: none; }
 /* the chosen language: a white capsule of the same height with its own name */
 .tab[aria-selected="true"] {
@@ -247,13 +255,19 @@ button { font: inherit; color: inherit; }
 .sample { background: var(--color-white); border-radius: var(--radius-ui-lg); box-shadow: var(--shadow-card); padding: 20px; transition: box-shadow .2s var(--default-transition-timing-function), opacity .3s var(--default-transition-timing-function); }
 .sample:hover { box-shadow: var(--shadow-ui-xl), 0 24px 56px -12px rgba(11, 53, 88, 0.22); }
 .sample-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); }
-.sample-head small { color: var(--color-steel); font-weight: var(--font-weight-regular); }
+.sample-head small { color: var(--color-steel); font-size: var(--text-ui-caption); font-weight: var(--font-weight-regular); }
 .art-speak .sample-head { justify-content: center; } /* the demo call: the Play button sits centred above the lines */
 .sample-head:has(> .play[hidden]:only-child) { display: none; } /* scripts off: no button, no empty row */
 .call-lines { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; max-height: 236px; overflow: hidden; }
 .call-lines li { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--radius-ui-md); background: var(--color-smoke); font-size: var(--text-ui-body-sm); transition: background-color .2s, opacity .2s; }
 .call-lines li.arzi { background: var(--color-rain); }
 .call-lines li b { font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); color: var(--color-steel); }
+/* the English meaning under a line said in another language */
+.call-lines li small { font-size: var(--text-ui-caption); line-height: 1.4; color: var(--color-steel); }
+/* Dharma and the support team work on the portal, not on the call: a note, not a voice */
+.call-lines li.note { background: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-ash); }
+.call-lines li.status { background: #e3f3ea; box-shadow: none; color: #067a46; }
+.call-lines li.status b { color: #067a46; }
 .call-lines li.now { box-shadow: inset 0 0 0 2px var(--color-cornflower); }
 .call-lines li:not(.sel) { opacity: 0.5; }
 .call-lines li.sel, .call-lines li.now { opacity: 1; }
@@ -261,7 +275,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .call-lines { scroll-behavior: auto; } }
 .play {
   flex: none; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: var(--radius-ui-lg);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 0; border-radius: var(--radius-ui-lg);
   background: var(--color-midnight); color: var(--color-magnolia); font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); cursor: pointer;
 }
 .play .icon { width: 16px; height: 16px; }
@@ -279,15 +293,81 @@ button { font: inherit; color: inherit; }
 
 /* ---------- section heading ---------- */
 .section { padding: 112px 0 0; }
-/* What Arzi helps with: the kinds of work problem, one card each; the dashed card says more
-   are coming (a new kind replaces it, the grid stays even) */
-.kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.kind { display: grid; gap: 12px; align-content: start; padding: 20px; border-radius: var(--radius-ui-lg); background: var(--color-white); border: 1px solid var(--color-ash); }
-.kind h3 { font-size: var(--text-ui-body-lg); font-weight: 500; line-height: 1.3; color: var(--color-midnight); }
-.kind p { font-size: var(--text-ui-body-sm); line-height: 1.5; color: var(--color-steel); }
-.kind.soon { background: transparent; border-style: dashed; }
-@media (max-width: 960px) { .kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 420px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
+/* What Arzi helps with: each kind of complaint as an employee would say it, in their own script,
+   beside what Arzi files. One white card with hairlines, read like a two-column table. */
+.said { border-radius: var(--radius-card); background: var(--color-white); box-shadow: var(--shadow-card); padding: 16px 40px 32px; }
+.said-head { display: grid; grid-template-columns: minmax(0, 1.2fr) 40px minmax(0, 1fr); gap: 16px; padding: 16px 0; font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); color: var(--color-steel); }
+.said-head span:last-child { grid-column: 3; }
+.said-rows { list-style: none; margin: 0; padding: 0; }
+.said-rows li { display: grid; grid-template-columns: minmax(0, 1.2fr) 40px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px 0; border-top: 1px solid var(--color-ash); }
+.said-quote { display: grid; gap: 4px; justify-items: start; }
+.said-quote > span { padding: 8px 16px; border-radius: 16px 16px 16px 4px; background: var(--color-rain); font-size: var(--text-ui-body-md); line-height: 1.5; }
+.said-quote small { padding-left: 4px; font-size: var(--text-ui-caption); color: var(--color-steel); }
+.said-to { display: grid; place-items: center; color: var(--color-steel); }
+.said-to .icon { width: 18px; height: 18px; }
+.said-kind { display: flex; align-items: center; gap: 12px; }
+.said-kind > span:last-child { display: grid; }
+.said-kind b { font-weight: var(--font-weight-medium); }
+.said-kind small { font-size: var(--text-ui-body-sm); color: var(--color-steel); }
+.said-foot { padding-top: 16px; border-top: 1px solid var(--color-ash); font-size: var(--text-ui-body-sm); color: var(--color-steel); text-align: center; }
+@media (max-width: 760px) {
+  .said { padding: 8px 20px 24px; border-radius: var(--radius-ui-2xl); }
+  .said-head { display: none; }
+  .said-rows li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .said-rows li:first-child { border-top: 0; }
+  .said-to { display: none; }
+}
+
+/* One helpline for every company: a small copy of the company portal's board (the same four
+   columns and status dots as /company), then three numbered points */
+.portal { margin: 0; padding: 24px; border-radius: var(--radius-card); background: var(--color-linen); box-shadow: inset 0 0 0 1px var(--color-ash); }
+.portal-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 0 8px 24px; }
+.portal-name { font-family: Montserrat, var(--font-geist); font-size: 18px; font-weight: 800; letter-spacing: -0.035em; }
+.portal-views { display: inline-flex; gap: 4px; margin-inline: auto; padding: 4px; border-radius: var(--radius-btn-standard); background: var(--color-ash); font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); }
+.portal-views button { min-height: 40px; padding: 4px 16px; border: 0; border-radius: var(--radius-ui-xs); background: transparent; color: var(--color-ramp-neutral-700); font-weight: var(--font-weight-medium); cursor: pointer; transition: background-color .15s var(--default-transition-timing-function), color .15s var(--default-transition-timing-function); }
+.portal-views button:hover { background: rgba(255, 255, 255, .7); color: var(--color-midnight); }
+.portal-views button.on { background: var(--color-white); color: var(--color-midnight); box-shadow: 0 1px 2px rgba(7, 26, 49, .08); }
+/* the same complaints as a list, like the portal's List view */
+.list-view { list-style: none; margin: 0; padding: 0; border-radius: var(--radius-ui-lg); background: var(--color-white); box-shadow: 0 0 0 1px var(--color-ash); }
+.list-view li { display: grid; grid-template-columns: 80px minmax(0, 1fr) 112px 88px; align-items: center; gap: 16px; min-height: 64px; padding: 12px 16px; font-size: var(--text-ui-body-sm); }
+.list-view li + li { border-top: 1px solid var(--color-ash); }
+.list-view .tk-id { margin: 0; }
+.lv-who { display: grid; } .lv-who b { font-weight: var(--font-weight-medium); } .lv-who span { color: var(--color-steel); }
+.lv-status { display: inline-flex; align-items: center; gap: 8px; color: var(--color-ramp-neutral-700); }
+.lv-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #d98a00; }
+.lv-status.waiting::before { background: #6a4bc4; } .lv-status.done::before { background: var(--color-go); } .lv-status.invalid::before { background: #878f99; }
+.lv-amt { text-align: right; font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.portal-line { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; border-radius: 999px; background: #e3f3ea; color: #056a3d; font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.bd-col h3 { display: flex; align-items: center; gap: 8px; padding: 0 4px 12px; font-size: var(--text-ui-body-sm); }
+.bd-col h3::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #d98a00; }
+.bd-col.waiting h3::before { background: #6a4bc4; } .bd-col.done h3::before { background: var(--color-go); } .bd-col.invalid h3::before { background: #878f99; }
+.bd-col h3 span { margin-left: auto; color: var(--color-steel); font-weight: var(--font-weight-regular); }
+.bd-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tk { display: grid; gap: 2px; padding: 12px; border-radius: var(--radius-ui-md); background: var(--color-white); box-shadow: 0 0 0 1px var(--color-ash), 0 4px 12px -6px rgba(11, 53, 88, .12); font-size: var(--text-ui-body-sm); }
+.tk-id { justify-self: start; margin-bottom: 4px; padding: 0 8px; border-radius: 6px; background: var(--color-linen); font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); line-height: 20px; font-variant-numeric: tabular-nums; }
+.tk b { font-weight: var(--font-weight-medium); }
+.tk > span:not(.tk-id) { color: var(--color-steel); }
+.tk em { margin-top: 8px; font-style: normal; font-size: var(--text-ui-body-lg); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.tk-note { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--color-ash); font-style: normal; font-size: var(--text-ui-caption); color: var(--color-ramp-neutral-700); }
+.bd-col.done .tk, .bd-col.invalid .tk { background: rgba(255, 255, 255, .7); }
+.points { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.points li { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 2px solid var(--color-midnight); }
+.points .num { font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); color: var(--color-steel); font-variant-numeric: tabular-nums; }
+.points h3 { font-size: var(--text-ui-h6); line-height: var(--leading-ui-h6); }
+.points p { color: var(--color-steel); line-height: 1.55; }
+.next-up { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 40px; font-size: var(--text-ui-body-sm); font-weight: var(--font-weight-medium); color: var(--color-ramp-neutral-700); }
+@media (max-width: 960px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .points { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+@media (max-width: 560px) {
+  .portal { padding: 16px; border-radius: var(--radius-ui-2xl); }
+  .portal-bar { padding: 0 4px 16px; gap: 12px; }
+  .portal-views { margin-inline: 0 auto; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .list-view li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .list-view .tk-id { grid-column: 1 / -1; justify-self: start; }
+  .lv-status { grid-column: 1; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
 .section-head h2 { font-size: var(--text-ui-h2); line-height: var(--leading-ui-h2); letter-spacing: -1px; }
 .section-head p { margin-top: 16px; color: var(--color-steel); font-size: var(--text-ui-body-lg); }
@@ -402,9 +482,57 @@ button { font: inherit; color: inherit; }
 .live-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-go); }
 .eq { display: flex; align-items: center; gap: 4px; height: 28px; margin-top: 14px; }
 .eq i { width: 4px; height: 100%; border-radius: 2px; background: var(--color-cornflower); transform-origin: center; transform: scaleY(.35); }
-.office-card { display: flex; align-items: center; gap: 14px; width: min(100%, 320px); }
-.office-card small { color: var(--color-steel); font-size: 12px; }
-.office-card p { font-size: 15px; font-weight: var(--font-weight-medium); line-height: 1.35; }
+/* a complaint's way through the board: every status reached, ticked in go green */
+.status-card { width: min(100%, 300px); }
+.status-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; }
+.status-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--color-ash); font-size: var(--text-ui-body-sm); }
+/* Dharma's part of the demo: the review the company's support team sees on its portal */
+.review { display: grid; gap: 12px; margin-top: 16px; }
+.review-card { padding: 16px; border-radius: var(--radius-ui-md); box-shadow: inset 0 0 0 1px var(--color-ash); }
+.review-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.review-id { font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); color: var(--color-steel); }
+.pill { padding: 4px 12px; border-radius: 999px; background: var(--color-linen); color: var(--color-ramp-neutral-700); font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); transition: background-color .2s var(--default-transition-timing-function), color .2s var(--default-transition-timing-function); }
+.pill.moving { background: var(--color-rain); color: var(--color-cobalt); }
+.review-name { margin-top: 8px; font-weight: var(--font-weight-medium); }
+.review-sub { font-size: var(--text-ui-body-sm); color: var(--color-steel); }
+.review-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.review-steps li { display: flex; align-items: flex-start; gap: 12px; padding: 8px 12px; border-radius: var(--radius-ui-md); background: var(--color-smoke); font-size: var(--text-ui-body-sm); line-height: 1.4; }
+.review-steps li > span:last-child { display: grid; gap: 2px; }
+.review-steps b { font-size: var(--text-ui-caption); font-weight: var(--font-weight-medium); color: var(--color-steel); }
+.review-steps .mark { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.review-steps .mark .icon { width: 14px; height: 14px; stroke-width: 2.4; }
+.review-steps .warn .mark { background: #fff4e0; color: #a15c00; }
+.review-steps .good .mark { background: var(--color-go); color: var(--color-white); }
+.review-steps .next .mark { background: var(--color-rain); color: var(--color-cobalt); }
+.review-steps .reading, .review-steps .approve { align-items: center; }
+.approve-btn { flex: none; padding: 8px 12px; border-radius: var(--radius-btn-standard); background: var(--color-midnight); color: var(--color-magnolia); font-weight: var(--font-weight-medium); }
+.review-steps li.now { box-shadow: inset 0 0 0 2px var(--color-cornflower); }
+/* while it plays, a step shows only once Dharma reaches it */
+.review.playing .review-steps li:not(.shown) { display: none; }
+.review.playing .review-steps li.shown { animation: fade-in .3s var(--default-transition-timing-function) both; }
+
+/* Why we built Arzi: three problems, each with its own figure, then the answer */
+.why-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.why-card { display: grid; align-content: start; gap: 8px; padding: 12px 12px 24px; border-radius: var(--radius-ui-2xl); background: var(--color-white); border: 1px solid var(--color-ash); }
+.why-art { display: grid; place-items: end center; height: 240px; margin-bottom: 8px; padding-top: 24px; border-radius: var(--radius-ui-lg); }
+.why-art img { position: relative; z-index: 1; height: 200px; width: auto; filter: drop-shadow(0 8px 16px rgba(7, 26, 49, .16)); }
+.why-card h3, .why-card p { padding-inline: 12px; }
+.why-card h3 { font-size: var(--text-ui-body-lg); line-height: 1.3; }
+.why-card p { font-size: var(--text-ui-body-sm); line-height: 1.5; color: var(--color-steel); }
+.why-answer { margin-top: 24px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); min-height: 320px; overflow: hidden; border-radius: var(--radius-card); background: var(--color-white); box-shadow: var(--shadow-card); }
+.why-answer-copy { display: grid; gap: 16px; align-content: center; padding: 48px 40px; }
+.why-answer-copy h3 { font-size: var(--text-ui-h4); line-height: var(--leading-ui-h4); }
+.why-answer-copy > p { max-width: 36em; color: var(--color-steel); line-height: 1.55; }
+.why-facts { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.why-facts li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--color-linen); color: var(--color-ramp-neutral-700); font-size: var(--text-ui-body-sm); }
+.why-answer-art { display: grid; place-items: end center; padding-top: 32px; }
+.why-answer-art img { position: relative; z-index: 1; height: 264px; width: auto; filter: drop-shadow(0 8px 16px rgba(7, 26, 49, .16)); }
+@media (max-width: 960px) {
+  .why-cards { grid-template-columns: minmax(0, 1fr); }
+  .why-answer { grid-template-columns: minmax(0, 1fr); }
+  .why-answer-art img { height: 224px; }
+}
+@media (max-width: 560px) { .why-answer-copy { padding: 32px 24px; } }
 .art .facts li, .art .rows li { background: transparent; }
 
 @media (prefers-reduced-motion: no-preference) {

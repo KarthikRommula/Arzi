@@ -1,62 +1,22 @@
 [
- {
-  "file": "01-arzi-en.mp3",
-  "speaker": "arzi",
-  "lang": "en",
-  "text": "Hello, I'm Arzi. Tell me what happened, in any language."
- },
- {
-  "file": "02-ramesh-te.mp3",
-  "speaker": "ramesh",
-  "lang": "te",
-  "text": "మార్చి నెలంతా ఉపాధి హామీ పనికి వెళ్లాను. కూలి డబ్బులు ఇంకా రాలేదు."
- },
- {
-  "file": "03-arzi-te.mp3",
-  "speaker": "arzi",
-  "lang": "te",
-  "text": "అర్థమైంది. మీ పేరు, మీ ఊరి పేరు చెబుతారా?"
- },
- {
-  "file": "04-ramesh-hi.mp3",
-  "speaker": "ramesh",
-  "lang": "hi",
-  "text": "मेरा नाम रमेश है, गाँव पेद्दापुरम।"
- },
- {
-  "file": "05-arzi-hi.mp3",
-  "speaker": "arzi",
-  "lang": "hi",
-  "text": "शुक्रिया, रमेश जी। कितने दिन की मज़दूरी बाकी है?"
- },
- {
-  "file": "06-ramesh-ta.mp3",
-  "speaker": "ramesh",
-  "lang": "ta",
-  "text": "இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய்."
- },
- {
-  "file": "07-arzi-ta.mp3",
-  "speaker": "arzi",
-  "lang": "ta",
-  "text": "சரி. உங்கள் பெயர் ரமேஷ், ஊர் பெத்தாபுரம், இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய். இது சரியா?"
- },
- {
-  "file": "08-ramesh-kn.mp3",
-  "speaker": "ramesh",
-  "lang": "kn",
-  "text": "ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ."
- },
- {
-  "file": "09-arzi-kn.mp3",
-  "speaker": "arzi",
-  "lang": "kn",
-  "text": "ಧನ್ಯವಾದ. ನಿಮ್ಮ ಅರ್ಜಿ ಸಿದ್ಧವಾಗಿದೆ. ಇದನ್ನು ಮಂಡಲ ಪರಿಷತ್ ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿಗೆ ಕೊಡಿ."
- },
- {
-  "file": "10-ramesh-en.mp3",
-  "speaker": "ramesh",
-  "lang": "en",
-  "text": "Thank you, Arzi."
- }
+ {"file": "01-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "en", "text": "Namaste, I am Suno. How can I help? You can speak in your comfortable language, that is Telugu, Hindi, English, Kannada, or Tamil.", "en": "Namaste, I am Suno. How can I help? You can speak in your comfortable language, that is Telugu, Hindi, English, Kannada, or Tamil."},
+ {"file": "02-ramesh.mp3", "agent": "suno", "speaker": "ramesh", "lang": "te", "text": "రెండు నెలలుగా నా జీతం ఇవ్వట్లేదు.", "en": "My salary hasn't been paid for two months."},
+ {"file": "03-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "te", "text": "అర్థమైంది. మీ పూర్తి పేరు చెబుతారా?", "en": "I understand. May I have your full name?"},
+ {"file": "04-ramesh.mp3", "agent": "suno", "speaker": "ramesh", "lang": "hi", "text": "रमेश कुमार। मैं एक construction site पर मिस्त्री हूँ।", "en": "Ramesh Kumar. I'm a mason at a construction site."},
+ {"file": "05-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "hi", "text": "धन्यवाद रमेश जी। कुल कितनी salary बाकी है?", "en": "Thank you, Ramesh ji. How much salary is owed in total?"},
+ {"file": "06-ramesh.mp3", "agent": "suno", "speaker": "ramesh", "lang": "ta", "text": "ரெண்டு மாசம் சேர்த்து முப்பத்தாறாயிரம் ரூபாய்.", "en": "₹36,000 for the two months."},
+ {"file": "07-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "ta", "text": "சரி. உங்க பெயர் ரமேஷ் குமார், construction site-ல மேஸ்திரி, ரெண்டு மாச salary, முப்பத்தாறாயிரம் ரூபாய். இது எல்லாம் சரியா?", "en": "Ramesh Kumar, mason at a construction site, two months' salary, ₹36,000. Is all of this right?"},
+ {"file": "08-ramesh.mp3", "agent": "suno", "speaker": "ramesh", "lang": "kn", "text": "ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ.", "en": "Yes, it's all correct."},
+ {"file": "09-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "kn", "text": "ನಿಮ್ಮ letter ready ಆಗಿದೆ. Letter ಅನ್ನು ನಿಮ್ಮ ನಂಬರ್‌ಗೆ SMS ಮಾಡಿದ್ದೀನಿ. ನಿಮ್ಮ complaint number U P 120. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ವಿವರಗಳನ್ನು company support team ಜೊತೆ share ಮಾಡಬಹುದಾ?", "en": "Your letter is ready. I have sent the letter to your number via SMS. Your complaint number is UP 120. May I share your name and details with the company's support team?"},
+ {"file": "10-ramesh.mp3", "agent": "suno", "speaker": "ramesh", "lang": "en", "text": "Yes, please share them.", "en": "Yes, please share them."},
+ {"file": "11-suno.mp3", "agent": "suno", "speaker": "suno", "lang": "en", "text": "Thank you for calling. Take care. Goodbye!", "en": "Thank you for calling. Take care. Goodbye!"},
+ {"file": "12-sandesh.mp3", "agent": "sandesh", "speaker": "sandesh", "lang": "en", "text": "Namaste, I'm Sandesh, calling from your company's support team. Am I speaking with Ramesh Kumar?", "en": "Namaste, I'm Sandesh, calling from your company's support team. Am I speaking with Ramesh Kumar?"},
+ {"file": "13-ramesh.mp3", "agent": "sandesh", "speaker": "ramesh", "lang": "hi", "text": "हाँ, मैं ही हूँ।", "en": "Yes, it's me."},
+ {"file": "14-sandesh.mp3", "agent": "sandesh", "speaker": "sandesh", "lang": "hi", "text": "यह आपकी complaint number U P 120 के बारे में है। इस call में आप जो कहेंगे, support team देखेगी। क्या आप दो मिनट बात कर सकते हैं?", "en": "This is about complaint UP 120. The support team will see what you say on this call. Can you talk for two minutes?"},
+ {"file": "15-ramesh.mp3", "agent": "sandesh", "speaker": "ramesh", "lang": "te", "text": "చెప్పండి.", "en": "Go ahead."},
+ {"file": "16-sandesh.mp3", "agent": "sandesh", "speaker": "sandesh", "lang": "te", "text": "మీ రెండు నెలల salary మీ account లో వేశామని support team చెప్పింది. మీకు నిజంగా డబ్బులు అందాయా?", "en": "The support team says your two months' salary was paid. Did you really receive it?"},
+ {"file": "17-ramesh.mp3", "agent": "sandesh", "speaker": "ramesh", "lang": "kn", "text": "ಹೌದು, ನಿನ್ನೆ ಬಂತು.", "en": "Yes, it came yesterday."},
+ {"file": "18-sandesh.mp3", "agent": "sandesh", "speaker": "sandesh", "lang": "kn", "text": "ನಿಮ್ಮ complaint ಅನ್ನು close ಮಾಡಬಹುದಾ?", "en": "Can the complaint be closed?"},
+ {"file": "19-ramesh.mp3", "agent": "sandesh", "speaker": "ramesh", "lang": "ta", "text": "சரி, close பண்ணுங்க.", "en": "Okay, close it."},
+ {"file": "20-sandesh.mp3", "agent": "sandesh", "speaker": "sandesh", "lang": "ta", "text": "நீங்க ஒத்துக்கிட்டபடி complaint close ஆகும். நேரம் ஒதுக்கி பேசினதுக்கு ரொம்ப நன்றி. உடம்பை பார்த்துக்கோங்க. வணக்கம்!", "en": "The complaint will be closed as you agreed. Thank you for your time. Take care. Goodbye!"}
 ]

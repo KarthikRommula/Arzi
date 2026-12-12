@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **The landing page tells the whole story: Suno, Dharma and Sandesh.** The hero reads "Every
+  Voice Heard. Every Complaint Resolved." (one sentence per line), "Speak in your language. We
+  listen, verify, and follow through." and "Suno listens. Dharma verifies. Sandesh follows up."
+  The language tabs became three agent tabs, and the demo is a new recording of Ramesh Kumar, a
+  mason at a construction site with two months of unpaid salary (no company is named), who switches between all five
+  languages and is answered in each (the English shows under every other line). Suno's call
+  includes the SMS line; Sandesh's call back ends with the complaint closed on his yes. Dharma's
+  part is the support team's portal view: the complaint card, then its review step by step (reading
+  the company's rules, a rule that may be broken, details complete, the suggested next step, the
+  support team's approval, the status moving to In progress), driven by the same Play button.
+  Twenty lines recorded with `scripts/generate_demo_voice.py` (Suno in Kavitha's voice, Sandesh in
+  Shubh's, Ramesh in Tarun's); the ten old ones are gone.
+  "What Arzi helps with" is now "What employees say / What Arzi files": each kind of complaint as
+  an employee would say it, in one of the five scripts with its English, beside the complaint it
+  becomes. "One helpline for every company" shows a small copy of the company portal (no real company's
+  data: "Your company", made-up complaints, the helpline masked as 080 •••• 4500) whose Board and
+  List buttons switch between the four status columns and a list, then three numbered points and "Next: government grievance portals". "Why we built
+  Arzi" has three problems, each with an Open Peeps figure in navy ink given one of the library's
+  own worried faces (`img/peeps/why-*.svg`, CC0), then "So we made it one phone call". The four
+  steps are phone-only, the first now says "Your name stays private unless you say yes", and the
+  last is "Follow up" (its badge sits bottom right like the others); "worker" is now "employee"
+  throughout. Responsive pass at 320, 360, 390, 414, 768, 1024, 1280, 1440 and 1920px: no sideways
+  scroll, no art over text (a loose page hides under 1180px), no text under 12px, every link and
+  button at least 40px. The hero gradient's 30% stop is deepened to `#3a70c4` so the lines under
+  the headline reach 4.5:1 (4.81:1 or better at every width).
+
+- **Suno says the letter went by SMS on the company helpline too.** On the phone line it said only
+  "Your letter is ready. Your complaint number is UP 112."; the "I have sent the letter to your
+  number via SMS" sentence was said on the website's calls alone. It now comes between the two
+  (`say_complaint_registered`). The SMS itself is still not sent during a call.
+
 - **Sandesh's goodbye is heard again.** On a real call (UP-112) Sandesh spoke "I will send your
   answer to the support team" and hung up without the farewell: it had put a sentence in its reply
   and the farewell only in the end call's `end_message`, and Sarvam speaks the reply and drops the

@@ -199,7 +199,10 @@ def test_a_registered_employee_from_the_call_to_the_fix(arzi: Arzi) -> None:
     assert "fifty-four thousand" in said and "4 months" in said
     assert "Karthik" not in said and "Miyapur" not in said and "SC-1042" not in said
     assert "Call create_letter" in arzi.say("confirm_details", correct="true")
-    assert arzi.say("create_letter") == "Your letter is ready. Your complaint number is U P 101."
+    assert arzi.say("create_letter") == (
+        "Your letter is ready. I have sent the letter to your number via SMS. "
+        "Your complaint number is U P 101."
+    )
     assert "kept private" in arzi.say("set_privacy", share="false")
     letter = arzi.say("read_letter")
     for part in ("Karthik Rommula", "SC-1042", "Miyapur", "Sitara Constructions", "54,000"):

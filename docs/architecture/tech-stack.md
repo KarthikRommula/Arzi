@@ -18,7 +18,7 @@ Diagram: [tech-stack.html](diagrams/tech-stack.html). How the parts work togethe
 | **DynamoDB** (via **boto3**) | Users and calls, keyed by phone number; a company's complaints under `COMPANY#<id>` | `src/arzi/calls/store.py`, table from `infra/arzi-calls.yaml` |
 | **HTML, CSS, JavaScript** | The landing page, the app and the history pages, no framework | `src/arzi/web/static/` |
 | **Geist and Noto Sans (Google Fonts)** | Geist for all Latin text; Noto Sans for Telugu, Hindi, Tamil and Kannada | `landing.css`, `styles.css` |
-| **Bulbul demo recordings** | The landing page's demo call (10 MP3 lines, Arzi in Kavitha's voice) | `src/arzi/web/static/voice/demo/` |
+| **Bulbul demo recordings** | The landing page's demo (20 MP3 lines from Suno's call and Sandesh's call back: Suno in Kavitha's voice, Sandesh in Shubh's, Ramesh in Tarun's; `scripts/generate_demo_voice.py`) | `src/arzi/web/static/voice/demo/` |
 | **html2pdf.js** | Saves a letter as a PDF in the browser | `src/arzi/web/static/app.html` (the letter screen and History) |
 | **ApexCharts 8.10** | The Admin portal's charts (plain JavaScript, from jsDelivr with an integrity hash) | `src/arzi/web/static/admin.html`, `admin.js` |
 | **Recorded voice** | The guide, language names and spoken error lines as MP3 files (Sarvam Bulbul, recorded once); only a letter is spoken live (never these phrases) | `src/arzi/web/static/voice/ui`, `scripts/generate_ui_voice.py`, `sound.js` |

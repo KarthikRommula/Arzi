@@ -51,7 +51,8 @@ async def test_a_phone_letter_becomes_a_complaint_and_its_number_is_said() -> No
     service, desk = make()
     said = await write_letter(service)
     assert "U P 101" in said
-    assert "SMS" not in said and "can see" not in said  # who sees it is the caller's choice
+    assert "I have sent the letter to your number via SMS" in said
+    assert "can see" not in said  # who sees it is the caller's choice
     (c,) = await desk.complaints()
     assert (c.complaint_id, c.phone, c.name) == ("UP-101", PHONE, "Ramesh Kumar")
     assert (c.identity, c.privacy) == ("unidentified", "private")

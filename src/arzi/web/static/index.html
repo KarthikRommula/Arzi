@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Arzi: your complaint, written as a formal petition</title>
-  <meta name="description" content="Speak in Telugu, Hindi, Tamil, Kannada or English. Arzi writes the formal petition and tells you where to take it.">
+  <title>Arzi: every voice heard, every complaint resolved</title>
+  <meta name="description" content="Speak in Telugu, Hindi, Tamil, Kannada or English. Suno listens, Dharma verifies, Sandesh follows up until the complaint is resolved.">
   <meta name="theme-color" content="#fcfbf8">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="data:,">
@@ -20,6 +20,7 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
     <symbol id="i-letter" viewBox="0 0 24 24"><path d="M6 2h9l4 4v16H6z"/><path d="M14 2v5h5M9 12h7M9 16h7"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
@@ -110,7 +111,7 @@
     <section class="hero" aria-labelledby="heroTitle">
       <div class="hero-band">
         <!-- the story, scattered round the headline and the card: the village speaks (top left),
-             workers wait at the sides, the petition travels to the office (top right) -->
+             employees wait at the sides, the petition travels to the office (top right) -->
         <div class="hero-scatter" aria-hidden="true">
           <svg class="bit b-trail" viewBox="0 0 1000 380" preserveAspectRatio="none"><path d="M238 346C262 300 262 236 232 196C200 152 168 90 290 44S650 10 766 70"/><path d="M806 96Q884 58 898 172"/></svg>
           <svg class="bit b-hills" viewBox="0 0 1000 90" preserveAspectRatio="none"><path d="M0 90V52C80 30 170 30 260 46S440 64 540 44S740 22 840 40S960 58 1000 44V90Z"/></svg>
@@ -129,27 +130,37 @@
           <img class="bit ink b-scrap s3" src="img/art/document.svg" alt="" width="60" height="60" loading="lazy" decoding="async">
           <img class="bit ink b-scrap s4" src="img/art/document.svg" alt="" width="60" height="60" loading="lazy" decoding="async">
         </div>
-        <h1 id="heroTitle">Your complaint, written as a formal petition.</h1>
+        <h1 id="heroTitle"><span class="line">Every Voice Heard.</span> <span class="line">Every Complaint Resolved.</span></h1>
+        <p class="hero-sub">Speak in your language. We listen, verify, and follow through.</p>
+        <p class="hero-agents">Suno listens. Dharma verifies. Sandesh follows up.</p>
 
         <div class="tabs-row">
-        <button class="tab-step" type="button" id="tabPrev" aria-label="Previous"><svg class="icon"><use href="#i-chev-left"/></svg></button>
-        <div class="tabs" role="tablist" aria-label="Languages in the call">
-          <button class="tab" role="tab" id="tab-en" data-lang="en" aria-controls="panel-call" aria-selected="true"><span class="glyph" aria-hidden="true">A</span><span class="tab-label" aria-hidden="true">English</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">English</span></button>
-          <button class="tab" role="tab" id="tab-te" data-lang="te" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="te" aria-hidden="true">అ</span><span class="tab-label" lang="te" aria-hidden="true">తెలుగు</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Telugu</span></button>
-          <button class="tab" role="tab" id="tab-hi" data-lang="hi" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="hi" aria-hidden="true">अ</span><span class="tab-label" lang="hi" aria-hidden="true">हिन्दी</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Hindi</span></button>
-          <button class="tab" role="tab" id="tab-ta" data-lang="ta" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="ta" aria-hidden="true">அ</span><span class="tab-label" lang="ta" aria-hidden="true">தமிழ்</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Tamil</span></button>
-          <button class="tab" role="tab" id="tab-kn" data-lang="kn" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" lang="kn" aria-hidden="true">ಅ</span><span class="tab-label" lang="kn" aria-hidden="true">ಕನ್ನಡ</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Kannada</span></button>
+        <button class="tab-step" type="button" id="tabPrev" aria-label="Previous agent"><svg class="icon"><use href="#i-chev-left"/></svg></button>
+        <div class="tabs" role="tablist" aria-label="Arzi's three agents">
+          <button class="tab" role="tab" id="tab-suno" data-agent="suno" aria-controls="panel-call" aria-selected="true"><span class="glyph" aria-hidden="true"><svg class="icon"><use href="#d-speak"/></svg></span><span class="tab-label" aria-hidden="true">Suno</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Suno, listens</span></button>
+          <button class="tab" role="tab" id="tab-dharma" data-agent="dharma" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" aria-hidden="true"><svg class="icon"><use href="#d-scale"/></svg></span><span class="tab-label" aria-hidden="true">Dharma</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Dharma, verifies</span></button>
+          <button class="tab" role="tab" id="tab-sandesh" data-agent="sandesh" aria-controls="panel-call" aria-selected="false" tabindex="-1"><span class="glyph" aria-hidden="true"><svg class="icon"><use href="#d-call"/></svg></span><span class="tab-label" aria-hidden="true">Sandesh</span><span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab-name">Sandesh, follows up</span></button>
         </div>
-        <button class="tab-step" type="button" id="tabNext" aria-label="Next"><svg class="icon"><use href="#i-chev-right"/></svg></button>
+        <button class="tab-step" type="button" id="tabNext" aria-label="Next agent"><svg class="icon"><use href="#i-chev-right"/></svg></button>
         </div>
 
         <div class="feature-card">
-          <div class="panel" role="tabpanel" id="panel-call" aria-labelledby="tab-en">
-            <div class="panel-copy">
-              <span class="chip"></span>See How Arzi Works
-              <h2>Speak in your native language</h2>
-              <p>Ramesh asks for his unpaid wages and changes language every time he speaks. Arzi follows him, line by line. Pick a language above to see its part of the call.</p>
-              <a class="link-arrow" href="/app">Try it now<svg class="icon"><use href="#i-arrow"/></svg></a>
+          <div class="panel" role="tabpanel" id="panel-call" aria-labelledby="tab-suno">
+            <div class="panel-copy" data-agent="suno">
+              <span class="chip">Ramesh's complaint · 1 of 3</span>
+              <h2>Suno listens</h2>
+              <p>Ramesh calls his company's helpline and speaks Telugu. Suno asks one question at a time, reads every detail back, writes the letter and texts him the link.</p>
+              <a class="link-arrow" href="tel:+918064274500">Call the helpline: 080 6427 4500<svg class="icon"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="panel-copy" data-agent="dharma" hidden>
+              <span class="chip">Ramesh's complaint · 2 of 3</span>
+              <h2>Dharma verifies</h2>
+              <p>Dharma reads the complaint against the company's own rules, says what may be wrong and what is missing, and suggests the next step. The support team decides.</p>
+            </div>
+            <div class="panel-copy" data-agent="sandesh" hidden>
+              <span class="chip">Ramesh's complaint · 3 of 3</span>
+              <h2>Sandesh follows up</h2>
+              <p>Once the support team approves, Sandesh calls the employee to ask for missing details or to check the problem is fixed. Only the employee's yes closes a complaint.</p>
             </div>
             <div class="panel-visual art art-speak">
               <span class="art-motif" aria-hidden="true"></span>
@@ -158,17 +169,44 @@
                   <button class="play" id="playBtn" type="button" aria-pressed="false" hidden><span class="loader" aria-hidden="true"></span><svg class="icon play-icon"><use href="#i-play"/></svg><span id="playLabel">Play</span></button>
                 </div>
                 <ol class="call-lines" id="callLines">
-                  <li data-lang="en" class="arzi" data-audio="01-arzi-en.mp3"><b>Arzi · English</b>Hello, I’m Arzi. Tell me what happened, in any language.</li>
-                  <li data-lang="te" data-audio="02-ramesh-te.mp3"><b>Ramesh · Telugu</b><span lang="te">మార్చి నెలంతా ఉపాధి హామీ పనికి వెళ్లాను. కూలి డబ్బులు ఇంకా రాలేదు.</span></li>
-                  <li data-lang="te" class="arzi" data-audio="03-arzi-te.mp3"><b>Arzi · Telugu</b><span lang="te">అర్థమైంది. మీ పేరు, మీ ఊరి పేరు చెబుతారా?</span></li>
-                  <li data-lang="hi" data-audio="04-ramesh-hi.mp3"><b>Ramesh · Hindi</b><span lang="hi">मेरा नाम रमेश है, गाँव पेद्दापुरम।</span></li>
-                  <li data-lang="hi" class="arzi" data-audio="05-arzi-hi.mp3"><b>Arzi · Hindi</b><span lang="hi">शुक्रिया, रमेश जी। कितने दिन की मज़दूरी बाकी है?</span></li>
-                  <li data-lang="ta" data-audio="06-ramesh-ta.mp3"><b>Ramesh · Tamil</b><span lang="ta">இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய்.</span></li>
-                  <li data-lang="ta" class="arzi" data-audio="07-arzi-ta.mp3"><b>Arzi · Tamil</b><span lang="ta">சரி. உங்கள் பெயர் ரமேஷ், ஊர் பெத்தாபுரம், இருபத்தி நான்கு நாள் கூலி, சுமார் ஆறாயிரம் ரூபாய். இது சரியா?</span></li>
-                  <li data-lang="kn" data-audio="08-ramesh-kn.mp3"><b>Ramesh · Kannada</b><span lang="kn">ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ.</span></li>
-                  <li data-lang="kn" class="arzi" data-audio="09-arzi-kn.mp3"><b>Arzi · Kannada</b><span lang="kn">ಧನ್ಯವಾದ. ನಿಮ್ಮ ಅರ್ಜಿ ಸಿದ್ಧವಾಗಿದೆ. ಇದನ್ನು ಮಂಡಲ ಪರಿಷತ್ ಅಭಿವೃದ್ಧಿ ಅಧಿಕಾರಿಗೆ ಕೊಡಿ.</span></li>
-                  <li data-lang="en" data-audio="10-ramesh-en.mp3"><b>Ramesh · English</b>Thank you, Arzi.</li>
+                  <li data-agent="suno" class="arzi" data-audio="01-suno.mp3"><b>Suno · English</b>Namaste, I am Suno. How can I help? You can speak in your comfortable language, that is Telugu, Hindi, English, Kannada, or Tamil.</li>
+                  <li data-agent="suno" data-audio="02-ramesh.mp3"><b>Ramesh · Telugu</b><span lang="te">రెండు నెలలుగా నా జీతం ఇవ్వట్లేదు.</span><small>My salary hasn't been paid for two months.</small></li>
+                  <li data-agent="suno" class="arzi" data-audio="03-suno.mp3"><b>Suno · Telugu</b><span lang="te">అర్థమైంది. మీ పూర్తి పేరు చెబుతారా?</span><small>I understand. May I have your full name?</small></li>
+                  <li data-agent="suno" data-audio="04-ramesh.mp3"><b>Ramesh · Hindi</b><span lang="hi">रमेश कुमार। मैं एक construction site पर मिस्त्री हूँ।</span><small>Ramesh Kumar. I'm a mason at a construction site.</small></li>
+                  <li data-agent="suno" class="arzi" data-audio="05-suno.mp3"><b>Suno · Hindi</b><span lang="hi">धन्यवाद रमेश जी। कुल कितनी salary बाकी है?</span><small>Thank you, Ramesh ji. How much salary is owed in total?</small></li>
+                  <li data-agent="suno" data-audio="06-ramesh.mp3"><b>Ramesh · Tamil</b><span lang="ta">ரெண்டு மாசம் சேர்த்து முப்பத்தாறாயிரம் ரூபாய்.</span><small>₹36,000 for the two months.</small></li>
+                  <li data-agent="suno" class="arzi" data-audio="07-suno.mp3"><b>Suno · Tamil</b><span lang="ta">சரி. உங்க பெயர் ரமேஷ் குமார், construction site-ல மேஸ்திரி, ரெண்டு மாச salary, முப்பத்தாறாயிரம் ரூபாய். இது எல்லாம் சரியா?</span><small>Ramesh Kumar, mason at a construction site, two months' salary, ₹36,000. Is all of this right?</small></li>
+                  <li data-agent="suno" data-audio="08-ramesh.mp3"><b>Ramesh · Kannada</b><span lang="kn">ಹೌದು, ಎಲ್ಲಾ ಸರಿ ಇದೆ.</span><small>Yes, it's all correct.</small></li>
+                  <li data-agent="suno" class="arzi" data-audio="09-suno.mp3"><b>Suno · Kannada</b><span lang="kn">ನಿಮ್ಮ letter ready ಆಗಿದೆ. Letter ಅನ್ನು ನಿಮ್ಮ ನಂಬರ್‌ಗೆ SMS ಮಾಡಿದ್ದೀನಿ. ನಿಮ್ಮ complaint number U P 120. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ವಿವರಗಳನ್ನು company support team ಜೊತೆ share ಮಾಡಬಹುದಾ?</span><small>Your letter is ready. I have sent the letter to your number via SMS. Your complaint number is UP 120. May I share your name and details with the company's support team?</small></li>
+                  <li data-agent="suno" data-audio="10-ramesh.mp3"><b>Ramesh · English</b>Yes, please share them.</li>
+                  <li data-agent="suno" class="arzi" data-audio="11-suno.mp3"><b>Suno · English</b>Thank you for calling. Take care. Goodbye!</li>
+                  <li data-agent="sandesh" class="arzi" data-audio="12-sandesh.mp3"><b>Sandesh · English</b>Namaste, I'm Sandesh, calling from your company's support team. Am I speaking with Ramesh Kumar?</li>
+                  <li data-agent="sandesh" data-audio="13-ramesh.mp3"><b>Ramesh · Hindi</b><span lang="hi">हाँ, मैं ही हूँ।</span><small>Yes, it's me.</small></li>
+                  <li data-agent="sandesh" class="arzi" data-audio="14-sandesh.mp3"><b>Sandesh · Hindi</b><span lang="hi">यह आपकी complaint number U P 120 के बारे में है। इस call में आप जो कहेंगे, support team देखेगी। क्या आप दो मिनट बात कर सकते हैं?</span><small>This is about complaint UP 120. The support team will see what you say on this call. Can you talk for two minutes?</small></li>
+                  <li data-agent="sandesh" data-audio="15-ramesh.mp3"><b>Ramesh · Telugu</b><span lang="te">చెప్పండి.</span><small>Go ahead.</small></li>
+                  <li data-agent="sandesh" class="arzi" data-audio="16-sandesh.mp3"><b>Sandesh · Telugu</b><span lang="te">మీ రెండు నెలల salary మీ account లో వేశామని support team చెప్పింది. మీకు నిజంగా డబ్బులు అందాయా?</span><small>The support team says your two months' salary was paid. Did you really receive it?</small></li>
+                  <li data-agent="sandesh" data-audio="17-ramesh.mp3"><b>Ramesh · Kannada</b><span lang="kn">ಹೌದು, ನಿನ್ನೆ ಬಂತು.</span><small>Yes, it came yesterday.</small></li>
+                  <li data-agent="sandesh" class="arzi" data-audio="18-sandesh.mp3"><b>Sandesh · Kannada</b><span lang="kn">ನಿಮ್ಮ complaint ಅನ್ನು close ಮಾಡಬಹುದಾ?</span><small>Can the complaint be closed?</small></li>
+                  <li data-agent="sandesh" data-audio="19-ramesh.mp3"><b>Ramesh · Tamil</b><span lang="ta">சரி, close பண்ணுங்க.</span><small>Okay, close it.</small></li>
+                  <li data-agent="sandesh" class="arzi" data-audio="20-sandesh.mp3"><b>Sandesh · Tamil</b><span lang="ta">நீங்க ஒத்துக்கிட்டபடி complaint close ஆகும். நேரம் ஒதுக்கி பேசினதுக்கு ரொம்ப நன்றி. உடம்பை பார்த்துக்கோங்க. வணக்கம்!</span><small>The complaint will be closed as you agreed. Thank you for your time. Take care. Goodbye!</small></li>
+                  <li data-agent="sandesh" class="note status" data-ms="2500"><b>Status</b>UP-120 is Done: Ramesh said yes.</li>
                 </ol>
+                <!-- Dharma works on the company's portal, not on a call: its part is the review a
+                     support team sees, step by step (each step's data-ms is how long it shows) -->
+                <div class="review" id="dharmaView" hidden>
+                  <div class="review-card">
+                    <div class="review-top"><span class="review-id">UP-120</span><span class="pill" id="reviewStatus">Review</span></div>
+                    <p class="review-name">Ramesh Kumar</p>
+                    <p class="review-sub">Unpaid wages · ₹36,000 · 2 months</p>
+                  </div>
+                  <ol class="review-steps">
+                    <li data-agent="dharma" data-step data-ms="2200" class="reading"><span class="tile t-blue sm" aria-hidden="true"><svg class="icon"><use href="#d-scale"/></svg></span><span>Dharma is reading the complaint against the company's rules</span></li>
+                    <li data-agent="dharma" data-step data-ms="2400" class="warn"><span class="mark" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></span><span><b>May break a rule</b>Salary is paid by the 7th of each month</span></li>
+                    <li data-agent="dharma" data-step data-ms="2200" class="good"><span class="mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><span><b>Details complete</b>Name, company, months and amount are all there</span></li>
+                    <li data-agent="dharma" data-step data-ms="2600" class="next"><span class="mark" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><span><b>Suggested next step</b>Pay the salary, then ask Sandesh to confirm with Ramesh</span></li>
+                    <li data-agent="dharma" data-step data-ms="2400" data-approve class="approve"><span class="approve-btn">Approve call</span><span>Support team approved. UP-120 is now In progress.</span></li>
+                  </ol>
+                </div>
               </div>
             </div>
           </div>
@@ -180,49 +218,92 @@
       <div class="container">
         <div class="section-head">
           <h2 id="helpsTitle">What Arzi helps with</h2>
+          <p>Employees say it their way. Arzi files it as a complaint the company can act on.</p>
         </div>
-        <ul class="kinds">
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-wage"/></svg></span><h3>Unpaid wages</h3><p>Salary or daily wages not paid.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-exit"/></svg></span><h3>Fired without notice</h3><p>Removed from the job with no notice or dues.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-fund"/></svg></span><h3>PF / ESI not deposited</h3><p>Cut from your salary, never paid in.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-aid"/></svg></span><h3>Injury at work</h3><p>Hurt on the job, no treatment or compensation.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-scale"/></svg></span><h3>Underpaid or no overtime</h3><p>Paid less than due, or extra hours not paid.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-history"/></svg></span><h3>Pension delay</h3><p>A retired worker's pension late or stopped.</p></li>
-          <li class="kind"><span class="tile t-orange lg" aria-hidden="true"><svg class="icon"><use href="#d-work"/></svg></span><h3>Other problems at work</h3><p>Anything else that went wrong at your workplace.</p></li>
-          <li class="kind soon"><span class="tile t-teal lg" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span><h3>More coming soon</h3><p>More kinds of work problems are on the way.</p></li>
-        </ul>
+        <div class="said">
+          <div class="said-head" aria-hidden="true"><span>What employees say</span><span>What Arzi files</span></div>
+          <ul class="said-rows">
+            <li><p class="said-quote"><span lang="te">“రెండు నెలలుగా జీతం రాలేదు.”</span><small>Telugu · No salary for two months.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-wage"/></svg></span><span><b>Unpaid wages</b><small>Salary or daily wages not paid</small></span></p></li>
+            <li><p class="said-quote"><span lang="hi">“बिना नोटिस के नौकरी से निकाल दिया।”</span><small>Hindi · They let me go without notice.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-exit"/></svg></span><span><b>Fired without notice</b><small>Removed with no notice or dues</small></span></p></li>
+            <li><p class="said-quote"><span lang="ta">“சம்பளத்துல PF பிடிக்கிறாங்க, ஆனா கட்டலை.”</span><small>Tamil · PF is cut from my salary but never paid in.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-fund"/></svg></span><span><b>PF / ESI not deposited</b><small>Cut from salary, never paid in</small></span></p></li>
+            <li><p class="said-quote"><span lang="kn">“ಕೆಲಸದಲ್ಲಿ ಗಾಯ ಆಯ್ತು, ಯಾರೂ ಸಹಾಯ ಮಾಡಲಿಲ್ಲ.”</span><small>Kannada · I got hurt at work and no one helped.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-aid"/></svg></span><span><b>Injury at work</b><small>No treatment or compensation</small></span></p></li>
+            <li><p class="said-quote"><span>“I work twelve hours but get paid for eight.”</span><small>English</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-scale"/></svg></span><span><b>Underpaid or no overtime</b><small>Paid less, or extra hours unpaid</small></span></p></li>
+            <li><p class="said-quote"><span lang="hi">“छह महीने से पेंशन नहीं आई।”</span><small>Hindi · My pension hasn't come for six months.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-history"/></svg></span><span><b>Pension delay</b><small>A retired employee's pension late or stopped</small></span></p></li>
+            <li><p class="said-quote"><span lang="te">“సైట్‌లో తాగడానికి నీళ్లు కూడా లేవు.”</span><small>Telugu · There isn't even drinking water at the site.</small></p><span class="said-to" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span><p class="said-kind"><span class="tile t-orange" aria-hidden="true"><svg class="icon"><use href="#d-work"/></svg></span><span><b>Other problems at work</b><small>Anything else wrong at the workplace</small></span></p></li>
+          </ul>
+          <p class="said-foot">More kinds of complaint are on the way.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="companies" aria-labelledby="companiesTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="companiesTitle">One helpline for every company</h2>
+          <p>Each company gets its own number, its own rules and a portal for its support team.</p>
+        </div>
+        <figure class="portal">
+          <div class="portal-bar">
+            <span class="portal-name">Your company</span>
+            <span class="portal-views" role="group" aria-label="View">
+              <button type="button" class="on" data-view="board" aria-pressed="true">Board</button>
+              <button type="button" data-view="list" aria-pressed="false">List</button>
+            </span>
+            <span class="portal-line"><span class="tile t-green sm" aria-hidden="true"><svg class="icon"><use href="#d-call"/></svg></span><span aria-label="Helpline, number hidden">080 •••• 4500</span></span>
+          </div>
+          <div class="board" data-pane="board">
+              <div class="bd-col open"><h3>Review<span>2</span></h3><ul><li class="tk"><span class="tk-id">UP-121</span><b>Anita Rao</b><span>Unpaid wages</span><em>₹18,000</em></li><li class="tk"><span class="tk-id">PF-104</span><b>Private</b><span>PF / ESI not deposited</span><em>₹9,600</em></li></ul></div>
+              <div class="bd-col waiting"><h3>In progress<span>1</span></h3><ul><li class="tk"><span class="tk-id">UP-120</span><b>Ramesh Kumar</b><span>Unpaid wages</span><em>₹36,000</em><i class="tk-note">Call approved</i></li></ul></div>
+              <div class="bd-col done"><h3>Done<span>1</span></h3><ul><li class="tk"><span class="tk-id">IN-102</span><b>Lakshmi Devi</b><span>Injury at work</span><i class="tk-note">Employee said yes</i></li></ul></div>
+              <div class="bd-col invalid"><h3>Not valid<span>1</span></h3><ul><li class="tk"><span class="tk-id">OT-103</span><b>Suresh B</b><span>Other problem at work</span><i class="tk-note">Employee said yes</i></li></ul></div>
+          </div>
+          <ul class="list-view" data-pane="list" hidden>
+              <li><span class="tk-id">UP-121</span><span class="lv-who"><b>Anita Rao</b><span>Unpaid wages</span></span><span class="lv-status open">Review</span><span class="lv-amt">₹18,000</span></li>
+              <li><span class="tk-id">PF-104</span><span class="lv-who"><b>Private</b><span>PF / ESI not deposited</span></span><span class="lv-status open">Review</span><span class="lv-amt">₹9,600</span></li>
+              <li><span class="tk-id">UP-120</span><span class="lv-who"><b>Ramesh Kumar</b><span>Unpaid wages</span></span><span class="lv-status waiting">In progress</span><span class="lv-amt">₹36,000</span></li>
+              <li><span class="tk-id">IN-102</span><span class="lv-who"><b>Lakshmi Devi</b><span>Injury at work</span></span><span class="lv-status done">Done</span><span class="lv-amt">–</span></li>
+              <li><span class="tk-id">OT-103</span><span class="lv-who"><b>Suresh B</b><span>Other problem at work</span></span><span class="lv-status invalid">Not valid</span><span class="lv-amt">–</span></li>
+          </ul>
+          <figcaption class="sr-only">An example of a company's complaint board, with complaints under Review, In progress, Done and Not valid.</figcaption>
+        </figure>
+        <ol class="points">
+          <li><span class="num">01</span><h3>Its own number</h3><p>Employees call the company's helpline, and Suno answers in their language.</p></li>
+          <li><span class="num">02</span><h3>Its own rules</h3><p>Dharma reads every complaint against the company's rules and says what is missing.</p></li>
+          <li><span class="num">03</span><h3>Staff approve, employees close</h3><p>Every call back needs a yes from staff. Only the employee's yes closes a complaint.</p></li>
+        </ol>
+        <p class="next-up"><span class="tile t-teal sm" aria-hidden="true"><svg class="icon"><use href="#i-plus"/></svg></span>Next: government grievance portals</p>
       </div>
     </section>
 
     <section class="section" id="how" aria-labelledby="howTitle">
       <div class="container">
         <div class="section-head">
-          <h2 id="howTitle">From your words to a petition</h2>
-          <p>The same four steps on a phone call or on this website.</p>
+          <h2 id="howTitle">How it works for an employee</h2>
+          <p>Four steps, all on one phone call. Any phone works.</p>
         </div>
         <div class="steps">
           <article class="step">
             <div class="step-copy">
               <h3>Speak</h3>
-              <p>Call Arzi, or tap the mic on the website, and say what happened.</p>
+              <p>Call your company's helpline and say what happened, in your own language.</p>
               <ul class="checklist">
-                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-call"/></svg></span>Any phone works, even a basic one</li>
-                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-langs"/></svg></span>Five languages, mixed as you like</li>
-                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speak"/></svg></span>One question at a time</li>
+                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-call"/></svg></span>No smartphone needed. A simple phone is enough</li>
+                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-langs"/></svg></span>Telugu, Hindi, Tamil, Kannada or English</li>
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Your name stays private unless you say yes</li>
               </ul>
             </div>
             <div class="step-visual art art-speak">
               <span class="art-motif" aria-hidden="true"></span>
-              <div class="sample listen-card"><div class="sample-head"><span class="row-l"><span class="tile t-blue sm"><svg class="icon"><use href="#d-speak"/></svg></span>Arzi</span><small class="live-dot">Listening</small></div><p class="say">Hello, I’m Arzi. Tell me what happened, in any language.</p><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+              <div class="sample listen-card"><div class="sample-head"><span class="row-l"><span class="tile t-blue sm"><svg class="icon"><use href="#d-speak"/></svg></span>Suno</span><small class="live-dot">Listening</small></div><p class="say">Namaste, I am Suno. How can I help?</p><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
             </div>
           </article>
           <article class="step">
             <div class="step-copy">
               <h3>Confirm</h3>
-              <p>Arzi reads your name, place and problem back to you before anything is written.</p>
+              <p>Suno reads your name, company and problem back to you before anything is written.</p>
               <ul class="checklist">
                 <li><span class="dot tile t-green"><svg class="icon"><use href="#d-check"/></svg></span>Every detail read back</li>
-                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Say what is wrong, it is fixed</li>
+                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>If something is wrong, just say so</li>
                 <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Nothing written before your yes</li>
               </ul>
             </div>
@@ -230,42 +311,85 @@
               <span class="art-motif" aria-hidden="true"></span>
               <span class="float f2 seal" aria-hidden="true"><svg class="icon"><use href="#d-check"/></svg>Confirmed</span>
               <div class="sample"><div class="sample-head"><span>Is this right?</span><small>Example</small></div>
-                <ul class="facts"><li><span>Name</span><span>Ramesh</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li><li><span>Village</span><span>Peddapuram</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li></ul></div>
+                <ul class="facts"><li><span>Name</span><span>Ramesh Kumar</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li><li><span>Work</span><span>Mason, construction site</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li><li><span>Owed</span><span>₹36,000</span><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span></li></ul></div>
             </div>
           </article>
           <article class="step">
             <div class="step-copy">
-              <h3>Write</h3>
-              <p>Arzi writes a formal petition from only what you said and confirmed.</p>
+              <h3>Letter</h3>
+              <p>Suno writes a formal letter from only what you said, and texts you the link.</p>
               <ul class="checklist">
                 <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-letter"/></svg></span>In clear, formal English</li>
-                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Only your facts, nothing added</li>
-                <li><span class="dot tile t-blue"><svg class="icon"><use href="#d-speaker"/></svg></span>Read aloud on a call, if you ask</li>
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-shield"/></svg></span>Your words, nothing added</li>
+                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-download"/></svg></span>The link comes by SMS</li>
               </ul>
             </div>
             <div class="step-visual art art-petition">
               <span class="art-motif" aria-hidden="true"></span>
               <span class="float f2 seal lilac" aria-hidden="true"><svg class="icon"><use href="#d-letter"/></svg>Ready</span>
-              <div class="sample letter"><p class="subject">Subject: Wages for 24 days of work in March not paid.</p><p>Respected Sir or Madam, I, Ramesh of Peddapuram village…</p></div>
+              <div class="sample letter"><p class="subject">Subject: Salary for two months not paid.</p><p>Respected Sir or Madam, I, Ramesh Kumar, a mason at the construction site…</p></div>
             </div>
           </article>
           <article class="step">
             <div class="step-copy">
-              <h3>Hand it in</h3>
-              <p>Your letter page shows which office takes it, so it reaches the right desk.</p>
+              <h3>Follow up</h3>
+              <p>Your complaint goes straight to the company's support team. Sandesh calls you with news.</p>
               <ul class="checklist">
-                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-office"/></svg></span>The right office, named</li>
-                <li><span class="dot tile t-lilac"><svg class="icon"><use href="#d-download"/></svg></span>Print or save it as a PDF here</li>
-                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-history"/></svg></span>Find it later by your number</li>
+                <li><span class="dot tile t-orange"><svg class="icon"><use href="#d-call"/></svg></span>Sandesh calls back with updates</li>
+                <li><span class="dot tile t-teal"><svg class="icon"><use href="#d-history"/></svg></span>Ask any time with your complaint number</li>
+                <li><span class="dot tile t-green"><svg class="icon"><use href="#d-check"/></svg></span>Closed only when you say yes</li>
               </ul>
             </div>
             <div class="step-visual art art-history">
               <span class="art-motif" aria-hidden="true"></span>
-              <div class="sample office-card"><span class="tile t-orange lg"><svg class="icon"><use href="#d-office"/></svg></span><div><small>Take it to</small><p>Mandal Parishad Development Officer, Peddapuram</p></div></div>
-              <span class="float f1 toast" aria-hidden="true"><span class="tile t-lilac sm"><svg class="icon"><use href="#d-download"/></svg></span>Print or save as PDF</span>
+              <div class="sample status-card"><div class="sample-head"><span>UP-120</span><small>Unpaid wages</small></div>
+                <ol class="status-steps"><li><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span>Review</li><li><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span>In progress</li><li><span class="ok"><svg class="icon"><use href="#i-check"/></svg></span>Done</li></ol></div>
+              <span class="float f2 seal" aria-hidden="true"><svg class="icon"><use href="#d-check"/></svg>Ramesh said yes</span>
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section why" id="why" aria-labelledby="whyTitle">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="whyTitle">Why we built Arzi</h2>
+          <p>Every employee deserves to be heard. Too often, they aren't.</p>
+        </div>
+        <ul class="why-cards">
+          <li class="why-card">
+            <div class="why-art art art-history"><span class="art-motif" aria-hidden="true"></span><!-- Open Peeps by Pablo Stanley (CC0), navy ink on magnolia paper --><img src="img/peeps/why-unpaid.svg" alt="" width="346" height="510" loading="lazy" decoding="async"></div>
+            <h3>The salary doesn't come</h3>
+            <p>Wages arrive late, PF is cut but never deposited, overtime goes unpaid.</p>
+          </li>
+          <li class="why-card">
+            <div class="why-art art art-petition"><span class="art-motif" aria-hidden="true"></span><img src="img/peeps/why-afraid.svg" alt="" width="255" height="710" loading="lazy" decoding="async"></div>
+            <h3>No one to tell</h3>
+            <p>Many employees don't know whom to approach, or fear that speaking up will cost them the job.</p>
+          </li>
+          <li class="why-card">
+            <div class="why-art art art-confirm"><span class="art-motif" aria-hidden="true"></span><img src="img/peeps/why-unwritten.svg" alt="" width="335" height="495" loading="lazy" decoding="async"></div>
+            <h3>Nothing in writing</h3>
+            <p>Not everyone can write a formal complaint, so the problem never goes on record.</p>
+          </li>
+        </ul>
+        <article class="why-answer">
+          <div class="why-answer-copy">
+            <h3>So we made it one phone call</h3>
+            <p>An employee calls the company's helpline and speaks in their own language. Suno writes the complaint, Dharma checks it, and Sandesh keeps them posted until it is resolved.</p>
+            <ul class="why-facts">
+              <li><span class="tile t-orange sm" aria-hidden="true"><svg class="icon"><use href="#d-call"/></svg></span>Any phone works</li>
+              <li><span class="tile t-teal sm" aria-hidden="true"><svg class="icon"><use href="#d-langs"/></svg></span>Five languages</li>
+              <li><span class="tile t-green sm" aria-hidden="true"><svg class="icon"><use href="#d-check"/></svg></span>Closed only on their yes</li>
+            </ul>
+          </div>
+          <div class="why-answer-art art art-speak">
+            <span class="art-motif" aria-hidden="true"></span>
+            <img src="img/peeps/why-call.svg" alt="" width="240" height="324" loading="lazy" decoding="async">
+            <span class="float f1 toast" aria-hidden="true"><span class="tile t-blue sm"><svg class="icon"><use href="#d-speak"/></svg></span>Suno is listening</span>
+          </div>
+        </article>
       </div>
     </section>
 

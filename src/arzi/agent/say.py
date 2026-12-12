@@ -218,8 +218,11 @@ def say_letter_created(result: dict[str, object]) -> str:
 def say_complaint_registered(spoken_id: str) -> str:
     """After a letter written on a company's helpline: its complaint number. The agent then asks
     the privacy question, word for word from its prompt, so nothing is said here about who can
-    see it: that is the caller's choice."""
-    return f"Your letter is ready. Your complaint number is {spoken_id}."
+    see it: that is the caller's choice. The SMS line is the same as on the website's calls."""
+    return (
+        "Your letter is ready. I have sent the letter to your number via SMS. "
+        f"Your complaint number is {spoken_id}."
+    )
 
 
 def say_ask_identity(name: str) -> str:
