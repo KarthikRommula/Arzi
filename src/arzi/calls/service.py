@@ -190,7 +190,10 @@ class CallService:
             facts = await self._in_latin({args.field: args.value})
         async with self._locks[phone]:
             oc = await self._find_open(phone) or await self._open_new(phone, "phone")
-            if normalize_caller(first) is None:
+            # The start tool alone never makes a website call the company's: on the website it
+            # may run before the page's number reaches the agent, and would then look like the
+            # phone line.
+            if normalize_caller(first) is None and not isinstance(args, IdentifyCallerIn):
                 self._on_the_helpline(oc)
             await self._recognise(oc)
             if isinstance(args, IdentifyCallerIn):
@@ -225,17 +228,20 @@ class CallService:
             oc.controller.skip_employee_id()
 
     async def _identify(self, oc: OpenCall) -> dict[str, object]:
-        """As the call starts: the name the caller's number belongs to, for the agent to ask
-        "Am I speaking with ...?" right after its greeting. Empty when it is nobody on the list
-        (or not a helpline call), and the call goes on as usual."""
+        """As the call starts: the name the caller's number belongs to, saved by Sarvam in the
+        agent variable ``caller_name``. Empty when it is nobody on the list (or not a helpline
+        call), and the call goes on as usual.
+
+        The check stays pending: the first reply after the caller tells the problem asks "Am I
+        speaking with ...?" itself. A live call showed the agent may skip the question the
+        variable invites (it saved the problem first, as its prompt also says), and a reply is
+        the one thing it always speaks. If the agent did ask, its ``confirm_identity`` settles
+        the check first and the reply does not ask again."""
         rec = oc.record
         found = None
         if self._company is not None and rec.identity_check == "pending" and rec.employee_id:
             found = await self._company.employee(rec.employee_id)
-        if found is None:
-            return {"caller_name": "", "say": ""}
-        rec.identity_check = "asked"  # the agent asks now, so the first reply does not
-        return {"caller_name": found.name, "say": ""}
+        return {"caller_name": found.name if found else "", "say": ""}
 
     async def _ask_identity(self, oc: OpenCall) -> str | None:
         """After the caller first tells their problem: "Am I speaking with ...?" (once)."""

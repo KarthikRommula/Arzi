@@ -17,11 +17,13 @@ the end of the call the caller decides whether their name and details may be sha
 2. **Suno recognises the caller at the start.** As the call connects, before anyone speaks,
    Sarvam runs the tool `identify_caller` (lifecycle "start"); it saves the name the number
    belongs to in the agent variable `caller_name`. The greeting stays the same for everyone (a
-   phone is often shared, so no name is said to whoever picks up). Whatever the caller says
-   first, Suno's first reply asks: "Am I speaking with Karthik Rommula?" A yes fills in the name,
+   phone is often shared, so no name is said to whoever picks up). As soon as the caller has
+   told the problem, the server's reply asks: "Am I speaking with Karthik Rommula?" (the server
+   asks, not the prompt: on a live call on 2026-12-12 the agent skipped the question
+   `caller_name` invited and went on to ask for the full name). A yes fills in the name,
    employee ID and address from the list (none of them asked or read back), so Suno asks only
-   about the problem, and the complaint is linked to that employee. If the start tool did not
-   run, Suno asks the same question in its first reply after hearing the problem.
+   about the problem, and the complaint is linked to that employee. If Suno does ask by itself
+   first, the server sees the answer and does not ask again.
 3. **Unidentified callers are still served.** A company's number is known mostly to its own
    people, so a caller who is not on the list, or who says they are not the person the number
    belongs to, is never turned away. Suno asks their name and where they live, but never an

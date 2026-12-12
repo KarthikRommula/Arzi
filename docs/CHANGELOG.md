@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **Whole calls are tested end to end** (`tests/integration/test_end_to_end.py`): a registered
+  employee from the first ring to the closed complaint, a stranger, a relative on the employee's
+  phone, a correction at the read-back, a change to the letter, a website call, and the portals'
+  locks, over the same HTTP routes Sarvam and the portal use, with a made-up phone line and
+  reviewer, so nothing is charged.
+
+- **The call-start lookup never makes a website call the company's.** On the website it may run
+  before the page's number reaches the agent and look like the phone line; it would then have
+  asked a visitor "Am I speaking with …?" and put their letter in the company's portal.
+
+- **Sandesh never asks a bank, card, OTP or Aadhaar question, and says goodbye in the call's
+  language.** In a text-chat test it asked a bank account number that was written into its
+  questions (the server already refuses such questions, so none could reach a real call), and it
+  once ended a Hindi call with the English farewell.
+
+- **A registered employee is asked "Am I speaking with …?" again.** On a live call Suno saved the
+  problem first and skipped the question its `caller_name` variable invited, and the server, told
+  the question was already asked, did not ask it either: the caller was asked their full name. The
+  server now always asks it in its first reply after the problem, unless the caller has already
+  answered it.
+
 - **Copying the deploy settings to GitHub no longer corrupts them.** Windows PowerShell put an
   invisible byte-order mark in front of every value it piped to `gh`, so Sandesh's version reached
   the server as "﻿1" and the new server would not start (Lightsail kept the old one). The

@@ -312,12 +312,21 @@ async def test_the_call_start_names_the_employee_for_the_first_reply() -> None:
     who = {"caller_phone": "", "user_identifier": DIALLED}
     started = await service.handle("identify_caller", who)
     assert started == {"caller_name": "Karthik Rommula", "say": ""}
-    # the agent has asked already, so the first reply does not ask again
-    said = await tool(service, "record_facts", issue="unpaid_wages", period="3")
-    assert "speaking with" not in said
-    assert (await tool(service, "confirm_identity", is_them="yes")).startswith(
-        "Thank you, Karthik."
-    )
+    # As on the live call of 12 December: the agent saved the problem first instead of asking.
+    # The reply asks, so the caller is never asked for their name.
+    said = await tool(service, "record_facts", issue="unpaid_wages", period="4")
+    assert "am I speaking with Karthik Rommula?" in said
+    said = await tool(service, "confirm_identity", is_them="yes")
+    assert said.startswith("Thank you, Karthik.") and "name" not in said.lower()
+
+
+async def test_an_agent_that_asked_by_itself_is_not_asked_twice() -> None:
+    service, desk = make()
+    await on_the_list(desk)
+    await service.handle("identify_caller", {"caller_phone": "", "user_identifier": DIALLED})
+    assert (await tool(service, "confirm_identity", is_them="yes")).startswith("Thank you")
+    said = await tool(service, "record_facts", issue="unpaid_wages", period="4")
+    assert "speaking with" not in said and "name" not in said.lower()
 
 
 @pytest.mark.parametrize("web", [False, True])
