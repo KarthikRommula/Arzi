@@ -370,7 +370,9 @@ body.full main { z-index: 30; } /* above the sticky header */
   .heard-body > .chat { min-height: 120px; }
 }
 
-.chat { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+/* align-content: start keeps each message its own height: the list fills the panel (flex: 1), and
+   a grid shares spare height out among its rows unless told to pack them at the top */
+.chat { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); align-content: start; }
 .chat li { max-width: 88%; padding: var(--space-2) var(--space-4); border-radius: var(--radius-lg); font-size: var(--text-body); }
 .chat li.arzi { background: var(--color-bg-soft); justify-self: start; }
 .chat li.user { background: var(--color-talk); color: var(--color-surface); justify-self: end; }

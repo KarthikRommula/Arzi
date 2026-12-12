@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- **The app says "complaint" where it said "letter".** "My letters" is now "My complaints" (నా
+  ఫిర్యాదులు, मेरी शिकायतें, என் புகார்கள், ನನ್ನ ದೂರುಗಳು), and the same in its empty and look-up
+  lines, "Your complaint is ready", "Delete this complaint", the guide's last step (recorded again in
+  all five languages, ₹0.97; the five old recordings removed) and History's "Complaint made" and
+  "Complaint" heading. The formal document Suno writes keeps its name, the letter.
+
+- **The website works like the phone line.** A website call is now the company's, as a phone call
+  is: the typed number is looked up on the employee list ("Am I speaking with ...?"), the name, ID
+  and address come from the list, the letter becomes a numbered complaint in the portal (with the
+  SMS line), and "what happened to my complaint?" answers for that number. The page that made the
+  call still shows its details and letter live; a phone-line call is still never shown live on a
+  page. Company calls and their letters, phone or website, are now listed in History and My
+  letters like any other (a letter is the complaint), with numbers masked as before. Console test calls never reach the
+  company. The website now trusts the number typed into it: anyone who types an employee's number
+  is recognised as them (the owner's choice).
+
+- **The call's transcript no longer stretches.** With the transcript switched on, two messages
+  were each drawn half the panel tall (299px for one line). The conversation list fills the panel
+  and, being a grid, shared the spare height among its rows; it now packs them at the top
+  (`align-content: start` on `.chat` in `styles.css`), so each message is as tall as its text.
+
 - **The landing page tells the whole story: Suno, Dharma and Sandesh.** The hero reads "Every
   Voice Heard. Every Complaint Resolved." (one sentence per line), "Speak in your language. We
   listen, verify, and follow through." and "Suno listens. Dharma verifies. Sandesh follows up."

@@ -7,7 +7,7 @@ import { busy, loadError, loadingBlock } from "./loader.js";
 
 const view = () => $("callsView");
 
-const OUTCOME = { letter_created: "Letter made", details_collected: "Details only", dropped: "Dropped" };
+const OUTCOME = { letter_created: "Complaint made", details_collected: "Details only", dropped: "Dropped" };
 // Where a call came from, in the usual terms: the website, the phone line (telephony), or the
 // Sarvam console's test agent. The address filter uses the same words: ?channel=telephony.
 const CHANNEL = { web: "Web", phone: "Telephony", test: "Test" };
@@ -173,7 +173,7 @@ async function showCall(callId) {
   const transcript = c.transcript?.length
     ? el("ol", { class: "transcript" }, c.transcript.map((t) => el("li", { class: t.role }, spoken(t.text), t.text_en && t.text_en.trim() !== (t.text || "").trim() ? el("span", { class: "en", lang: "en" }, spoken(t.text_en)) : null)))
     : el("p", { class: "empty" }, c.ended_at ? "No transcript." : "The transcript appears when the call ends.");
-  let letterPart = el("p", { class: "empty" }, "No letter in this call.");
+  let letterPart = el("p", { class: "empty" }, "No complaint in this call.");
   if (c.letter) {
     const paper = letterNode(c.letter);
     letterPart = el("div", {},
@@ -189,7 +189,7 @@ async function showCall(callId) {
         el("span", { class: "note", role: "alert" })));
   }
   view().replaceChildren(metrics, idNote,
-    el("section", { class: "section" }, el("h2", { class: "section-title" }, "Letter"), letterPart),
+    el("section", { class: "section" }, el("h2", { class: "section-title" }, "Complaint"), letterPart),
     el("section", { class: "section" }, el("h2", { class: "section-title" }, "Transcript"), transcript));
 }
 

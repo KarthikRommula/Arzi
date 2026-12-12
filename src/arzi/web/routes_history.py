@@ -3,12 +3,11 @@
 History's pages name a caller by an opaque id (``u_…``), never by the phone number, and show
 the number only as its last four digits (``+91 ******0000``), also inside letters and transcripts.
 
-No login by the team's decision: anyone with the link can read every call. Calls to a
-company's helpline are the exception: they are left out here, and shown only in its portal.
+No login by the team's decision: anyone with the link can read every call. A company's calls are
+listed too: a letter is the complaint, and the owner chose to show it (13 December).
 """
 
 import re
-from collections import Counter
 
 from fastapi import APIRouter, HTTPException
 
@@ -51,12 +50,10 @@ def _masked(value: object) -> object:
 
 @router.get("/api/users")
 async def users(s: Svc) -> list[dict[str, object]]:
-    private = Counter(r.phone for r in await s.store.all_calls() if r.company)
-    shown = [
-        u.model_copy(update={"calls": u.calls - private[u.phone]}) for u in await s.store.users()
-    ]
     return [
-        {**u.model_dump(mode="json"), "phone": mask_phone(u.phone)} for u in shown if u.calls > 0
+        {**u.model_dump(mode="json"), "phone": mask_phone(u.phone)}
+        for u in await s.store.users()
+        if u.calls > 0
     ]
 
 
@@ -65,7 +62,7 @@ async def user_calls(phone: str, s: Svc) -> list[dict[str, object]]:
     normalized = normalize_caller(phone)
     if normalized is None:
         raise HTTPException(status_code=404, detail="invalid phone number")
-    return [_summary(r) for r in await s.store.calls_for(normalized) if not r.company]
+    return [_summary(r) for r in await s.store.calls_for(normalized)]
 
 
 @router.get("/api/users/{phone}/calls/{call_id}")
@@ -77,7 +74,7 @@ async def own_call(phone: str, call_id: str, s: Svc) -> dict[str, object]:
     """
     normalized = normalize_caller(phone)
     rec = await s.store.get_call(call_id)
-    if normalized is None or rec is None or rec.company or rec.phone != normalized:
+    if normalized is None or rec is None or rec.phone != normalized:
         raise HTTPException(status_code=404, detail="no such call")
     return _letter_of(rec)
 
@@ -90,14 +87,14 @@ async def caller_calls(caller_id: str, s: Svc) -> dict[str, object]:
         raise HTTPException(status_code=404, detail="no such caller")
     return {
         "phone": mask_phone(phone),
-        "calls": [_summary(r) for r in await s.store.calls_for(phone) if not r.company],
+        "calls": [_summary(r) for r in await s.store.calls_for(phone)],
     }
 
 
 @router.get("/api/calls/{call_id}")
 async def call_detail(call_id: str, s: Svc) -> dict[str, object]:
     rec = await s.store.get_call(call_id)
-    if rec is None or rec.company:
+    if rec is None:
         raise HTTPException(status_code=404, detail="no such call")
     data = rec.model_dump(mode="json", exclude={"state"})
     data["caller_id"] = await s.store.caller_id_for(rec.phone)

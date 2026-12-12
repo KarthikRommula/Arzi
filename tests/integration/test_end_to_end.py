@@ -368,26 +368,21 @@ def test_the_letter_can_be_changed_by_voice_after_it_is_written(arzi: Arzi) -> N
 # ---------- the website, and what stays shut ----------
 
 
-def test_a_website_call_is_never_the_companys(arzi: Arzi) -> None:
+def test_a_website_call_works_like_the_phone_line(arzi: Arzi) -> None:
     arzi.add_me()
     assert arzi.http.post("/api/web/start", json={"phone": "9876543210"}).status_code == 200
-    # On the website the start tool may run before the page's number reaches the agent, so it
-    # arrives looking like the phone line: it must still not make the call the company's.
-    for web in ("", MINE_DIALLED):
-        assert arzi.starts(web=web) == ""
+    # The typed number is looked up on the employee list, as the phone line's own number is.
+    assert arzi.starts(web=MINE_DIALLED) == "Karthik Rommula"
     said = arzi.say(
-        "record_facts",
-        web=MINE_DIALLED,
-        issue="unpaid_wages",
-        period="4",
-        amount="54000",
-        employer="Birla",
+        "record_facts", web=MINE_DIALLED, issue="unpaid_wages", period="4", amount="54000"
     )
-    assert "speaking with" not in said
-    arzi.say("record_facts", web=MINE_DIALLED, name="Karthik Rommula", location="Miyapur")
+    assert "speaking with Karthik Rommula" in said
+    arzi.say("confirm_identity", web=MINE_DIALLED, is_them="true")
     arzi.say("confirm_details", web=MINE_DIALLED, correct="true")
-    assert "complaint number" not in arzi.say("create_letter", web=MINE_DIALLED)
-    assert arzi.http.get("/api/company/complaints").json()["complaints"] == []
+    said = arzi.say("create_letter", web=MINE_DIALLED)
+    assert "complaint number is U P 101" in said and "SMS" in said
+    (c,) = arzi.http.get("/api/company/complaints").json()["complaints"]
+    assert c["complaint_id"] == "UP-101"
 
 
 def test_the_portals_tell_a_stranger_nothing(arzi: Arzi) -> None:

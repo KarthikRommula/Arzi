@@ -63,17 +63,22 @@ an OTP (the server refuses to send such a question as well).
   again just before it is dialled, so whoever has the password can still never ring a stranger.
   Sandesh is switched on when `SARVAM_CALLER_APP_ID`, `SARVAM_CALLER_VERSION` and
   `SARVAM_CONNECTION_ID` are set (version 1 of Sandesh was committed on 2026-12-12).
-- A helpline call is shown only in the portal: not in History, not in My letters, not live.
+- **The website works like the phone line (since 2026-12-13).** A website call is the company's
+  too: the typed number is looked up on the employee list, a letter becomes a complaint with a
+  number, and a status request hears about that number's complaints. The page that made the call
+  still shows its details and letter live; a phone-line call is never shown on any page.
+- A company's calls and letters (phone or website) are listed in History and My letters like any
+  other: a letter is the complaint (the owner's choice, 2026-12-13). Numbers stay masked there.
 - Phone numbers are masked everywhere in the portal, also inside letters and conversations.
 - **Asking for a status.** From the phone line, a caller hears about their own number's
-  complaints. On the website the number is only what someone typed, so it proves nothing: there,
-  and from any other phone, the complaint number and the full name must both match, and only the
-  status is said.
+  complaints, and so does a website caller about the number they typed. From any other number
+  the complaint number and the full name must both match, and only the status is said.
 - A webhook is believed only with the secret token sent with that call, and only to say that a
   call was not picked up. Everything else is read from Sarvam.
 
 Known limits: complaint numbers run in order, so someone who knows an employee's full name could
-guess their way to a status. The website's calls are not tied to a verified number.
+guess their way to a status. The website trusts the number typed into it (the owner's choice), so
+anyone who types an employee's number is recognised as that employee and hears their statuses.
 
 ## Not built
 

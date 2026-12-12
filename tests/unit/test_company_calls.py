@@ -78,11 +78,13 @@ async def test_asking_for_the_letter_twice_makes_one_complaint() -> None:
     assert len(await desk.complaints()) == 1
 
 
-async def test_a_website_letter_is_not_the_companys() -> None:
+async def test_a_website_letter_becomes_a_complaint_like_a_phone_letter() -> None:
     service, desk = make()
     await service.start_web(PHONE)
-    assert "complaint number" not in await write_letter(service, web=True, employer="Birla")
-    assert await desk.complaints() == []
+    said = await write_letter(service, web=True)
+    assert "U P 101" in said and "SMS" in said
+    (c,) = await desk.complaints()
+    assert c.phone == PHONE
 
 
 async def test_without_a_portal_the_line_works_as_before() -> None:
@@ -116,34 +118,29 @@ async def test_the_employee_hears_their_status_on_their_own_phone() -> None:
     assert "unpaid wages" in await tool(service, "check_status")
 
 
-async def test_typing_someones_number_on_the_website_tells_nothing() -> None:
+async def test_the_website_hears_the_status_of_its_number_like_the_phone() -> None:
     service, _ = make()
     await write_letter(service)
     service._open.clear()
-    for body in ({}, {"complaint_number": "101"}, {"complaint_number": "101", "name": "Guess"}):
-        said = await tool(service, "check_status", web=True, **body)
-        assert "wages" not in said and "Ramesh" not in said and "been received" not in said
+    assert "unpaid wages" in await tool(service, "check_status", web=True)
 
 
-async def test_an_open_website_call_proves_no_number_either() -> None:
-    service, _ = make()
-    await service.start_web(PHONE)
-    assert "could not find" in await tool(service, "check_status")
-
-
-async def test_the_number_and_name_open_the_status_on_the_website() -> None:
+async def test_from_another_number_the_number_and_name_open_only_the_status() -> None:
     service, _ = make()
     await write_letter(service)
-    said = await tool(
-        service, "check_status", web=True, complaint_number="UP-101", name="ramesh kumar"
-    )
+    other = {"caller_phone": "+919111111111"}
+    body = {**other, "complaint_number": "UP-101", "name": "ramesh kumar"}
+    said = str((await service.handle("check_status", body))["say"])
     assert "has been received" in said and "wages" not in said
+    guess = str((await service.handle("check_status", {**other, "complaint_number": "101"}))["say"])
+    assert "been received" not in guess and "wages" not in guess
 
 
 @pytest.mark.parametrize(
-    ("provider", "company"), [("vobiz", "sitara"), ("realtime", None), ("default", None)]
+    ("provider", "company"), [("vobiz", "sitara"), ("realtime", "sitara"), ("default", None)]
 )
-async def test_only_a_phone_call_is_the_companys(provider: str, company: str | None) -> None:
+async def test_phone_and_website_calls_are_the_companys(provider: str, company: str | None) -> None:
+    """A console test call (provider ``default``) never reaches the company."""
     service, _ = make()
     await service.finish(
         Interaction(
@@ -267,12 +264,20 @@ async def test_the_identity_question_is_asked_until_it_is_answered() -> None:
     assert "speaking with" not in await tool(service, "record_facts", amount="30000")
 
 
-async def test_a_website_caller_is_never_looked_up() -> None:
+async def test_a_website_caller_is_looked_up_like_a_phone_caller() -> None:
     service, desk = make()
     await on_the_list(desk, phone=PHONE)
     await service.start_web(PHONE)
     said = await tool(service, "record_facts", web=True, issue="unpaid_wages", period="3")
-    assert "speaking with" not in said
+    assert "am I speaking with Karthik Rommula?" in said
+
+
+async def test_a_website_call_still_shows_its_details_on_its_page() -> None:
+    service, _ = make()
+    await service.start_web(PHONE)
+    await tool(service, "record_facts", web=True, issue="unpaid_wages", period="3")
+    shown = await service.payload(PHONE)
+    assert shown is not None and not shown["ended"]
 
 
 @pytest.mark.parametrize(("share", "privacy"), [("true", "shared"), ("false", "private")])

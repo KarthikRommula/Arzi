@@ -104,6 +104,12 @@ def _edit_from(args: EditIn, facts: dict[str, str]) -> Edit:
     )
 
 
+def _on_a_page(rec: CallRecord) -> bool:
+    """Whether a call's details go to the website's page: any call but one on the phone line,
+    which only the company's portal shows."""
+    return rec.company is None or rec.channel != "phone"
+
+
 def _controller_for(rec: CallRecord) -> IntakeController:
     controller = IntakeController(rec.state.model_copy(deep=True))
     if rec.letter:
@@ -157,7 +163,9 @@ class CallService:
         rec = CallRecord(phone=phone, channel=channel, started_at=now, updated_at=now)
         controller = IntakeController(IntakeState())
         controller.prefill_phone(local_digits(phone))
-        if self._company is not None and channel == "phone":
+        # The website works like the phone line: its calls are the company's too (the owner's
+        # choice, 13 December), so a typed number is looked up and a letter becomes a complaint.
+        if self._company is not None and channel in ("phone", "web"):
             rec.company = self._company.company_id
             controller.prefill_employer(self._company.name)
         rec.state = controller.state
@@ -299,9 +307,10 @@ class CallService:
     def _on_the_helpline(self, oc: OpenCall) -> None:
         """A tool call from the phone line: the call is the company's, even when a website call
         left open on the same number is the record it continues."""
-        if self._company is not None and oc.record.company is None:
+        if self._company is not None:
             oc.record.channel = "phone"
-            oc.record.company = self._company.company_id
+            if oc.record.company is None:
+                oc.record.company = self._company.company_id
             if "employer" not in oc.controller.state.fields:
                 oc.controller.prefill_employer(self._company.name)
 
@@ -312,15 +321,9 @@ class CallService:
         name = args.name or ""
         if name:
             name = (await self._in_latin({"name": name}))["name"]
-        # On the website the number is whatever was typed, and it arrives as ``caller_phone``
-        # (the phone line leaves that empty): anyone can type an employee's number, so there it
-        # proves nothing.
-        oc = await self._find_open(phone)
-        typed = normalize_caller(args.caller_phone) is not None
-        own = not typed and (oc is None or oc.record.channel == "phone")
-        return await self._company.worker_status(
-            phone if own else None, args.complaint_number or "", name
-        )
+        # The number the call comes from is the caller's own, typed on the website as on the
+        # phone line (the owner's choice, 13 December: the website works like the phone line).
+        return await self._company.worker_status(phone, args.complaint_number or "", name)
 
     async def _register(self, oc: OpenCall) -> str | None:
         """Make a letter written on a company's helpline a complaint (once), and say its number.
@@ -404,7 +407,7 @@ class CallService:
         rec.issue = c.state.issue.value if c.state.issue else rec.issue
         rec.updated_at = self._now()
         await self._store.save_call(rec)
-        if rec.company is None:
+        if _on_a_page(rec):
             self._hub.publish(rec.phone, self._payload(oc))
 
     @staticmethod
@@ -421,9 +424,9 @@ class CallService:
         if normalized is None:
             return None
         oc = await self._find_open(normalized)
-        # A call to a company's helpline is for the company's portal, not for a page that anyone
-        # who knows the number can open.
-        return self._payload(oc) if oc and oc.record.company is None else None
+        # A call to the phone line is for the company's portal, not for a page that anyone who
+        # knows the number can open; a website call is shown on the page that made it.
+        return self._payload(oc) if oc and _on_a_page(oc.record) else None
 
     async def start_web(self, phone: str) -> CallRecord:
         """Open a website call. Refused while the number has a call in progress."""
@@ -437,8 +440,8 @@ class CallService:
                 # a phone call): refuse. A quiet one is this person retrying: carry on with it.
                 quiet = self._now() - oc.record.updated_at > timedelta(minutes=2)
                 untouched = set(oc.record.state.fields) <= {"phone"} and not oc.record.letter
-                # A helpline call is never carried on from the website: anyone can type a number.
-                if oc.record.company is not None or not (quiet or untouched):
+                # A phone call is never carried on from the website: anyone can type a number.
+                if oc.record.channel == "phone" or not (quiet or untouched):
                     raise CallInProgressError(normalized)
             else:
                 oc = await self._open_new(normalized, "web")
@@ -470,7 +473,7 @@ class CallService:
             if reported is not None:
                 rec.channel = reported
             if self._company is not None:
-                if rec.channel == "phone":
+                if rec.channel in ("phone", "web"):
                     rec.company = self._company.company_id
                 elif rec.complaint_id is None:
                     rec.company = None
@@ -490,7 +493,7 @@ class CallService:
         if closed:
             cost = f"₹{rec.cost.total}" if rec.cost is not None else "no cost reported"
             logger.info("call %s closed: %ss, %s", rec.call_id, seconds, cost)
-            if rec.company is None:
+            if _on_a_page(rec):
                 self._hub.publish(phone, {**_controller_for(rec).payload(), "ended": True})
         return closed
 

@@ -300,12 +300,15 @@ def test_a_strange_webhook_is_harmless(portal: Portal, body: dict[str, Any]) -> 
 # ---------- everyone else ----------
 
 
-def test_a_helpline_call_is_nowhere_on_the_public_site(portal: Portal) -> None:
+def test_a_complaints_letter_is_in_my_letters_and_history(portal: Portal) -> None:
+    """A letter is the complaint, and the owner chose to show it like any other letter."""
     call_id = portal.rec.call_id
-    assert portal.http.get("/api/users").json() == []
-    assert portal.http.get(f"/api/users/{PHONE}/calls").json() == []
-    assert portal.http.get(f"/api/users/{PHONE}/calls/{call_id}").status_code == 404
-    assert portal.http.get(f"/api/calls/{call_id}").status_code == 404
+    (user,) = portal.http.get("/api/users").json()
+    assert user["phone"].endswith(PHONE[-4:]) and PHONE not in str(user)
+    assert [c["call_id"] for c in portal.http.get(f"/api/users/{PHONE}/calls").json()] == [call_id]
+    assert portal.http.get(f"/api/users/{PHONE}/calls/{call_id}").status_code == 200
+    detail = portal.http.get(f"/api/calls/{call_id}")
+    assert detail.status_code == 200 and PHONE not in detail.text
 
 
 def test_a_tool_is_answered_only_for_sarvam(portal: Portal) -> None:
