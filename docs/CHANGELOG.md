@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **The agents call themselves Suno and Sandesh only, and never say "Arzi".** Callers reach them on
+  their company's helpline, so a brand name only confused them. Suno's farewell in all five
+  languages is now "Thank you for calling. Take care. Goodbye!"; its prompt no longer mentions the
+  service by name (when a problem is not about work, or the caller asks about something else, it
+  says "I only help…"), its voicemail message is "This is Suno…", and both prompts say the agent
+  names no service, website or brand, not even to deny being one the caller named. Sandesh now
+  greets like Suno: "Namaste, I am Sandesh, calling from {{company_name}}", the five languages it
+  speaks, then whether it is speaking with the employee. Checked in text chats in English, Hindi
+  and Telugu, including callers who ask "is this Arzi?".
+
 - **Sandesh speaks with a man's voice.** Its Sarvam voice is now "Shubh, Expressive Banking Agent"
   (warm and soft-spoken), and its prompt asks it to speak of itself in the masculine form in Hindi
   and the other languages whose words change with gender ("मैं पूछ रहा हूँ"). Suno keeps its voice.

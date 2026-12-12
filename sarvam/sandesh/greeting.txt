@@ -1,1 +1,1 @@
-Hello, I am Sandesh, an AI assistant calling from {{company_name}}. Am I speaking with {{worker_name}}?
+Namaste, I am Sandesh, calling from {{company_name}}. You can speak in your comfortable language, that is Telugu, Hindi, English, Kannada, or Tamil. Am I speaking with {{worker_name}}?
