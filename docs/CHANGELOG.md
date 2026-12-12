@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Copying the deploy settings to GitHub no longer corrupts them.** Windows PowerShell put an
+  invisible byte-order mark in front of every value it piped to `gh`, so Sandesh's version reached
+  the server as "﻿1" and the new server would not start (Lightsail kept the old one). The
+  work is now done in Python (`scripts/set_github_secrets.py`); `scripts/set-github-secrets.ps1`
+  only runs it.
+
 - **`uv run arzi-web` signs in to AWS by itself.** `AWS_PROFILE` in `.env` (an SSO profile) is used
   for the table and the AWS bill, so no profile has to be set in the terminal first. The cloud keeps
   using the server's own key pair.
