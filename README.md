@@ -51,11 +51,12 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   phone line or the website, become numbered complaints in its portal. Finished calls (length,
   transcript in the caller's language and English) are read from Sarvam's analytics API.
 - **The website** starts a call with the typed phone number (it is the company's call too, so an
-  employee's number is recognised), shows the details and letter as they are written, lists a
-  number's complaints under **My complaints**, and shows every call, transcript and letter under
-  **History** (`/app/history`; numbers masked). The **company portal** (`/company`; password) is
-  where staff work the complaints; the **Admin portal** (`/admin`; password) shows totals and
-  spend for demos.
+  employee's number is recognised), shows the details and letter as they are written (the transcript
+  keeps each turn to one line, though Sarvam re-sends a caller's turn as it grows:
+  `static/transcript.js`), lists a number's complaints under **My complaints**, and shows every
+  call, transcript and letter under **History** (`/app/history`; numbers masked). The **company
+  portal** (`/company`; password) is where staff work the complaints; the **Admin portal**
+  (`/admin`; password) shows totals and spend for demos.
 - **SMS:** Suno tells the caller the letter is sent by SMS. For now the text with the letter's
   link is sent by hand, once per complaint, with `scripts/send_letter_sms.py` (Fast2SMS).
 

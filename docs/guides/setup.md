@@ -74,7 +74,9 @@ The inbound agent, Suno (named `Suno` on Sarvam), is built with the Voice Agents
   (`field`) and `edit_letter` (`field`) name the same details. A detail added in code must be
   added to these four tools on Sarvam too, or the agent has nowhere to put it. Amounts are never
   added up by the agent: for underpaid it sends the agreed and paid monthly salaries, and the
-  server works out the total.
+  server works out the total. A word for the company rather than its name ("company", "my
+  company", "employer", "office") counts as no name given, so it never replaces the helpline's
+  company on record (`_NOT_A_NAME` in `src/arzi/agent/tools.py`).
 - **Who may call the tools:** only Sarvam's published addresses (`ARZI_SARVAM_TOOL_IPS`,
   default `4.213.167.70` and `35.154.84.150`). No key is stored on Sarvam.
 - **Outputs after each call:** `call_outcome` (the call goal: `letter_created`), `issue_type`,

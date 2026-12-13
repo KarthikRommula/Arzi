@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Docs caught up with the last changes:** the design system describes the landing page's two
+  full screen views (the demo, and the closing card as a screensaver); the setup guide says generic
+  words for a company are not taken as its name; the README says the website transcript keeps each
+  turn to one line.
+
 - **The landing page says "complaint letter" and shows a real one.** "How it works": the step is
   now "Complaint letter" ("Suno writes a formal complaint letter from only what you said ..."),
   its sample matches Arzi's letter ("Subject: Complaint regarding non-payment of wages",
