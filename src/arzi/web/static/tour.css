@@ -1,0 +1,49 @@
+/* The guided tour (driver.js, vendored) in Arzi's look. The landing page and the app name their
+   tokens differently, so each value falls back from one set to the other. */
+.driver-popover.arzi-tour {
+  --driver-popover-font-family: var(--font-sans, var(--font-geist));
+  --tour-ink: var(--color-ink, var(--color-midnight));
+  --tour-muted: var(--color-muted, var(--color-steel));
+  --tour-line: var(--color-line, var(--color-silver));
+  width: min(360px, calc(100vw - 32px)); max-width: none; min-width: 0;
+  padding: 24px; border-radius: 20px; background: #fff; color: var(--tour-ink);
+  box-shadow: 0 20px 48px -12px rgba(11, 53, 88, 0.16);
+}
+.arzi-tour .driver-popover-title { font-size: 1.25rem; font-weight: 500; line-height: 1.4; padding-right: 32px; }
+.arzi-tour .driver-popover-description { font-size: 1rem; line-height: 1.5; color: var(--tour-muted); }
+.arzi-tour .driver-popover-title + .driver-popover-description { margin-top: 8px; }
+.arzi-tour .driver-popover-footer { margin-top: 16px; gap: 12px; }
+.arzi-tour .driver-popover-progress-text { font-size: 0.875rem; color: var(--tour-muted); }
+.arzi-tour .driver-popover-navigation-btns button + button { margin-inline-start: 8px; }
+.arzi-tour .driver-popover-footer-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--tour-ink); border-radius: 10px; background: #fff; color: var(--tour-ink);
+  font: 500 0.875rem/1.4 var(--driver-popover-font-family);
+}
+.arzi-tour .driver-popover-footer-btn:hover { background: var(--color-bg-soft, var(--color-linen)); }
+.arzi-tour .driver-popover-next-btn, .arzi-tour .driver-popover-next-btn:hover {
+  background: var(--tour-ink); color: var(--color-bg, var(--color-magnolia));
+}
+.arzi-tour .driver-popover-next-btn:hover { background: var(--color-navy); }
+.arzi-tour .driver-popover-close-btn {
+  top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 10px;
+  color: var(--tour-muted); font-size: 24px;
+}
+.arzi-tour .driver-popover-close-btn:hover { color: var(--tour-ink); }
+.arzi-tour button:focus-visible { outline: 2px solid var(--tour-ink); outline-offset: 2px; }
+
+/* Phones: the card spans the screen with the page's 16px on each side, whatever it points at (the
+   spotlight shows the target, so the arrow, which would no longer line up, is dropped). */
+@media (max-width: 560px) {
+  .driver-popover.arzi-tour { left: 16px !important; right: 16px !important; width: auto; }
+  .arzi-tour .driver-popover-arrow { display: none; }
+}
+/* short screens: a tighter card, so it and what it points at both fit (buttons stay 44px) */
+@media (max-height: 600px) {
+  .driver-popover.arzi-tour { padding: 16px; }
+  .arzi-tour .driver-popover-title { font-size: 1rem; }
+  .arzi-tour .driver-popover-description { font-size: 0.875rem; }
+  .arzi-tour .driver-popover-footer { margin-top: 8px; }
+  /* only the text scrolls if it must: scrolling the whole card would count the arrow as overflow */
+  .arzi-tour .driver-popover-description { max-height: calc(100vh - 176px); max-height: calc(100dvh - 176px); overflow-y: auto; }
+}

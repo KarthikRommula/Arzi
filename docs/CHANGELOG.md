@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Guided tour for reviewers.** The landing page has "Take the tour": why Arzi exists, the three
+  agents (2.1 to 2.3, switching the tab), the recorded demo, the helpline number, the company side and
+  the web app, then three stops in `/app`. A first visit (or `/?tour=1`) is asked first ("Show me" or
+  "No thanks") and is not asked again; a refresh mid-tour resumes on the same step.
+  On phones the card keeps 16px from both sides; on short screens it is tighter and sits above its target.
+  Built on driver.js 1.14.0 (MIT), vendored in `web/static/vendor/driver`; the tour is in
+  `tour.js` and `tour.css`.
+
 - **Docs caught up with the last changes:** the design system describes the landing page's two
   full screen views (the demo, and the closing card as a screensaver); the setup guide says generic
   words for a company are not taken as its name; the README says the website transcript keeps each

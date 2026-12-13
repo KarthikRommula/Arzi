@@ -14,7 +14,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Montserrat:wght@800&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Kannada:wght@400;500&display=swap">
   <link rel="stylesheet" href="landing.css">
   <link rel="stylesheet" href="loader.css">
+  <link rel="stylesheet" href="vendor/driver/driver.css">
+  <link rel="stylesheet" href="tour.css">
   <script src="landing.js" defer></script>
+  <script src="vendor/driver/driver.js.iife.js" defer></script>
+  <script src="tour.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -104,6 +108,7 @@
     <div class="container">
       <a class="brand" href="/"><span>Arzi</span></a>
       <div class="nav-end">
+        <button class="btn btn-outline" id="tourBtn" type="button" hidden>Take the tour</button>
         <a class="btn btn-primary" href="/app">Try Arzi</a>
       </div>
     </div>

@@ -214,6 +214,10 @@ breathing mic, pulse) loops at 1s or slower. **Everything stops under
 | **Seal / toast** | White pill floating on art with `--shadow-float`; text in the deep meaning colour (green seal text `#067a46`). |
 | **Sheet (app)** | Rises from the bottom, radius 32 on top, backdrop midnight at 40%. |
 
+**Guided tour** (`tour.js`, `tour.css`, driver.js): never starts unasked; a first visit gets
+"Show me" / "No thanks". A white card, radius 20, `--shadow-card`, a midnight Next button, 44px
+buttons, a 60% midnight scrim. No movement under reduced motion. English only.
+
 ## 8. Illustration and art
 
 - **Style:** flat white silhouettes in two or three layers of mist (opacity about .12, .3 and
