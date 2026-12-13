@@ -1,6 +1,7 @@
 # The company portal
 
-Status: built, not yet live (2026-12-11). Set `ARZI_COMPANY_PORTAL=false` to switch it off.
+Status: built (2026-12-11) and deployed at `arzi.online/company`; on by default. Set
+`ARZI_COMPANY_PORTAL=false` to switch it off.
 
 ## What it is
 
@@ -14,7 +15,7 @@ employee; and **only the employee's own yes closes it**. The demo company is the
 
 | Agent | Does | Where |
 |---|---|---|
-| **Suno** | Answers the helpline, writes the letter, says the complaint number, answers "what happened to my complaint?" | Sarvam; words in `sarvam/suno/` |
+| **Suno** | Answers the helpline, writes the letter, says the complaint number, answers "what happened to my complaint?". Every total is worked out by the server, never by the model (for underpaid: (agreed - paid) x months, read back for a yes) | Sarvam; words in `sarvam/suno/` |
 | **Dharma** | Reads each complaint against the rules, lists what is missing, drafts questions | `src/arzi/company/reviewer.py` (Sarvam 105B) |
 | **Sandesh** | Calls the employee back, once staff approve | Sarvam; words in `sarvam/sandesh/` |
 
@@ -67,8 +68,8 @@ an OTP (the server refuses to send such a question as well).
   too: the typed number is looked up on the employee list, a letter becomes a complaint with a
   number, and a status request hears about that number's complaints. The page that made the call
   still shows its details and letter live; a phone-line call is never shown on any page.
-- A company's calls and letters (phone or website) are listed in History and My letters like any
-  other: a letter is the complaint (the owner's choice, 2026-12-13). Numbers stay masked there.
+- A company's calls and letters (phone or website) are listed in History and My complaints like
+  any other: a letter is the complaint (the owner's choice, 2026-12-13). Numbers stay masked there.
 - Phone numbers are masked everywhere in the portal, also inside letters and conversations.
 - **Asking for a status.** From the phone line, a caller hears about their own number's
   complaints, and so does a website caller about the number they typed. From any other number
@@ -82,8 +83,10 @@ anyone who types an employee's number is recognised as that employee and hears t
 
 ## Not built
 
-Many companies, anonymous complaints, a real SMS, automatic retries, and the cost of outbound
-calls and reviews on the Admin portal.
+Many companies, anonymous complaints, an automatic SMS (Suno says the letter is sent by SMS; the
+text with its link, `arzi.online/<complaint number>`, is sent by hand, once, with
+`scripts/send_letter_sms.py`), automatic retries, and the cost of outbound calls and reviews on
+the Admin portal.
 
 ## Before calling real employees
 

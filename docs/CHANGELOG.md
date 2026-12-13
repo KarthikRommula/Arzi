@@ -2,6 +2,86 @@
 
 ## Unreleased
 
+- **A short answer no longer switches the call to English.** On the 10:53 call, the caller was
+  speaking Hindi and answered "Ah Sitara."; Sarvam's language detection, run on every sentence,
+  labelled that 1.6-second name as English (99.99%) and Suno went on in English, although the
+  prompt says to stay in the caller's language and the platform's 3-second minimum for detection
+  was already set. Suno's detection now runs once (`lid_mode: once`): the call keeps the language
+  the caller chose, and changes only when they ask, through the agent's language tool. Verified
+  only by a voice call: text chats do not go through speech recognition.
+
+- **A recognised employee is no longer asked for their company.** On a website call (13 December,
+  10:53) Suno recognised the caller from the employee list and filled in their name, ID and
+  address, but the read-back left out the helpline's company (on record, so never read back).
+  The agent took it as missing, asked "what is the name of your company?" itself, and the
+  answer "Sitara" replaced "Sitara Constructions". Now the read-back names the company first
+  ("You worked for Sitara Constructions and ...") though it needs no yes, and the caller can still
+  say it is wrong (then it is asked); a shorter or same name said for the company on record
+  ("Sitara") keeps the full name; and Suno's prompt (repo and Sarvam draft 16) says it never asks
+  for a company no reply asked for.
+
+- **Arzi works out the money; the model never does.** On a reviewed call (agreed ₹1,00,000 a
+  month, paid ₹50,000, six months) the agent said "in total they owe you fifty thousand". Now an
+  underpaid complaint asks two questions instead of one free-text one: "What monthly salary did
+  the company agree to pay you?" and "And how much do they actually pay you each month?", then
+  the months. The server works out the total, (agreed - paid) x months (₹3,00,000 there), and
+  reads it back with both salaries for the caller's yes; an amount the model sends itself is
+  ignored. If the total is wrong, both salaries are asked again; if what is paid is not less than
+  what was agreed, both are asked again. Unpaid wages may now be given as a monthly salary, and
+  the total is that salary x the months. The letter says how it adds up ("agreed to pay me
+  ₹1,00,000 a month but has paid me only ₹50,000 a month for 6 months. ... The total amount due to
+  me is ₹3,00,000."). New details: `agreed_salary`, `paid_salary`, `monthly_salary`
+  (`domain/issues.py`, `domain/intake.py`).
+- **Suno checks the salary was agreed, not a market rate.** Its prompt now says what an agreed
+  salary is (one the company agreed or promised, or the minimum wage, never what others earn); when
+  a caller compares their pay with the market, Suno asks once whether the company agreed to pay
+  that, and does not file a market-rate grievance as underpayment. On Sarvam, the draft (version
+  16) has the new prompt and the three new details on `record_facts`, `confirm_details`,
+  `mark_unknown` and `edit_letter` (the stale `addressee`, `consumer_number` and `service` names
+  removed). Not live until shipped: the phone line and the website still run earlier versions.
+- **"From your company", not "Confirmed".** The helpline's company and the details from the
+  employee list (name, employee ID, address) were shown on the call screen as Confirmed, though
+  the caller never said them. They now have their own status, `on_record`, and a neutral chip,
+  "From your company", in all five languages; Confirmed is only ever the caller's yes. The caller
+  saying the same company changes nothing; a different one is read back as before.
+- **Docs brought up to date:** README (the three agents, workers only, letters always in English,
+  10 tools, My complaints, the company portal, the SMS sent by hand, worked-out totals, per-call
+  costs no longer reported by Sarvam), the company portal and employee list specs (deployed),
+  the setup guide (the details each Sarvam tool declares), the tech stack and the design system
+  (details chips, My complaints), and the Sarvam reference (per-call cost, editing tools).
+
+- **The call's transcript no longer repeats the caller.** While a caller keeps talking, Sarvam's
+  browser SDK re-sends their whole turn, each time longer (and re-heard: "Hi, you know" then "hi
+  Snom"), with no id or "final" flag; if Suno answers in between, the next message still starts
+  from the beginning of the turn. Each message was a new bubble, so one turn showed as four
+  growing copies. Now the caller's line is updated in place while they talk, and after Suno speaks
+  only the new words start a new line (`static/transcript.js`, used by `sarvam.js`; a short reply
+  such as "Yes." is never mistaken for a repeat). The letter was never affected: it is written
+  from the confirmed details, not the transcript. Tested with the real call's messages
+  (`tests/unit/test_transcript_merge.py`, run with Node).
+
+- **The landing page's demo has a full screen button.** A round button at the card's top right
+  shows while the pointer is on the card (always on touch screens; only where the browser offers
+  full screen). Full screen shows the agent tabs and the same floating card, larger (up to 1440px
+  wide, filling the height, the call showing as many lines as fit), on the hero's gradient; the
+  button or Esc closes it. The tabs and card are wrapped in `#demo`, the element that goes full
+  screen.
+
+- **Phones: a mobile pass over every page** (laptop layout unchanged; every rule is under 560px or
+  narrower, or only in full screen).
+  - The company portal's and admin's sign-in card no longer runs 32px off a 320px screen (the
+    password field's own minimum width widened the grid column).
+  - The hero headline keeps each sentence on one line: 36px under 414px, 32px from 360px down
+    (40px broke "Every Voice / Heard." on 360–389px phones).
+  - Landing tap targets on phones are 44px (header wordmark and button, Play, the helpline link,
+    Board/List, the agent tabs on small phones), as in the app; the design system says so now.
+  - Checked at 320, 360, 375 and 390px: no sideways scroll on the landing page, app, letter link
+    or sign-in pages, no text under 12px.
+
+- **The landing page's Suno card says what happens to the complaint.** It now reads: Suno "reads
+  every detail back and writes the complaint letter, keeping his name private unless he says yes.
+  Then it hands the complaint to Dharma and texts him the link." Copy only, in `index.html`.
+
 - **The app says "complaint" where it said "letter".** "My letters" is now "My complaints" (నా
   ఫిర్యాదులు, मेरी शिकायतें, என் புகார்கள், ನನ್ನ ದೂರುಗಳು), and the same in its empty and look-up
   lines, "Your complaint is ready", "Delete this complaint", the guide's last step (recorded again in

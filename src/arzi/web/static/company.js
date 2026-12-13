@@ -20,7 +20,9 @@ const FACT = {
   location: "Lives in", work_type: "Work", complaints_made: "Times asked before",
   pension_office: "Pension office", ppo_number: "PPO number", problem: "What happened",
   since: "Since", scheme: "Scheme", against: "Against",
+  monthly_salary: "Monthly salary", agreed_salary: "Agreed salary", paid_salary: "Salary paid",
 };
+const MONEY = new Set(["monthly_salary", "agreed_salary", "paid_salary"]);
 // The letters a complaint's id starts with (the server gives the id; this labels the type list).
 const CODE = { unpaid_wages: "UP", fired_without_notice: "FN", pf_esi_not_deposited: "PF", injury_at_work: "IN", underpaid: "LP", pension_delay: "PN", other: "OT" };
 const LANGUAGE = { en: "English", hi: "Hindi", te: "Telugu", ta: "Tamil", kn: "Kannada" };
@@ -386,7 +388,7 @@ function person(c) {
   const e = c.employee;
   const profile = e ? [["Employee ID", e.employee_id], ["Role", e.role], ["Site", e.site], ["Lives in", e.address], ["Joined", e.joined && joinedOn(e.joined)]] : [];
   const fromList = e ? ["employee_id", ...(e.address ? ["location"] : [])] : [];
-  const said = Object.entries(c.facts).filter(([k]) => FACT[k] && k !== "amount" && !fromList.includes(k)).map(([k, v]) => [FACT[k], v]);
+  const said = Object.entries(c.facts).filter(([k]) => FACT[k] && k !== "amount" && !fromList.includes(k)).map(([k, v]) => [FACT[k], MONEY.has(k) && /^\d+$/.test(v) ? rupees(Number(v)) : v]);
   const rows = [...profile, ...said].filter(([, v]) => v);
   return el("section", { class: "sheet person" },
     el("div", { class: "person-top" }, face(c.name), el("div", {}, el("strong", {}, c.name || "No name"), el("span", {}, [c.phone, LANGUAGE[c.language]].filter(Boolean).join(" · ")))),

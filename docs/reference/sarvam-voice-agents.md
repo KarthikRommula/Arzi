@@ -142,6 +142,10 @@ versions only. "Revert to this version" exists.
   `place_test_call`, `configure_kb`, `analytics` (transcripts), evals and campaigns.
   `upload_agent_code` and workflows are Enterprise.
 - The full agent config schema is served by the MCP as `sarvam://schemas/agent-config`.
+- Editing a tool's fields: `configure_app_tool` writes the stored row whole, including fields fed
+  by a system variable (Arzi's `user_identifier`). `create_api_tool` can only set fixed values,
+  agent variables and model-filled fields, so updating a tool through it would drop
+  `user_identifier`. Either way a tool's body list is replaced whole: send every field.
 
 ### Prices and limits
 
@@ -156,6 +160,10 @@ versions only. "Revert to this version" exists.
 | Higher plans | Pro ₹9,999/month (10 calls at once), Growth ₹49,999, Business ₹1,99,999 |
 
 Free plan: Workflows and code tools are not available.
+
+Per-call cost: until 2026-12-12 the MCP `analytics` interactions report gave each call's
+`usage_cost` and `telephony_cost`. Checked on 2026-12-13, it no longer does (nor do `attempts` or an
+interaction's trace), and the console's Usage page and its CSV give only totals per period.
 
 ## Sources
 

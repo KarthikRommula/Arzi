@@ -88,6 +88,27 @@
     }
   }));
 
+  // ---------- the demo card's full screen button (only where the browser can do it) ----------
+  const demo = document.getElementById("demo");
+  const fsBtn = document.getElementById("fsBtn");
+  const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (demo && fsBtn && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener("click", () => {
+      // a browser may still refuse (a policy, an embedded frame): then nothing changes
+      const go = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+        : (demo.requestFullscreen || demo.webkitRequestFullscreen).call(demo);
+      go?.catch?.(() => {});
+    });
+    const sync = () => {
+      const on = fsOn() === demo;
+      fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+      fsBtn.querySelector("use")?.setAttribute("href", on ? "#i-collapse" : "#i-expand");
+    };
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+  }
+
   // ---------- the demo call ----------
   // the whole story in order: Suno's call, Dharma's review, Sandesh's call
   const lines = [

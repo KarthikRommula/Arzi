@@ -87,7 +87,12 @@ def test_underpaid_letter() -> None:
         (IssueType.PF_ESI_NOT_DEPOSITED, "scheme", "Is it your PF, your ESI, or both?"),
         (IssueType.PF_ESI_NOT_DEPOSITED, "amount", "How much was cut from your salary each month?"),
         (IssueType.INJURY_AT_WORK, "problem", "What happened, and how were you hurt?"),
-        (IssueType.UNDERPAID, "problem", "What are you paid now, and what should you be paid?"),
+        (
+            IssueType.UNDERPAID,
+            "agreed_salary",
+            "What monthly salary did the company agree to pay you?",
+        ),
+        (IssueType.UNDERPAID, "paid_salary", "And how much do they actually pay you each month?"),
     ],
 )
 def test_each_type_asks_in_its_own_words(issue: IssueType, field: str, question: str) -> None:

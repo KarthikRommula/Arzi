@@ -1,6 +1,6 @@
 # Employee list, caller check and privacy
 
-Status: built 2026-12-12, not yet live. Agreed with the owner on 2026-12-12.
+Status: built 2026-12-12 and deployed. Agreed with the owner on 2026-12-12.
 
 ## Why
 
@@ -21,8 +21,9 @@ the end of the call the caller decides whether their name and details may be sha
    told the problem, the server's reply asks: "Am I speaking with Karthik Rommula?" (the server
    asks, not the prompt: on a live call on 2026-12-12 the agent skipped the question
    `caller_name` invited and went on to ask for the full name). A yes fills in the name,
-   employee ID and address from the list (none of them asked or read back), so Suno asks only
-   about the problem, and the complaint is linked to that employee. If Suno does ask by itself
+   employee ID and address from the list (none of them asked or read back; on the website's call
+   screen they, and the helpline's company, are marked "From your company", not "Confirmed": the
+   caller never said them), so Suno asks only about the problem, and the complaint is linked to that employee. If Suno does ask by itself
    first, the server sees the answer and does not ask again. Until the caller answers, every
    reply asks again (a reply can be dropped when the caller keeps talking), three times at most;
    then the call goes on as for a stranger.

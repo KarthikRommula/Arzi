@@ -238,6 +238,37 @@ button { font: inherit; color: inherit; }
   border-radius: var(--radius-card); box-shadow: var(--shadow-card); padding: 56px 60px; text-align: left;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: center; min-height: 440px;
 }
+/* full screen for the demo: shows while the pointer is on the card or the button has focus;
+   on touch screens (no hover) it always shows */
+.fs-toggle {
+  position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center;
+  width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--color-smoke); color: var(--color-midnight);
+  cursor: pointer; opacity: 0;
+  transition: opacity .2s var(--default-transition-timing-function), background-color var(--default-transition-duration) var(--default-transition-timing-function);
+}
+.fs-toggle .icon { width: 20px; height: 20px; }
+.fs-toggle:hover { background: var(--color-ash); }
+.feature-card:hover .fs-toggle, .fs-toggle:focus-visible, .demo:fullscreen .fs-toggle { opacity: 1; }
+@media (hover: none) { .fs-toggle { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fs-toggle { transition: none; } }
+/* full screen: the agent tabs and the same floating card, centred on the hero's gradient */
+.demo:fullscreen {
+  display: flex; flex-direction: column; justify-content: safe center; overflow-y: auto;
+  padding: 32px var(--gutter); text-align: center; color: var(--color-magnolia);
+  background:
+    radial-gradient(120% 70% at 85% 105%, var(--color-peach) 0%, transparent 55%),
+    radial-gradient(90% 60% at 10% 100%, #f3b6d6 0%, transparent 60%),
+    linear-gradient(180deg, var(--color-cobalt) 0%, #3a70c4 30%, #7f8fe6 58%, var(--color-lavender) 78%, #eac3e6 100%);
+}
+.demo:fullscreen .tabs-row { margin-top: 0; }
+/* bigger in full screen: the card fills the height under the tabs, up to 1440px wide, and the
+   call shows as many lines as the screen has room for */
+.demo:fullscreen .feature-card { width: 100%; max-width: 1440px; flex: 1 0 auto; padding: 64px 72px; gap: 64px; }
+.demo:fullscreen .panel-visual { align-self: stretch; }
+.demo:fullscreen .panel-visual.art-speak > .sample { width: min(100%, 640px); }
+.demo:fullscreen .panel-visual.art-speak .call-lines { max-height: max(236px, calc(100vh - 440px)); }
+@media (max-width: 960px) { .demo:fullscreen .feature-card { padding: 40px 28px; gap: 32px; } }
+@media (max-width: 560px) { .demo:fullscreen .feature-card { padding: 64px 20px 32px; } }
 .panel { display: contents; }
 .panel[hidden] { display: none !important; }
 .panel > * { animation: fade-in .3s var(--default-transition-timing-function) both; }
@@ -569,17 +600,26 @@ button { font: inherit; color: inherit; }
   .panel-copy h2, .section-head h2 { font-size: 34px; }
   .step-copy { padding: 32px 24px; }
   .feature-card { padding: 32px 20px; }
+  /* room above the chip for the full screen button, which always shows on touch screens */
+  .feature-card:has(> .fs-toggle:not([hidden])) { padding-top: 64px; }
+  .fs-toggle { top: 12px; right: 12px; }
   .panel-visual { padding: 16px; min-height: 0; }
+  /* phones: every tap target at least 44px, as in the app */
+  .brand, .site-header .btn, .play, .link-arrow, .portal-views button { min-height: 44px; }
+  .fs-toggle { width: 44px; height: 44px; }
   .facts li { grid-template-columns: minmax(0, 1fr) auto; }
   .facts li span:first-child { grid-column: 1 / -1; }
 }
+/* the hero headline keeps each sentence on one line: 36px fits from 360px wide, 32px from 320px */
+@media (max-width: 413px) { .hero h1 { font-size: 36px; } }
 @media (max-width: 360px) {
+  .hero h1 { font-size: 32px; }
   .closing-scripts { column-gap: 14px; }
   .closing-scripts span + span::before { content: none; }
   .channel { padding: 2px 7px; font-size: 11px; }
-  .tab { width: 40px; height: 40px; }
-  .tabs { gap: 6px; height: 40px; }
-  .tab[aria-selected="true"] { width: 40px; padding: 0; }
+  .tab { width: 44px; height: 44px; }
+  .tabs { gap: 8px; height: 44px; }
+  .tab[aria-selected="true"] { width: 44px; padding: 0; }
   .tab[aria-selected="true"] .tab-label, .tabs.playing .tab[aria-selected="true"] .tab-eq { display: none; }
   .tab .glyph { font-size: 18px; }
 }

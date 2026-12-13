@@ -6,8 +6,11 @@ is drafted; optional ones are never asked, only kept when the user says them. Na
 number are mandatory (``skippable=False``): they identify the sender and can never be marked
 unknown. So are the facts the complaint is about (``_must``): for unpaid wages the company,
 the months and the amount; without them the letter would say nothing (a rough answer is
-fine). The phone number comes with the call (the caller's number, or the one typed on the
-website), so it is never asked and never read back. The employee ID and the place are asked
+fine). Money is never added up by the model: an underpaid worker gives the monthly salary the
+company agreed and the one it pays, and Arzi works out the total; unpaid wages may be given as a
+monthly salary, and Arzi multiplies it by the months. The phone number comes with the call
+(the caller's number, or the one typed on the website), so it is never asked and never read
+back. The employee ID and the place are asked
 but can be skipped. Every other fact heard by speech is confirmed in one summary before it
 goes into the letter (see ``intake``).
 """
@@ -63,6 +66,8 @@ ISSUE_FIELDS: dict[IssueType, list[FieldSpec]] = {
     IssueType.UNPAID_WAGES: [
         _must("employer"),
         _must("period", "count"),
+        # said as a monthly salary, the total is worked out (``intake.derive_amount``)
+        _f("monthly_salary", "amount", required=False),
         _must("amount", "amount"),
         _NAME,
         _f("employee_id"),
@@ -103,9 +108,13 @@ ISSUE_FIELDS: dict[IssueType, list[FieldSpec]] = {
     ],
     IssueType.UNDERPAID: [
         _must("employer"),
-        _must("problem"),  # what they are paid, and what they should be paid
+        # what the company agreed to pay (or promised), not what others earn; each a month
+        _must("agreed_salary", "amount"),
+        _must("paid_salary", "amount"),
         _must("period", "count"),
-        _f("amount", "amount"),  # the total owed
+        # never asked or taken from the model: (agreed - paid) x months
+        _f("amount", "amount", required=False),
+        _f("problem", required=False),  # anything else about the pay, such as unpaid overtime
         _NAME,
         _f("employee_id"),
         _LOCATION,

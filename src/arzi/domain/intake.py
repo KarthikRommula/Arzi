@@ -3,6 +3,9 @@
 The voice agent's model proposes facts; this module owns what is stored, what needs a
 yes/no confirmation, and which question comes next. Every function returns a new state and
 leaves its input unchanged.
+
+Money is worked out here, never by the model: an underpaid worker's total is (agreed - paid) x
+months, and unpaid wages given as a monthly salary are salary x months (``derive_amount``).
 """
 
 from typing import Literal
@@ -12,7 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from arzi.domain.issues import ALL_FIELDS, FieldSpec, IssueType, fields_for
 from arzi.domain.normalize import parse_amount, parse_count, parse_phone
 
-Status = Literal["filled", "unknown", "pending_confirm", "confirmed"]
+# filled: given outside speech (a correction to the written letter, the call's own number);
+# on_record: from the company itself (the helpline's company, the employee list), never asked or
+# read back, and not the caller's yes; pending_confirm: heard, waiting for the read-back's yes.
+Status = Literal["filled", "on_record", "unknown", "pending_confirm", "confirmed"]
 Value = str | int
 
 
@@ -58,28 +64,139 @@ def normalize_value(spec: FieldSpec, raw: Value) -> Value | None:
     return text or None
 
 
-def apply_facts(state: IntakeState, facts: dict[str, Value], *, from_speech: bool) -> IntakeState:
+def apply_facts(
+    state: IntakeState,
+    facts: dict[str, Value],
+    *,
+    from_speech: bool,
+    on_record: bool = False,
+) -> IntakeState:
     """Store proposed facts. Every fact heard by speech waits for the user's yes in the
     read-back summary: the model only proposes facts, the user's confirmation authorises them.
+    ``on_record`` marks facts that come from the company itself (see ``Status``).
 
-    Unknown keys and values that fail to parse are ignored. Restating a value that is
-    already confirmed keeps it confirmed; a different value needs confirming again.
+    Unknown keys and values that fail to parse are ignored, and so is an amount Arzi works out
+    itself. Restating a value that is already confirmed or on record keeps it so; a different
+    value needs confirming again.
     """
     new = state.model_copy(deep=True)
     for key, raw in facts.items():
         spec = _spec(new, key)
-        if spec is None or raw is None:
+        if spec is None or raw is None or (key == "amount" and _always_derived(new)):
             continue
         value = normalize_value(spec, raw)
         if value is None:
             continue
         old = new.fields.get(key)
-        if old is not None and old.status == "confirmed" and old.value == value:
+        if old is not None and old.status in ("confirmed", "on_record") and old.value == value:
             continue
-        new.fields[key] = FieldValue(
-            value=value, status="pending_confirm" if from_speech else "filled"
+        if old is not None and old.status == "on_record" and _names_part_of(value, old.value):
+            continue  # "Sitara" for "Sitara Constructions": the full name on record stays
+        status: Status = (
+            "pending_confirm" if from_speech else "on_record" if on_record else "filled"
         )
+        new.fields[key] = FieldValue(value=value, status=status)
+    _derive_amount(new)
     return new
+
+
+# What a worked-out amount is made from, per kind of complaint.
+_AMOUNT_FROM: dict[IssueType, tuple[str, ...]] = {
+    IssueType.UNDERPAID: ("agreed_salary", "paid_salary", "period"),
+    IssueType.UNPAID_WAGES: ("monthly_salary", "period"),
+}
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in "".join(ch if ch.isalnum() else " " for ch in text.casefold()).split() if w]
+
+
+def _names_part_of(said: Value, on_record: Value | None) -> bool:
+    """True when what was said only repeats part of a name on record ("Sitara" or "sitara
+    constructions" for "Sitara Constructions"), so it adds nothing and changes nothing."""
+    if not isinstance(said, str) or not isinstance(on_record, str):
+        return False
+    part, whole = _words(said), _words(on_record)
+    return bool(part) and all(w in whole for w in part)
+
+
+def _number(state: IntakeState, key: str) -> int | None:
+    fv = state.fields.get(key)
+    return fv.value if fv is not None and isinstance(fv.value, int) else None
+
+
+def _always_derived(state: IntakeState) -> bool:
+    """An underpaid worker's total is only ever worked out, never taken as said."""
+    return state.issue is IssueType.UNDERPAID
+
+
+def amount_is_derived(state: IntakeState) -> bool:
+    """True when Arzi works out the amount rather than asking for it."""
+    return _always_derived(state) or (
+        state.issue is IssueType.UNPAID_WAGES and _number(state, "monthly_salary") is not None
+    )
+
+
+def salary_inputs(state: IntakeState) -> list[str]:
+    """The salaries a worked-out amount comes from: asked again when the caller says the total
+    is wrong (the months are read back on their own)."""
+    if state.issue is None or not amount_is_derived(state):
+        return []
+    keys = _AMOUNT_FROM.get(state.issue, ())
+    return [k for k in keys if k != "period" and k in state.fields]
+
+
+def no_shortfall(state: IntakeState) -> bool:
+    """An underpaid worker whose pay is not less than what was agreed: the two salaries were
+    misheard or swapped, so both are asked again."""
+    agreed, paid = _number(state, "agreed_salary"), _number(state, "paid_salary")
+    if state.issue is not IssueType.UNDERPAID or agreed is None or paid is None:
+        return False
+    return paid >= agreed
+
+
+def _total(state: IntakeState) -> int | None:
+    """The amount the facts add up to, or ``None`` while any of them is missing."""
+    months = _number(state, "period")
+    if months is None:
+        return None
+    if state.issue is IssueType.UNDERPAID:
+        agreed, paid = _number(state, "agreed_salary"), _number(state, "paid_salary")
+        if agreed is None or paid is None or paid >= agreed:
+            return None
+        return (agreed - paid) * months
+    monthly = _number(state, "monthly_salary")
+    return None if monthly is None else monthly * months
+
+
+def _derive_amount(state: IntakeState) -> None:
+    """Work out the amount, in place, from the facts it is made of. It needs the same yes as
+    they do: waiting while any of them waits, confirmed once one of them was said and all are
+    settled."""
+    if state.issue is None or not amount_is_derived(state):
+        return
+    total = _total(state)
+    if total is None:
+        if _always_derived(state):
+            state.fields.pop("amount", None)
+        return
+    statuses = {state.fields[k].status for k in _AMOUNT_FROM[state.issue]}
+    status: Status = (
+        "pending_confirm"
+        if "pending_confirm" in statuses
+        else "confirmed"
+        if "confirmed" in statuses
+        else "filled"
+    )
+    old = state.fields.get("amount")
+    if (
+        old is not None
+        and old.value == total
+        and old.status == "confirmed"
+        and status != "pending_confirm"
+    ):
+        return
+    state.fields["amount"] = FieldValue(value=total, status=status)
 
 
 def can_skip(state: IntakeState, key: str) -> bool:
@@ -107,6 +224,7 @@ def confirm(state: IntakeState, key: str, *, ok: bool) -> IntakeState:
         current.status = "confirmed"
     else:
         del new.fields[key]
+    _derive_amount(new)
     return new
 
 
@@ -145,5 +263,5 @@ def known_facts(state: IntakeState) -> dict[str, Value]:
     return {
         key: fv.value
         for key, fv in state.fields.items()
-        if fv.value is not None and fv.status in ("filled", "confirmed")
+        if fv.value is not None and fv.status in ("filled", "on_record", "confirmed")
     }

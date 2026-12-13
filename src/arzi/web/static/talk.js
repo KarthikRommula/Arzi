@@ -11,11 +11,13 @@ import { renderLetter } from "./letter.js";
 const FIELD_ICONS = {
   name: "i-person", employer: "i-building", against: "i-building", pension_office: "i-building",
   employee_id: "i-id",
-  amount: "i-rupee", period: "i-calendar", since: "i-calendar", location: "i-pin", phone: "i-phone",
+  amount: "i-rupee", monthly_salary: "i-rupee", agreed_salary: "i-rupee", paid_salary: "i-rupee",
+  period: "i-calendar", since: "i-calendar", location: "i-pin", phone: "i-phone",
   scheme: "i-building", problem: "i-info",
 };
+const MONEY = new Set(["amount", "monthly_salary", "agreed_salary", "paid_salary"]);
 function fmtValue(key, value) {
-  if (key === "amount" && typeof value === "number") return "₹" + value.toLocaleString("en-IN");
+  if (MONEY.has(key) && typeof value === "number") return "₹" + value.toLocaleString("en-IN");
   if (key === "period" || key === "complaints_made") return `${value} ${label(app.lang, key)}`;
   return String(value);
 }
@@ -104,7 +106,9 @@ export function renderFacts() {
     text.append(name, value);
     const chip = document.createElement("span");
     chip.className = "fact-chip";
-    chip.textContent = t(app.lang, fv.status === "pending_confirm" ? "stHeard" : fv.status === "unknown" ? "stSkipped" : "stConfirmed");
+    // from the company (its helpline, its employee list) is not the caller's yes: say where it came from
+    const chipKey = { pending_confirm: "stHeard", unknown: "stSkipped", on_record: "stOnRecord" }[fv.status] || "stConfirmed";
+    chip.textContent = t(app.lang, chipKey);
     li.append(text, chip);
     list.appendChild(li);
   }

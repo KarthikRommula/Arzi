@@ -24,7 +24,8 @@ WAGES_MUST = {"name": "R", "phone": "9000000000", "employer": "E", "period": 2, 
 
 def test_field_table_matches_design_order() -> None:
     keys = [f.key for f in ISSUE_FIELDS[IssueType.UNPAID_WAGES]]
-    assert keys[:5] == ["employer", "period", "amount", "name", "employee_id"]  # the problem first
+    # the problem first; a monthly salary, never asked, is read back before the total it gives
+    assert keys[:6] == ["employer", "period", "monthly_salary", "amount", "name", "employee_id"]
     assert "phone" in keys
 
 
@@ -169,7 +170,7 @@ MUST_HAVE = {
     IssueType.FIRED_WITHOUT_NOTICE: {"employer", "since", "period", "name"},
     IssueType.PF_ESI_NOT_DEPOSITED: {"employer", "scheme", "period", "amount", "name"},
     IssueType.INJURY_AT_WORK: {"employer", "since", "problem", "name"},
-    IssueType.UNDERPAID: {"employer", "problem", "period", "name"},
+    IssueType.UNDERPAID: {"employer", "agreed_salary", "paid_salary", "period", "name"},
     IssueType.OTHER: {"problem", "against", "name"},
 }
 

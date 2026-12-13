@@ -42,11 +42,14 @@ Never commit `.env` or paste its values anywhere.
 
 ## 3. The Sarvam agent
 
-The inbound agent, Suno (named `Arzi` on Sarvam), is built with the Voice Agents MCP and Sarvam's dashboard:
+The inbound agent, Suno (named `Suno` on Sarvam), is built with the Voice Agents MCP and Sarvam's dashboard:
 
 - **Prompt:** [`sarvam/suno/prompt.txt`](../../sarvam/suno/prompt.txt) (English; the platform
   translates). **Greeting:** [`sarvam/suno/greeting.txt`](../../sarvam/suno/greeting.txt) (the agent's
-  intro message; saving the English text regenerates the other languages). Languages Telugu, Hindi, Tamil, Kannada and English; voice Kavitha (Bulbul v4); maximum call
+  intro message; saving the English text regenerates the other languages). Languages Telugu, Hindi, Tamil, Kannada and English, with language detection set to run once
+  (`language_config.language_identification.lid_mode: once`: the call stays in the language the
+  caller chose, and a short answer such as a company's name no longer flips it to English; a
+  caller who asks for another language is switched by the agent's language tool); voice Kavitha (Bulbul v4); maximum call
   15 minutes; three silence prompts, then the call ends; a voicemail line.
 - **Before uploading the prompt,** replace `{{farewell}}` with the lines of
   [`farewell.txt`](../../sarvam/suno/farewell.txt) and `{{privacy}}` with the lines of
@@ -63,6 +66,15 @@ The inbound agent, Suno (named `Arzi` on Sarvam), is built with the Voice Agents
   call), and `caller_phone`, the agent variable that only the website fills in. Its default
   must be empty: on the phone line a value there would stand in for the caller's own number. The
   reply's `say` field is what the agent says (`resp_template` `{{say}}`).
+- **The details each tool may send:** `record_facts` declares one optional field per detail the
+  server accepts (`ALL_FIELDS` in `src/arzi/domain/issues.py`): `name`, `employer`,
+  `employee_id`, `amount`, `monthly_salary`, `agreed_salary`, `paid_salary`, `period`, `location`,
+  `work_type`, `complaints_made`, `pension_office`, `ppo_number`, `problem`, `since`, `scheme`,
+  `against`, `phone`, plus `issue` and `story`. `confirm_details` (`wrong_fields`), `mark_unknown`
+  (`field`) and `edit_letter` (`field`) name the same details. A detail added in code must be
+  added to these four tools on Sarvam too, or the agent has nowhere to put it. Amounts are never
+  added up by the agent: for underpaid it sends the agreed and paid monthly salaries, and the
+  server works out the total.
 - **Who may call the tools:** only Sarvam's published addresses (`ARZI_SARVAM_TOOL_IPS`,
   default `4.213.167.70` and `35.154.84.150`). No key is stored on Sarvam.
 - **Outputs after each call:** `call_outcome` (the call goal: `letter_created`), `issue_type`,

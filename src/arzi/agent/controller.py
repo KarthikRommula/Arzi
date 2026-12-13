@@ -10,13 +10,16 @@ from datetime import date, datetime, timedelta, timezone
 from arzi.domain.edits import Edit, apply_edit
 from arzi.domain.intake import (
     IntakeState,
+    amount_is_derived,
     apply_facts,
     can_skip,
     confirm,
     is_complete,
     mark_unknown,
     next_field,
+    no_shortfall,
     pending_confirmations,
+    salary_inputs,
 )
 from arzi.domain.issues import IssueType, fields_for
 from arzi.domain.letter import Letter, build_letter, display_value
@@ -46,14 +49,11 @@ class IntakeController:
         is missing, then holds every unconfirmed fact for one spoken summary and one yes.
         """
         nxt = next_field(self.state)
-        read_back = (
-            []
-            if nxt
-            else [
-                {"field": k, "value": display_value(k, self.state.fields[k].value)}
-                for k in pending_confirmations(self.state)
-            ]
-        )
+        pending = [] if nxt else pending_confirmations(self.state)
+        read_back = [
+            {"field": k, "value": display_value(k, self.state.fields[k].value)}
+            for k in ([*self._context(), *pending] if pending else [])
+        ]
         return {
             "issue": self.state.issue.value if self.state.issue else None,
             "read_back": read_back,
@@ -65,6 +65,15 @@ class IntakeController:
             "rejected": rejected or [],
             "letter_ready": self.letter is not None,
         }
+
+    def _context(self) -> list[str]:
+        """Facts on record that the read-back says first, though they need no yes: the
+        helpline's company. Left out, the agent took it as missing and asked for it itself (live
+        call, 13 December)."""
+        wanted = {s.key for s in fields_for(self.state.issue)}
+        fv = self.state.fields.get("employer")
+        on_record = fv is not None and fv.status == "on_record"
+        return ["employer"] if on_record and "employer" in wanted else []
 
     def record(
         self, issue: str | None, facts: dict[str, str], story: str | None = None
@@ -87,7 +96,15 @@ class IntakeController:
             if k in allowed
             and (self.state.fields.get(k) is None or self.state.fields[k].value is None)
             and before.fields.get(k) is None
+            # an amount Arzi works out itself is not missed when the model sends one
+            and not (k == "amount" and amount_is_derived(self.state))
         ]
+        if no_shortfall(self.state):
+            # paid is not less than agreed: misheard or swapped, so both are asked again
+            for key in ("agreed_salary", "paid_salary"):
+                self.state.fields.pop(key, None)
+            self._refresh_letter()
+            return {**self.status(rejected), "recheck": "salary"}
         self._refresh_letter()
         return self.status(rejected)
 
@@ -107,7 +124,13 @@ class IntakeController:
         pending = pending_confirmations(self.state)
         if correct:
             return self.confirm(pending, correct=True)
-        wrong = [f for f in wrong_fields if f in pending]
+        # a company read back from the record may be named wrong too: it is then asked
+        wrong = [f for f in wrong_fields if f in pending or f in self._context()]
+        if "amount" in wrong:
+            # a worked-out total is only wrong if a salary it came from is: ask those again,
+            # cleared first so the total is not worked out again from them in between
+            inputs = salary_inputs(self.state)
+            wrong = [*inputs, *(f for f in wrong if f not in inputs)]
         if not wrong:
             return {**self.status(), "ask_which": True}
         return self.confirm(wrong, correct=False)
@@ -120,8 +143,9 @@ class IntakeController:
 
     def prefill_employer(self, name: str) -> None:
         """The company whose helpline was called: not asked. If the caller names another one, it
-        replaces this and is read back like any other detail."""
-        self.state = apply_facts(self.state, {"employer": name}, from_speech=False)
+        replaces this and is read back like any other detail. It is on record, not confirmed:
+        the caller never said it."""
+        self.state = apply_facts(self.state, {"employer": name}, from_speech=False, on_record=True)
 
     def prefill_employee(self, name: str, employee_id: str, address: str = "") -> None:
         """The caller said they are this employee from the company's list: their name, ID and
@@ -130,7 +154,7 @@ class IntakeController:
         known: dict[str, str | int] = {"name": name, "employee_id": employee_id}
         if address:
             known["location"] = address
-        self.state = apply_facts(self.state, known, from_speech=False)
+        self.state = apply_facts(self.state, known, from_speech=False, on_record=True)
         self._refresh_letter()
 
     def skip_employee_id(self) -> None:

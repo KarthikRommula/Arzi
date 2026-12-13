@@ -399,3 +399,34 @@ def test_only_sarvam_may_use_the_agent_tools(arzi: Arzi) -> None:
     other = TestClient(create_app(settings, services=Services(settings, store=MemoryCallStore())))
     refused = other.post("/api/agent/record_facts", json={"user_identifier": MINE_DIALLED})
     assert refused.status_code == 401
+
+
+def test_an_underpaid_employee_gets_a_total_arzi_worked_out(arzi: Arzi) -> None:
+    # The call reviewed on 13 December: agreed ₹1,00,000, paid ₹50,000, six months. The model
+    # once said "fifty thousand" in total; now it only passes on what was said.
+    arzi.add_me()
+    arzi.starts()
+    said = arzi.say("record_facts", issue="underpaid", story="Paid less than agreed.")
+    assert "am I speaking with Karthik Rommula?" in said
+    said = arzi.say("confirm_identity", is_them="true")
+    assert said.endswith("What monthly salary did the company agree to pay you?")
+    said = arzi.say("record_facts", agreed_salary="100000")
+    assert said == "And how much do they actually pay you each month?"
+    said = arzi.say("record_facts", paid_salary="50000", amount="50000")  # its own sum: ignored
+    said = arzi.say("record_facts", period="6")
+    assert said.startswith("Let me check")
+    assert "agreed to pay you one lakh rupees" in said
+    assert "pays you fifty thousand rupees" in said
+    assert "three lakh rupees (₹3,00,000) less in total" in said
+    # the helpline's company is on record: named first, so the agent never asks for it
+    assert said.startswith("Let me check I have this right. You worked for Sitara Constructions")
+    arzi.say("confirm_details", correct="true")
+    assert "L P 101" in arzi.say("create_letter")  # LP: low pay
+    letter = arzi.say("read_letter")
+    assert "agreed to pay me ₹1,00,000 a month but has paid me only ₹50,000 a month" in letter
+    assert "The total amount due to me is ₹3,00,000." in letter
+    arzi.say("set_privacy", share="true")
+    arzi.hangs_up()
+    c = arzi.complaint("LP-101")
+    assert c["amount"] == 300000
+    assert c["facts"]["agreed_salary"] == "100000" and c["facts"]["paid_salary"] == "50000"

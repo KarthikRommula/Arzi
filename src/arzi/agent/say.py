@@ -22,6 +22,9 @@ READ_BACK: dict[str, str] = {
     "since": "it has been happening since {v}",
     "scheme": "it's about the {v} scheme",
     "against": "the complaint is against {v}",
+    "monthly_salary": "your salary is {v} a month",
+    "agreed_salary": "the company agreed to pay you {v} a month",
+    "paid_salary": "it pays you {v} a month",
 }
 
 # How a fact is named when it has to be asked again.
@@ -41,6 +44,9 @@ FIELD_NAMES: dict[str, str] = {
     "since": "since when",
     "scheme": "the scheme",
     "against": "who it's against",
+    "monthly_salary": "your monthly salary",
+    "agreed_salary": "the salary the company agreed to pay you",
+    "paid_salary": "the salary they pay you",
 }
 
 # Where a fact means something else for one kind of complaint, it is read back and named in
@@ -66,7 +72,8 @@ ISSUE_READ_BACK: dict[str, dict[str, str]] = {
     "underpaid": {
         "problem": "about your pay: {v}",
         "period": "this has gone on for {v}",
-        "amount": "in total they owe you {v}",
+        # worked out by Arzi: (agreed - paid) x months
+        "amount": "that is {v} less in total",
     },
     "other": {"problem": "the problem is {v}", "against": "it is about {v}"},
 }
@@ -74,7 +81,6 @@ ISSUE_FIELD_NAMES: dict[str, dict[str, str]] = {
     "pf_esi_not_deposited": {"scheme": "whether it's PF or ESI", "amount": "the monthly cut"},
     "fired_without_notice": {"since": "the day you were asked to leave"},
     "injury_at_work": {"since": "the day it happened", "problem": "what happened"},
-    "underpaid": {"problem": "what you're paid and what you should be paid"},
 }
 
 
@@ -131,10 +137,14 @@ def rupees_in_words(amount: int) -> str:
     return " ".join(parts)
 
 
+# Facts that are money, said in words when read back.
+_MONEY = frozenset({"amount", "monthly_salary", "agreed_salary", "paid_salary"})
+
+
 def spoken_value(field: str, value: object) -> str:
     """A value as a person would say it: amounts in words, grouped phone digits, units."""
     text = str(value)
-    if field == "amount":
+    if field in _MONEY:
         digits = "".join(ch for ch in text if ch.isdigit())
         if digits and text.lstrip("₹").replace(",", "").isdigit():
             return f"{rupees_in_words(int(digits))} rupees ({text})"
@@ -179,6 +189,13 @@ def say_status(status: dict[str, object]) -> str:
         what = named.get(str(refused)) or FIELD_NAMES.get(str(refused), "that")
         ask = str(status.get("next_question_hint") or "")
         return f"I'll need {what} to write this letter. A rough answer is fine. {ask}".strip()
+    if status.get("recheck") == "salary":
+        # what they are paid was not less than what was agreed: misheard or swapped
+        ask = str(status.get("next_question_hint") or "")
+        return (
+            "Sorry, I think I mixed up the two salaries: the pay they agreed should be more than "
+            f"what they pay you. {ask}"
+        ).strip()
     if status.get("ask_which"):
         return "No problem. Which part should I fix?"
     rejected = status.get("rejected") or []

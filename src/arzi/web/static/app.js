@@ -5,7 +5,8 @@
 //   letter.js      the letter, reading it, the PDF  my-letters.js letters filed under a phone
 //   guide.js       the picture guide               calls.js      History (every call)
 // The conversation itself is a voice call with the Arzi agent hosted on Sarvam (sarvam.js),
-// filed under the phone number typed on the home screen.
+// filed under the phone number typed on the home screen; transcript.js keeps the caller's
+// re-sent, growing turn to one line in the transcript.
 import { stopSpeaking, tone, enableServerTts } from "./sound.js";
 import { $, app, store, inCall } from "./state.js";
 import { initialLanguage, applyLanguage } from "./language.js";

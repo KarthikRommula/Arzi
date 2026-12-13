@@ -62,11 +62,20 @@ def format_inr(amount: int) -> str:
     return ",".join(groups) + "," + tail
 
 
+# Facts that are money: shown and read back as rupees.
+MONEY_FIELDS = frozenset({"amount", "monthly_salary", "agreed_salary", "paid_salary"})
+
+
 def display_value(key: str, value: object) -> str:
     """How a value is read back or shown, e.g. ₹45,000 for amounts."""
-    if key == "amount" and isinstance(value, int):
+    if key in MONEY_FIELDS and isinstance(value, int):
         return f"₹{format_inr(value)}"
     return str(value)
+
+
+def _rupees(f: dict[str, Value], key: str) -> str | None:
+    value = f.get(key)
+    return f"₹{format_inr(value)}" if isinstance(value, int) else None
 
 
 SUBJECTS: dict[Lang, dict[IssueType, str]] = {
@@ -134,7 +143,9 @@ def _intro_en(issue: IssueType, f: dict[str, Value]) -> str:
     if issue is IssueType.UNPAID_WAGES:
         by = f" by my employer, {f['employer']}" if "employer" in f else " by my employer"
         work = f", where I worked as {f['work_type']}" if "work_type" in f else ""
-        return f"{lead} I have not been paid my wages{span}{by}{work}."
+        monthly = _rupees(f, "monthly_salary")
+        wages = f"my wages of {monthly} a month" if monthly else "my wages"
+        return f"{lead} I have not been paid {wages}{span}{by}{work}."
     if issue is IssueType.FIRED_WITHOUT_NOTICE:
         when = f" on {f['since']}" if "since" in f else ""
         worked = f", after working there for {f['period']} months" if "period" in f else ""
@@ -158,6 +169,13 @@ def _intro_en(issue: IssueType, f: dict[str, Value]) -> str:
             "proper treatment or compensation from my employer."
         )
     if issue is IssueType.UNDERPAID:
+        what = f" {f['problem']}." if "problem" in f else ""
+        agreed, paid = _rupees(f, "agreed_salary"), _rupees(f, "paid_salary")
+        if agreed and paid:
+            return (
+                f"{lead} My employer, {employer}, agreed to pay me {agreed} a month but has paid "
+                f"me only {paid} a month{span}.{what}"
+            )
         what = f": {f['problem']}" if "problem" in f else ""
         return f"{lead} My employer, {employer}, has paid me less than what is due{span}{what}."
     if issue is IssueType.PENSION_DELAY:
@@ -177,7 +195,9 @@ def _intro_hi(issue: IssueType, f: dict[str, Value]) -> str:
     if issue is IssueType.UNPAID_WAGES:
         by = f"मेरे नियोक्ता {f['employer']} ने" if "employer" in f else "मेरे नियोक्ता ने"
         work = f" (जहाँ मैं {f['work_type']} का काम करता/करती था/थी)" if "work_type" in f else ""
-        return f"{lead} {by}{work}{span} मेरी मजदूरी का भुगतान नहीं किया है।"
+        monthly = _rupees(f, "monthly_salary")
+        wages = f"मेरी {monthly} प्रति माह की मजदूरी" if monthly else "मेरी मजदूरी"
+        return f"{lead} {by}{work}{span} {wages} का भुगतान नहीं किया है।"
     if issue is IssueType.FIRED_WITHOUT_NOTICE:
         when = f" {f['since']} को" if "since" in f else ""
         return f"{lead} मुझे {employer} से{when} बिना किसी सूचना के काम से निकाल दिया गया।"
@@ -192,6 +212,13 @@ def _intro_hi(issue: IssueType, f: dict[str, Value]) -> str:
         what = f": {f['problem']}" if "problem" in f else ""
         return f"{lead}{when} {employer} में काम करते समय मुझे चोट लगी{what}।"
     if issue is IssueType.UNDERPAID:
+        agreed, paid = _rupees(f, "agreed_salary"), _rupees(f, "paid_salary")
+        if agreed and paid:
+            what = f" {f['problem']}।" if "problem" in f else ""
+            return (
+                f"{lead} मेरे नियोक्ता {employer} ने मुझे हर महीने {agreed} देने की बात तय की थी, "
+                f"परंतु{span} मुझे केवल {paid} प्रति माह दिए गए हैं।{what}"
+            )
         what = f": {f['problem']}" if "problem" in f else ""
         return f"{lead} मेरे नियोक्ता {employer} ने{span} मुझे देय से कम मजदूरी दी है{what}।"
     if issue is IssueType.PENSION_DELAY:

@@ -23,6 +23,9 @@ QUESTIONS: dict[str, dict[str, str]] = {
         "since": "Since when has this been going on?",
         "scheme": "Which scheme is this about?",
         "against": "Who is the complaint against?",
+        "monthly_salary": "What is your monthly salary?",
+        "agreed_salary": "What monthly salary did the company agree to pay you?",
+        "paid_salary": "And how much do they actually pay you each month?",
     },
     "hi": {
         "name": "आपका पूरा नाम क्या है?",
@@ -40,6 +43,9 @@ QUESTIONS: dict[str, dict[str, str]] = {
         "since": "यह कब से हो रहा है?",
         "scheme": "यह किस योजना के बारे में है?",
         "against": "यह शिकायत किसके खिलाफ है?",
+        "monthly_salary": "आपकी महीने की तनख्वाह कितनी है?",
+        "agreed_salary": "कंपनी ने आपको हर महीने कितनी तनख्वाह देने की बात तय की थी?",
+        "paid_salary": "और असल में आपको हर महीने कितना मिलता है?",
     },
     "te": {
         "name": "మీ పూర్తి పేరు ఏమిటి?",
@@ -57,6 +63,9 @@ QUESTIONS: dict[str, dict[str, str]] = {
         "since": "ఇది ఎప్పటి నుండి జరుగుతోంది?",
         "scheme": "ఇది ఏ పథకం గురించి?",
         "against": "ఈ ఫిర్యాదు ఎవరి మీద?",
+        "monthly_salary": "మీ నెల జీతం ఎంత?",
+        "agreed_salary": "కంపెనీ మీకు నెలకు ఎంత జీతం ఇస్తామని ఒప్పుకుంది?",
+        "paid_salary": "మరి నిజంగా నెలకు మీకు ఎంత ఇస్తున్నారు?",
     },
 }
 
@@ -80,9 +89,7 @@ ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
             "problem": "What happened, and how were you hurt?",
         },
         IssueType.UNDERPAID: {
-            "problem": "What are you paid now, and what should you be paid?",
             "period": "For how many months has this been going on?",
-            "amount": "Roughly how much in total is owed to you?",
         },
         IssueType.OTHER: {
             "problem": "What is the problem at work?",
@@ -106,9 +113,7 @@ ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
             "problem": "क्या हुआ था, और आपको कहाँ चोट लगी?",
         },
         IssueType.UNDERPAID: {
-            "problem": "अभी आपको कितना मिलता है, और कितना मिलना चाहिए?",
             "period": "यह कितने महीनों से चल रहा है?",
-            "amount": "कुल मिलाकर लगभग कितना बाकी है?",
         },
         IssueType.OTHER: {
             "problem": "काम पर क्या समस्या है?",
@@ -132,9 +137,7 @@ ISSUE_QUESTIONS: dict[str, dict[IssueType, dict[str, str]]] = {
             "problem": "ఏం జరిగింది, మీకు ఎక్కడ దెబ్బ తగిలింది?",
         },
         IssueType.UNDERPAID: {
-            "problem": "ఇప్పుడు మీకు ఎంత ఇస్తున్నారు, ఎంత ఇవ్వాలి?",
             "period": "ఇది ఎన్ని నెలలుగా జరుగుతోంది?",
-            "amount": "మొత్తం సుమారు ఎంత బకాయి ఉంది?",
         },
         IssueType.OTHER: {
             "problem": "పనిలో ఏం సమస్య ఉంది?",

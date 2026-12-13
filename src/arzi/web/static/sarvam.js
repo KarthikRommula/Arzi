@@ -1,7 +1,9 @@
 // Website call: a voice call with the Arzi agent hosted on Sarvam, filed under the typed number.
 // Audio goes between the browser and Sarvam; our server only signs the session (it holds the key)
 // and pushes the letter and facts to this page as the agent's tools change them.
-const SDK_URL = "https://esm.sh/sarvam-conv-ai-sdk@0.0.42/browser";
+import { TurnMerger } from "./transcript.js";
+
+const SDK_URL ="https://esm.sh/sarvam-conv-ai-sdk@0.0.42/browser";
 const POLL_MS = 2000;
 
 export class CallInProgress extends Error {}
@@ -18,6 +20,7 @@ export class SarvamEngine {
     this.events = null;
     this.pollTimer = null;
     this.ended = false;
+    this.turns = new TurnMerger();
   }
 
   async start() {
@@ -52,8 +55,11 @@ export class SarvamEngine {
         agent_variables: { caller_phone: call.phone },
       },
       audioInterface: new sdk.BrowserAudioInterface(),
+      // the caller's turn arrives again and again as it grows: one line, updated (transcript.js)
       transcriptCallback: async (msg) => {
-        if (msg?.content) this.h.addTurn(msg.role === "user" ? "user" : "arzi", msg.content);
+        if (!msg?.content) return;
+        const turn = this.turns.push(msg.role === "user" ? "user" : "arzi", msg.content);
+        if (turn) this.h.addTurn(turn.role, turn.text, { id: turn.id });
       },
       stateCallback: (state) => this.onState(state),
       endCallback: async () => this.finish(),

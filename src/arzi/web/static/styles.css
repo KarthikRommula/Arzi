@@ -330,6 +330,8 @@ body.full main { z-index: 30; } /* above the sticky header */
 .facts li.confirmed .fact-chip, .facts li.filled .fact-chip { background: var(--color-go-soft); color: var(--color-go-strong); }
 .facts li.unknown .fact-value { color: var(--color-muted); font-weight: var(--weight-regular); }
 .facts li.unknown .fact-chip { background: var(--color-bg-soft); color: var(--color-muted); }
+/* from the company (helpline, employee list): known, but not the caller's yes, so not green */
+.facts li.on_record .fact-chip { background: var(--color-bg-soft); color: var(--color-ink-2); }
 .heard-body .chat { margin-top: 0; }
 /* the transcript switch: a small track that fills cobalt when on */
 .switch {
