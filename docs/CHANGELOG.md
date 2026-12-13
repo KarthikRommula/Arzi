@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A caller is not asked who they are twice.** Giving your own name to check an old complaint
+  now counts, so a new complaint on the same call does not ask "Am I speaking with ...?".
+- **Long company names stay whole** on the call screen: the "From your company" label moves below
+  instead of splitting the word.
+
+- **New README:** a banner, the problem, the three agents, two diagrams, ways to try it, the tech
+  stack, roadmap and team.
+
 - **New pitch deck** (`docs/pitch/arzi-finale.pptx` and `.pdf`): thirteen slides in the landing page's
   design, with the three agents, tech stack, competitors, market, business model, risks, team and field
   photos (faces blurred). It replaces the old `arzi-deck` files.

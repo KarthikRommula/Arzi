@@ -190,6 +190,7 @@ class CallService:
             logger.warning("tool %s without a usable caller number", tool)
             raise BadCallerError(tool)
         if isinstance(args, CheckStatusIn):
+            await self._confirm_by_name(phone, args.name or "")
             return {"say": await self._status_of(phone, args)}
         # Outside the lock: it is a network call, and it needs nothing from the open call.
         facts: dict[str, str] = {}
@@ -313,6 +314,31 @@ class CallService:
                 oc.record.company = self._company.company_id
             if "employer" not in oc.controller.state.fields:
                 oc.controller.prefill_employer(self._company.name)
+
+    async def _confirm_by_name(self, phone: str, name: str) -> None:
+        """A caller who gives their own name (to ask about an old complaint) has said who they
+        are: when it is the name their number belongs to, do not ask "Am I speaking with ...?"
+        afterwards."""
+        if self._company is None or not name.strip():
+            return
+        said = (await self._in_latin({"name": name}))["name"].casefold().split()
+        async with self._locks[phone]:
+            oc = await self._find_open(phone)
+            if oc is None:
+                return
+            await self._recognise(oc)
+            rec = oc.record
+            if rec.identity_check not in ("pending", "asked") or not rec.employee_id:
+                return
+            found = await self._company.employee(rec.employee_id)
+            if found is None:
+                return
+            on_list = found.name.casefold().split()
+            if said not in (on_list, on_list[:1]):  # the full name, or the first name alone
+                return
+            rec.identity_check = "yes"
+            oc.controller.prefill_employee(found.name, found.employee_id, found.address)
+            await self._save(oc)
 
     async def _status_of(self, phone: str, args: CheckStatusIn) -> str:
         """What has happened to a complaint made earlier, for the agent to say."""

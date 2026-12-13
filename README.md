@@ -1,42 +1,84 @@
-# Arzi
+<p align="center">
+  <img src="docs/images/banner.jpg" alt="Arzi, made for India: Telugu, Hindi, Tamil, Kannada and English. Call +91 80 6427 4500" width="100%">
+</p>
+
+<h1 align="center">Arzi: Voice-First AI Grievance Ecosystem</h1>
+
+<p align="center"><b>Speak in your language. We listen, verify and follow through.</b></p>
+
+<p align="center">
+  <a href="tel:+918064274500"><b>Call +91 80 6427 4500</b></a> &nbsp;·&nbsp;
+  <a href="https://www.arzi.online">Website</a> &nbsp;·&nbsp;
+  <a href="https://www.arzi.online/?tour=1">Guided tour</a> &nbsp;·&nbsp;
+  <a href="docs/pitch/arzi-finale.pdf">Pitch deck</a>
+</p>
 
 > *"I may not know how to write a complaint, but I know how to explain what happened."*
 
-Arzi is a voice-first complaint line for workers in India (daily-wage, contract and company
-workers) who can explain a problem at work but cannot write a formal complaint. They **phone
-their company's helpline** (or call from the website) and talk in Telugu, Hindi, Tamil, Kannada or
-English, or a mix. Three agents take it from there:
+## The problem
 
-- **Suno listens.** It recognises an employee from the company's list ("Am I speaking with ...?"),
-  asks only for what is missing, one question at a time, and reads every detail back once; nothing
-  is written until the caller says yes. It writes a formal complaint letter in English, gives a
-  complaint number, and asks whether the caller's name may be shared with the company; without a
-  clear yes it stays private.
-- **Dharma verifies.** It reads each complaint against the company's own rules and the labour
-  law, says what may be wrong and what is missing, and suggests the next step. Staff decide.
-- **Sandesh follows up.** Once staff approve, it calls the employee back to ask for missing details
-  or to check the problem is fixed. Only the employee's own yes closes a complaint.
+A worker is promised ₹18,000 a month and is paid ₹15,000. They can explain it, but:
 
-Money is never added up by the model: an underpaid worker gives the monthly salary the company
-agreed and the one it pays, and Arzi works out the total ((agreed - paid) x months) and reads it
-back for a yes.
+| Way to complain | Why it fails |
+|---|---|
+| Write a formal letter | They can say it, not write it |
+| Use an employee portal | Logins, forms and English |
+| Tell a supervisor | Fear of losing the job |
 
-**Call the helpline:** +91 80 6427 4500 (any phone in India, any time; the demo company is the
-made-up Sitara Constructions).
+We met around 10 to 15 people. They told us filing a complaint is tough, they fear their seniors
+and worry about privacy, language is a barrier, and they want to speak in their own.
 
-**Website:** https://arzi.online (type your phone number, tap the mic). A letter opens from its own
-link, such as `arzi.online/UP-111`.
+Since 21 November 2025, industrial workplaces with 20 or more workers must have a grievance
+committee ([Industrial Relations Code, 2020](https://www.taxmann.com/post/blog/analysis-the-industrial-relations-code)).
+Arzi is a phone line that reaches it. It supports the committee and does not replace it.
 
-Built for the Scaler × Wispr Flow **Build for Bharat** hackathon.
+## One phone call, three agents
+
+| | Agent | What it does |
+|---|---|---|
+| 1 | **Suno** listens | Takes the call in Telugu, Hindi, Tamil, Kannada, English or a mix. Recognises an employee from the company's list, asks one question at a time, reads every detail back and writes the letter only after a yes. It asks before the caller's name is shared. |
+| 2 | **Dharma** verifies | Reads the complaint against the company's rules and labour law, says what may be wrong and what is missing, and suggests the next step. Staff decide. |
+| 3 | **Sandesh** follows up | Once staff approve, calls the employee back. Only the employee's own yes closes a complaint. |
+
+```mermaid
+flowchart LR
+    W([Worker]) -->|phone call| S[Suno<br/>listens]
+    S --> L[Letter and<br/>complaint number]
+    L --> D[Dharma<br/>verifies]
+    D --> P[Company portal<br/>staff decide]
+    P -->|staff approve| C[Sandesh<br/>calls back]
+    C -->|worker says yes| X([Closed])
+    C -->|no, missed or unclear| P
+```
+
+## What makes it trustworthy
+
+- **Money is worked out by code, never by the model.** For being underpaid it is
+  (agreed - paid) x months, read back for a yes.
+- **Nothing is written without a yes.** The model proposes; the intake code decides what is
+  stored, confirmed and asked next.
+- **No claim the caller did not make.** Dharma flags a rule only when their own words support it.
+- **Only the worker closes it.** A no, a missed call or an unclear answer goes back to review.
+
+## Try it
+
+| | How |
+|---|---|
+| **Phone** (the product) | Call **+91 80 6427 4500** from any phone, at any hour. The demo company, Sitara Constructions, is made up. |
+| **Guided tour** | [arzi.online/?tour=1](https://www.arzi.online/?tour=1) walks through the three agents in about a minute. |
+| **Web demo** | [arzi.online/app](https://www.arzi.online/app): type a phone number and tap the mic. |
 
 ## How it works
 
-```
-Caller ── Indian 080 number ──┐                                       ┌─► Dharma (Sarvam 105B)
-                              ├─► Suno on Sarvam ── 10 API tools ─► Arzi server (Lightsail) ──┤
-Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)             │ intake, letter, desk   └─► Sandesh (Sarvam outbound call)
-   ▲                                                                   │
-   └── live letter, My complaints, History, company portal ◄──────────┴──► DynamoDB
+```mermaid
+flowchart LR
+    Ph([Phone<br/>Indian 080 number]) --> V[Sarvam Voice Agents<br/>Suno]
+    Web([Web demo<br/>Sarvam Web SDK]) --> V
+    V -->|10 API tools| A[Arzi server<br/>FastAPI on AWS Lightsail]
+    A --> DB[(DynamoDB)]
+    A --> Dh[Dharma<br/>Sarvam 105B]
+    A --> Sa[Sandesh<br/>outbound call]
+    A --> CP[Company and admin portals]
 ```
 
 - **The voice agents run on Sarvam AI's hosted Voice Agents platform**: Saaras speech-to-text,
@@ -61,6 +103,17 @@ Website ── Sarvam Web SDK ────┘   (hears, thinks, speaks)         
   link is sent by hand, once per complaint, with `scripts/send_letter_sms.py` (Fast2SMS).
 
 Diagrams: [system architecture](docs/architecture/diagrams/system-architecture.html) and [tech stack](docs/architecture/diagrams/tech-stack.html).
+
+## Tech stack
+
+| Layer | Used |
+|---|---|
+| Voice | Sarvam Voice Agents, Saaras speech-to-text, Bulbul v4 voices, rented 080 number |
+| Server | Python 3.14, FastAPI, Uvicorn, Pydantic v2, Sarvam 105B |
+| Data and web | DynamoDB; plain HTML, CSS and JavaScript |
+| Cloud and quality | AWS Lightsail, Docker, ECR, CloudFormation, GitHub Actions, pytest, Ruff |
+
+## Project layout
 
 | Part | What it does |
 |---|---|
@@ -119,3 +172,29 @@ runs the checks, builds the image, and rolls out a new Lightsail deployment. See
   analytics; console test calls are free). Arzi has no price list or formula of its own. Since
   2026-12-13 Sarvam's reports no longer give a per-call cost, so newer calls show none until it
   does; the Admin portal's other spend (number rent, SMS, domain, AWS) is unaffected.
+
+## Status and roadmap
+
+Arzi is a hackathon prototype. Use made-up data only: access control and a call recording notice
+are not built yet.
+
+| When | What |
+|---|---|
+| Before a real company | Sign-in for call history, protected letter links, role-based hiding of private names, a recording notice |
+| Pilot | Automatic SMS, escalation when a complaint is ignored, one contractor with real workers |
+| Next | Performance tracking (time to resolve, repeat issues), e-Shram and SAMADHAN portal links, more languages |
+
+## Team
+
+| | Role |
+|---|---|
+| [Karthik Rommula](https://www.linkedin.com/in/karthikrommula/) | AI engineer and UI/UX |
+| Saubhagay Goyal | Full stack and testing |
+
+## Documents
+
+[Setup](docs/guides/setup.md) · [Deployment](docs/guides/deployment.md) ·
+[Company portal](docs/plan/04-company-portal.md) · [Design system](docs/architecture/design-system.md) ·
+[All docs](docs/README.md) · [Changelog](docs/CHANGELOG.md)
+
+Built for the Scaler × Wispr Flow **Build for Bharat** hackathon.

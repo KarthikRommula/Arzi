@@ -430,3 +430,21 @@ def test_an_underpaid_employee_gets_a_total_arzi_worked_out(arzi: Arzi) -> None:
     c = arzi.complaint("LP-101")
     assert c["amount"] == 300000
     assert c["facts"]["agreed_salary"] == "100000" and c["facts"]["paid_salary"] == "50000"
+
+
+def test_a_name_given_for_an_old_complaint_is_not_asked_again(arzi: Arzi) -> None:
+    # A live call on 13 December: the agent asked for a name to check an old complaint, then
+    # asked "Am I speaking with ...?" when the caller told a new problem.
+    arzi.add_me()
+    arzi.starts()
+    arzi.say("check_status", name="Karthik")
+    said = arzi.say("record_facts", issue="unpaid_wages", story="Salary not paid.")
+    assert "am I speaking with" not in said
+
+
+def test_another_name_for_an_old_complaint_still_asks_who_is_speaking(arzi: Arzi) -> None:
+    arzi.add_me()
+    arzi.starts()
+    arzi.say("check_status", name="Lakshmi")
+    said = arzi.say("record_facts", issue="unpaid_wages", story="Salary not paid.")
+    assert "am I speaking with Karthik Rommula?" in said

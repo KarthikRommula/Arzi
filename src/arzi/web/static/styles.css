@@ -312,7 +312,7 @@ body.full main { z-index: 30; } /* above the sticky header */
 .heard-empty { padding: var(--space-5) var(--space-4); border: 1px dashed var(--color-line); border-radius: var(--radius-md); color: var(--color-muted); font-size: var(--text-body); text-align: center; }
 .facts { list-style: none; padding: 0; margin: 0; display: grid; align-content: start; gap: var(--space-2); }
 .facts li {
-  display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-line);
   transition: border-color var(--dur-base) var(--ease), background-color var(--dur-base) var(--ease);
 }
@@ -321,7 +321,7 @@ body.full main { z-index: 30; } /* above the sticky header */
    and flash a scrollbar; overflow above the top never scrolls */
 @keyframes fact-in { from { opacity: 0; transform: translateY(calc(-1 * var(--space-2))); } }
 .facts li > svg { width: 24px; height: 24px; color: var(--color-talk); }
-.fact-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fact-text { flex: 1 1 9rem; min-width: 0; display: grid; gap: 2px; } /* a narrow card drops the chip below, never splits a word */
 .fact-label { font-size: var(--text-caption); font-weight: var(--weight-medium); color: var(--color-muted); }
 .fact-value { font-size: var(--text-body-lg); font-weight: var(--weight-medium); color: var(--color-ink); overflow-wrap: anywhere; }
 .fact-chip { flex: none; padding: 2px var(--space-2); border-radius: var(--radius-full); font-size: var(--text-caption); font-weight: var(--weight-medium); }
