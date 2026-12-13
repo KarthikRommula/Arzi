@@ -94,7 +94,7 @@ stack so each script falls back to a matching face; Montserrat 800 for the wordm
 
 | Token | Size | Line height | Tracking | Use |
 |---|---|---|---|---|
-| `--text-display` | 4.5rem (72px) | 1.1 | −2px | Hero headline (52px under 960px, 40px under 560px, 36px under 414px, 32px from 360px down, so each sentence stays on one line) |
+| `--text-display` | 4.5rem (72px) | 1.1 | −2px | Hero headline, "Voice-First AI / Grievance Ecosystem" (52px under 960px; on phones `min(40px, 10vw - 6px)`, 26px at 320px, so each half stays on one line) |
 | `--text-h2` | 3rem (48px) | 1.1 | −1px | Section headings (34px on phones) |
 | `--text-title` | 1.75rem (28px) | 1.2 | −0.5px | Step titles, app screen titles |
 | `--text-headline` | 1.25rem (20px) | 1.4 | 0 | App captions, big labels, section titles in the app |

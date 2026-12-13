@@ -133,7 +133,7 @@ button { font: inherit; color: inherit; }
 }
 .hero h1 { max-width: 880px; margin: 0 auto; font-size: var(--text-ui-huge); line-height: var(--leading-ui-huge); letter-spacing: var(--tracking-ui-tighter); position: relative; z-index: 3; }
 /* under the headline: what Arzi does, then the three agents in one quieter line */
-/* each sentence of the headline keeps to itself, so a line never breaks mid-sentence */
+/* each half of the headline keeps to itself, so a line never breaks mid-phrase */
 .hero h1 .line { display: inline-block; }
 .hero-sub { max-width: 640px; margin: 24px auto 0; font-size: var(--text-ui-body-lg); line-height: 1.5; color: var(--color-magnolia); position: relative; z-index: 3; }
 .hero-agents { margin: 8px auto 0; font-size: var(--text-ui-body-md); font-weight: var(--font-weight-medium); color: var(--color-magnolia); opacity: 1; position: relative; z-index: 3; }
@@ -266,7 +266,12 @@ button { font: inherit; color: inherit; }
 .demo:fullscreen .feature-card { width: 100%; max-width: 1440px; flex: 1 0 auto; padding: 64px 72px; gap: 64px; }
 .demo:fullscreen .panel-visual { align-self: stretch; }
 .demo:fullscreen .panel-visual.art-speak > .sample { width: min(100%, 640px); }
-.demo:fullscreen .panel-visual.art-speak .call-lines { max-height: max(236px, calc(100vh - 440px)); }
+/* the card, the tabs and their spacing take about 470px; the call gets the rest, so the whole
+   demo fits the screen with no scrollbar */
+.demo:fullscreen .panel-visual.art-speak .call-lines { max-height: max(200px, calc(100vh - 500px)); }
+/* a very short screen still scrolls (keyboard, wheel), but shows no bar over the gradient */
+.demo:fullscreen, .closing-wrap:fullscreen { scrollbar-width: none; }
+.demo:fullscreen::-webkit-scrollbar, .closing-wrap:fullscreen::-webkit-scrollbar { display: none; }
 @media (max-width: 960px) { .demo:fullscreen .feature-card { padding: 40px 28px; gap: 32px; } }
 @media (max-width: 560px) { .demo:fullscreen .feature-card { padding: 64px 20px 32px; } }
 .panel { display: contents; }
@@ -452,6 +457,31 @@ button { font: inherit; color: inherit; }
 .closing-scripts span + span::before { content: "·"; padding: 0 .7em; opacity: .5; }
 /* Skyline: full width along the bottom; on narrow screens it crops to the middle monuments. */
 .closing-skyline { display: block; width: 100%; height: clamp(96px, 15vw, 210px); margin-top: clamp(16px, 2.4vw, 36px); }
+/* Full screen (a screensaver before a demo): a floating window, like the demo's. The wrapper
+   fills the screen in the page's warm magnolia; the card floats in it, rounded and lifted, larger,
+   with the words centred above the skyline. The button is a light pill on the gradient (midnight
+   icon on magnolia); after a few still seconds it and the cursor fade out (landing.js, .idle). */
+.closing .fs-toggle.fs-light { background: rgba(252, 251, 248, 0.88); color: var(--color-midnight); }
+.closing .fs-toggle.fs-light:hover { background: var(--color-magnolia); }
+.closing:hover .fs-toggle, .closing-wrap:fullscreen .fs-toggle { opacity: 1; }
+.closing-wrap.idle .fs-toggle { opacity: 0; }
+.closing-wrap.idle { cursor: none; }
+.closing-wrap:fullscreen { display: flex; padding: clamp(24px, 5vh, 64px); background: var(--color-magnolia); overflow: hidden; }
+.closing-wrap:fullscreen .closing {
+  flex: 1; margin: 0; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 0 clamp(120px, 28vh, 300px); box-shadow: var(--shadow-card);
+}
+.closing-wrap:fullscreen .closing-mark { font-size: clamp(96px, 16vh, 220px); }
+.closing-wrap:fullscreen .closing-tagline { font-size: clamp(22px, 3.2vh, 40px); }
+.closing-wrap:fullscreen .made-for-india { height: clamp(40px, 5.6vh, 76px); }
+.closing-wrap:fullscreen .closing-scripts { font-size: clamp(16px, 2.2vh, 26px); }
+.closing-wrap:fullscreen .closing-skyline { position: absolute; left: 0; bottom: 0; height: clamp(120px, 28vh, 300px); margin: 0; object-fit: cover; }
+@media (max-width: 560px) {
+  .closing-wrap:fullscreen { padding: 12px; }
+  /* the button always shows on touch screens: room above "Arzi" so it never covers it */
+  .closing:has(> .fs-toggle:not([hidden])) { padding-top: 64px; }
+  .closing-wrap:fullscreen .closing { padding-top: 0; }
+}
 
 /* ---------- Arzi art system: tiles, motifs and floating elements (all drawn in code) ---------- */
 .tile { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; --duo: rgba(255, 255, 255, 0.75); }
@@ -610,10 +640,10 @@ button { font: inherit; color: inherit; }
   .facts li { grid-template-columns: minmax(0, 1fr) auto; }
   .facts li span:first-child { grid-column: 1 / -1; }
 }
-/* the hero headline keeps each sentence on one line: 36px fits from 360px wide, 32px from 320px */
-@media (max-width: 413px) { .hero h1 { font-size: 36px; } }
+/* phones: the headline grows with the screen so each half ("Voice-First AI", "Grievance
+   Ecosystem") stays on one line: 26px at 320px wide, 40px from about 460px */
+@media (max-width: 560px) { .hero h1 { font-size: min(40px, calc(10vw - 6px)); } }
 @media (max-width: 360px) {
-  .hero h1 { font-size: 32px; }
   .closing-scripts { column-gap: 14px; }
   .closing-scripts span + span::before { content: none; }
   .channel { padding: 2px 7px; font-size: 11px; }

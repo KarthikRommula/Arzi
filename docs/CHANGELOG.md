@@ -2,11 +2,29 @@
 
 ## Unreleased
 
+- **No scrollbar in the full screen demo.** The call's lines were sized so the whole card came out
+  about 2px taller than the screen, which showed a scrollbar; they now leave room, and neither full
+  screen view shows a bar (checked at 1920x1080, 1536x864, 1440x900 and 1366x768).
+
 - **"My company" is not a company's name.** In a text test (13 December), "My company promised me
   ..." reached the server as employer "company" and replaced the helpline's company on record,
   so the read-back said "You worked for company". Words such as company, my company, employer
   and office are now treated as no name given for the company, the pension office and who a
   complaint is against (`agent/tools.py`).
+
+- **The landing page's headline and tab say "Voice-First AI Grievance Ecosystem".** The hero
+  reads "Voice-First AI / Grievance Ecosystem" (was "Every Voice Heard. Every Complaint
+  Resolved."), and the tab "Arzi · Voice-First AI Grievance Ecosystem". On phones the headline
+  now grows with the screen (`min(40px, 10vw - 6px)`), so each half stays on one line from 320px.
+
+- **The closing card has a full screen button too, as a screensaver.** The "Arzi, Made for india"
+  card gets the demo's round button (a light pill with a midnight icon on the gradient; shown on
+  hover, always on touch screens). Full screen shows it as a floating window, like the demo's: the
+  card, rounded and lifted, fills the screen inside a margin of the page's magnolia, the words
+  centred and larger above the skyline (a `.closing-wrap` around the card is what goes full screen). After three still seconds the button and the cursor fade
+  out, and come back when the mouse moves; the button or Esc closes it. One script serves both
+  buttons (`fullScreen()` in `landing.js`). On phones, where the button always shows, the card has
+  64px of room at the top so the button never covers "Arzi".
 
 - **A short answer no longer switches the call to English.** On the 10:53 call, the caller was
   speaking Hindi and answered "Ah Sitara."; Sarvam's language detection, run on every sentence,

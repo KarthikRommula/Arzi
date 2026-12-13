@@ -88,26 +88,41 @@
     }
   }));
 
-  // ---------- the demo card's full screen button (only where the browser can do it) ----------
-  const demo = document.getElementById("demo");
-  const fsBtn = document.getElementById("fsBtn");
+  // ---------- full screen buttons (only where the browser can do it) ----------
+  // The demo (its tabs and card) and the closing card, which doubles as a screensaver: there the
+  // button and the cursor fade out after a few still seconds and come back when the mouse moves.
   const fsOn = () => document.fullscreenElement || document.webkitFullscreenElement;
-  if (demo && fsBtn && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
-    fsBtn.hidden = false;
-    fsBtn.addEventListener("click", () => {
+  const canFs = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  function fullScreen(target, button, { idleMs = 0 } = {}) {
+    if (!target || !button || !canFs) return;
+    button.hidden = false;
+    button.addEventListener("click", () => {
       // a browser may still refuse (a policy, an embedded frame): then nothing changes
       const go = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
-        : (demo.requestFullscreen || demo.webkitRequestFullscreen).call(demo);
+        : (target.requestFullscreen || target.webkitRequestFullscreen).call(target);
       go?.catch?.(() => {});
     });
+    let idle = 0;
+    const wake = () => {
+      target.classList.remove("idle");
+      clearTimeout(idle);
+      if (idleMs && fsOn() === target) idle = setTimeout(() => target.classList.add("idle"), idleMs);
+    };
+    if (idleMs) {
+      target.addEventListener("pointermove", wake);
+      target.addEventListener("keydown", wake);
+    }
     const sync = () => {
-      const on = fsOn() === demo;
-      fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
-      fsBtn.querySelector("use")?.setAttribute("href", on ? "#i-collapse" : "#i-expand");
+      const on = fsOn() === target;
+      button.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+      button.querySelector("use")?.setAttribute("href", on ? "#i-collapse" : "#i-expand");
+      wake();
     };
     document.addEventListener("fullscreenchange", sync);
     document.addEventListener("webkitfullscreenchange", sync);
   }
+  fullScreen(document.getElementById("demo"), document.getElementById("fsBtn"));
+  fullScreen(document.getElementById("closing"), document.getElementById("closingFsBtn"), { idleMs: 3000 });
 
   // ---------- the demo call ----------
   // the whole story in order: Suno's call, Dharma's review, Sandesh's call
