@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The landing page says "complaint letter" and shows a real one.** "How it works": the step is
+  now "Complaint letter" ("Suno writes a formal complaint letter from only what you said ..."),
+  its sample matches Arzi's letter ("Subject: Complaint regarding non-payment of wages",
+  "Respected Sir/Madam, I, Ramesh Kumar, wish to bring the following matter to your kind
+  notice ..."), the intro says "Four steps, starting with one phone call" (Sandesh's follow-up
+  is a later call), Confirm reads back "your details" (an employee's name comes from the list),
+  and "Why we built Arzi" says Suno writes "the complaint letter".
+
 - **No scrollbar in the full screen demo.** The call's lines were sized so the whole card came out
   about 2px taller than the screen, which showed a scrollbar; they now leave room, and neither full
   screen view shows a bar (checked at 1920x1080, 1536x864, 1440x900 and 1366x768).
