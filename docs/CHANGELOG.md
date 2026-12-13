@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **"My company" is not a company's name.** In a text test (13 December), "My company promised me
+  ..." reached the server as employer "company" and replaced the helpline's company on record,
+  so the read-back said "You worked for company". Words such as company, my company, employer
+  and office are now treated as no name given for the company, the pension office and who a
+  complaint is against (`agent/tools.py`).
+
 - **A short answer no longer switches the call to English.** On the 10:53 call, the caller was
   speaking Hindi and answered "Ah Sitara."; Sarvam's language detection, run on every sentence,
   labelled that 1.6-second name as English (99.99%) and Suno went on in English, although the

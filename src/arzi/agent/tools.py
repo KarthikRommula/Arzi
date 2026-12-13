@@ -54,6 +54,24 @@ _NONE = frozenset(
     }
 )
 
+# A word for "the company" is not its name: "My company promised me ..." once came as employer
+# "company" and replaced the helpline's company on record.
+_NOT_A_NAME = frozenset(
+    {
+        "company",
+        "my company",
+        "the company",
+        "our company",
+        "employer",
+        "my employer",
+        "the employer",
+        "office",
+        "my office",
+        "the office",
+    }
+)
+_NAMED = frozenset({"employer", "against", "pension_office"})
+
 
 def _plain(text: object) -> str:
     return " ".join(str(text).replace("\u2019", "'").casefold().split()).strip(" .!") or "-"
@@ -99,7 +117,10 @@ class RecordFactsIn(ToolIn):
         return {
             k: str(v).strip()
             for k, v in raw.items()
-            if k in ALL_FIELDS and v is not None and not is_no_answer(v)
+            if k in ALL_FIELDS
+            and v is not None
+            and not is_no_answer(v)
+            and not (k in _NAMED and _plain(v) in _NOT_A_NAME)
         }
 
     def without(self) -> list[str]:

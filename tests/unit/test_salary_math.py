@@ -187,3 +187,15 @@ def test_a_shorter_name_for_the_company_on_record_keeps_the_full_name() -> None:
     assert c.state.fields["employer"].status == "on_record"
     c.record(None, {"employer": "sitara constructions"})
     assert c.state.fields["employer"].status == "on_record"
+
+
+def test_a_generic_word_for_the_company_is_not_a_name() -> None:
+    # Text chat of 13 December: "My company promised me ..." came as employer "company" and
+    # replaced the helpline's company; the read-back said "You worked for company".
+    from arzi.agent.tools import RecordFactsIn
+
+    for word in ("company", "My company", "the company.", "employer", "my employer"):
+        args = RecordFactsIn.model_validate({"caller_phone": "9000000001", "employer": word})
+        assert "employer" not in args.facts(), word
+    named = RecordFactsIn.model_validate({"caller_phone": "9000000001", "employer": "Ravi Company"})
+    assert named.facts()["employer"] == "Ravi Company"
