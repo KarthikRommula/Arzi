@@ -21,6 +21,6 @@
 - [Landing page design audit](reference/landing-design-audit.md): contrast failures, markup defects and landing/app drift, each with a measured fix
 
 ## Pitch
-- [Pitch deck (PDF)](pitch/arzi-deck.pdf), exported from the PowerPoint source [arzi-deck.pptx](pitch/arzi-deck.pptx)
+- [Pitch deck (PDF)](pitch/arzi-finale.pdf), exported from the PowerPoint source [arzi-finale.pptx](pitch/arzi-finale.pptx)
 
 See also the [changelog](CHANGELOG.md).

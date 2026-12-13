@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **New pitch deck** (`docs/pitch/arzi-finale.pptx` and `.pdf`): thirteen slides in the landing page's
+  design, with the three agents, tech stack, competitors, market, business model, risks, team and field
+  photos (faces blurred). It replaces the old `arzi-deck` files.
+
 - **Guided tour for reviewers.** The landing page has "Take the tour": why Arzi exists, the three
   agents (2.1 to 2.3, switching the tab), the recorded demo, the helpline number, the company side and
   the web app, then three stops in `/app`. A first visit (or `/?tour=1`) is asked first ("Show me" or
